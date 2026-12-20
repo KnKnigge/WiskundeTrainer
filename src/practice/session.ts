@@ -84,7 +84,7 @@ export class PracticeSession<Problem, Code extends string = string> {
     return { kind: 'wrong-final', mistake: result.mistake };
   }
 
-  /** The student asks for the answer; counts as wrong. */
+  /** End the exercise as wrong (the student opened the explanation). */
   reveal(): void {
     if (this.done) return;
     if (!this.firstAttempt) this.firstAttempt = { firstAttemptCorrect: false, firstMistake: null };
@@ -118,6 +118,14 @@ export class PracticeSession<Problem, Code extends string = string> {
       total: block.length,
       mistakes: [...counts].map(([code, count]) => ({ code, count })).sort((a, b) => b.count - a.count),
     };
+  }
+
+  /**
+   * A separate exercise for the automatic explanation mode; it does not
+   * count and does not replace the current exercise.
+   */
+  extraProblem(): Problem {
+    return this.topic.generate(this.level, this.rng);
   }
 
   /** Move on to a new exercise. */

@@ -42,7 +42,7 @@ Op het startscherm staat daarnaast een kaart "Meer volgt". Leerlingen kiezen zel
 - Eén onderwerp per sessie, een oneindige stroom opgaven.
 - Na elke 10 opgaven volgt een korte evaluatie (aantal goed, welke fouten het vaakst voorkwamen). Daarna kan de leerling doorgaan of stoppen.
 - Tijdens het oefenen **geen hulp**. De leerling vult het antwoord in en krijgt direct te zien of het goed is.
-- Na een fout mag de leerling **één keer** het antwoord herzien. Daarbij krijgt hij korte feedback (bijvoorbeeld de tip bij een herkende veelgemaakte fout). Er is ook een knop om het antwoord te laten zien; die opgave telt dan als fout.
+- Na een fout mag de leerling **één keer** het antwoord herzien. Daarbij krijgt hij korte feedback (bijvoorbeeld de tip bij een herkende veelgemaakte fout). Er is **geen** knop "Laat antwoord zien" (daar leert de leerling niet van). In plaats daarvan is er een knop "Uitleg bekijken" die de uitlegmodus voor de huidige opgave start; die opgave telt dan als fout. Is ook de herkansing fout, dan ziet de leerling het goede antwoord, met een knop voor de uitleg bij die opgave en een knop "Volgende opgave".
 - Er is geen "beheerst"-begrip. De leerling bepaalt zelf wanneer het genoeg is.
 - Geen spelelementen: geen punten, streaks of badges.
 - Geen tijdsdruk in fase 1. Bouw de structuur wel zo dat een tijdmodus voor de hogere jaren (examentraining) er later bij kan.
@@ -141,8 +141,15 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   - Niet herkende fout: "Helaas, dat klopt niet. Controleer je schema en probeer het nog een keer."
   - Kleine min grote is niet te herkennen aan het eindantwoord en heeft geen eigen tip.
 - **Uitlegmodus Pythagoras:** de 5 stappen uit paragraaf 8 kloppen.
-- **Vorm van het kwadratenschema:** een tabel met twee kolommen, "zijde" en "kwadraat". Geen zijdenamen (dus niet "AB = 8"), maar de rollen: de bovenste twee rijen zijn **RHZ**, de onderste is **LZ** (bijv. RHZ = 8, RHZ = 6, LZ = ?). De volgorde is altijd RHZ, RHZ, LZ, ook als een rhz gezocht wordt; de onbekende rhz kan op beide RHZ-plekken staan. LZ gezocht: in de kolom kwadraat 64 en 36, met een plusteken achter het tweede kwadraat en een streep eronder; onder de streep de som 100. Daaronder LZ = √100 = 10. In de uitlegmodus vult de leerling dit schema stap voor stap in (eerst leeg met puntjes, daarna ingevuld). Waar bij een gezochte rhz het minteken en de uitkomst staan: zie "Nog open".
-- **Uitlegmodus verschijnt** na 3 opgaven achter elkaar met een foute eerste poging.
+- **Vorm van het kwadratenschema:** een tabel met twee kolommen, "zijde" en "kwadraat". Geen zijdenamen (dus niet "AB = 8"), maar de rollen: de bovenste twee rijen zijn **RHZ**, de onderste is **LZ** (bijv. RHZ = 8, RHZ = 6, LZ = ?). De volgorde is altijd RHZ, RHZ, LZ, ook als een rhz gezocht wordt; de onbekende rhz kan op beide RHZ-plekken staan. LZ gezocht: in de kolom kwadraat 64 en 36, met een plusteken achter het tweede kwadraat en een streep eronder; onder de streep de som 100. Daaronder LZ = √100 = 10. In de uitlegmodus vult de leerling dit schema stap voor stap in (eerst leeg met puntjes, daarna ingevuld). RHZ gezocht (voorbeeld van de docent): RHZ = 3 met kwadraat 9, RHZ = ... met een lege plek en een plusteken, streep, LZ = 7 met kwadraat 49. Naast het schema de aftreksom 49 − 9 = 40; de uitkomst 40 gaat naar de lege plek in het schema. Daaronder RHZ = √40 ≈ 6,3.
+- **Uitlegmodus verschijnt** na 3 opgaven achter elkaar met een foute eerste poging, met een nieuwe opgave die niet meetelt. Via de knop "Uitleg bekijken" gaat de uitleg over de huidige opgave.
+- **Stappen en teksten van de uitlegmodus** (goedgekeurd door de docent, staan in `src/i18n/nl.ts`):
+  1. "Tik de twee rechthoekszijden (RHZ) aan." en daarna "Tik de langste zijde (LZ) aan." Bij een verkeerde zijde: "Die niet. De LZ ligt tegenover de rechte hoek."
+  2. "Welke zijde moet je uitrekenen?" met knoppen RHZ en LZ. Fout: "Kijk waar het vraagteken staat."
+  3. "Vul het schema in." (de kwadraten). Fout: "Reken dit kwadraat nog eens na: 7² = 7 × 7."
+  4. LZ gezocht: "Tel de kwadraten op." RHZ gezocht: "Trek af: 49 − 9 = …". Fout: "Reken het nog eens na."
+  5. "Neem de wortel en rond af op één decimaal." Fout: de tips voor wortel vergeten of afronden.
+  Klaar: "Goed gedaan! Nu een nieuwe opgave."
 - **Telling:** alleen de **eerste poging** telt. Een opgave is goed als de eerste poging goed is; goed bij de herkansing of antwoord bekeken telt als fout, zowel in de evaluatie na 10 opgaven als voor de uitlegmodus.
 - **Marge:** geen (zie paragraaf 6). **Opnieuw proberen:** één keer, met korte feedback (zie paragraaf 5).
 - **Ezelsbruggetje goniometrie:** SOL CAL TOA.
@@ -151,6 +158,5 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 
 ## 14. Nog open
 
-- [ ] Kwadratenschema bij een gezochte **rhz**: waar staan het minteken en de uitkomst? (De docent stuurt een foto.) Daarna de uitlegmodus bouwen.
 - [ ] Het schema voor de uitlegmodus bij goniometrie (bij dat onderwerp).
 - [ ] Pakketnaam voor de Play Store.

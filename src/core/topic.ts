@@ -25,4 +25,16 @@ export interface Topic<Problem, Code extends string = string> {
   mistakeName(code: Code, texts: Texts): string;
   /** Drawing of the exercise, or null when there is none. */
   figure(problem: Problem, texts: Texts): SVGSVGElement | null;
+  /**
+   * Explanation mode: render the step-by-step explanation of `problem` into
+   * `container`. When the student is done, call `onDone`, which returns the
+   * "next" button to place at the end.
+   */
+  explain(
+    problem: Problem,
+    texts: Texts,
+    container: HTMLElement,
+    intro: string,
+    onDone: (buttonText: string) => HTMLButtonElement,
+  ): void;
 }

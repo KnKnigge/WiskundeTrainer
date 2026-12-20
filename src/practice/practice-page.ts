@@ -66,12 +66,12 @@ function start<P, C extends string>(topic: Topic<P, C>): void {
     card.append(feedback);
 
     const actions = el('div', 'actions');
-    const revealButton = el('button', 'link-btn', t.showAnswer);
-    revealButton.type = 'button';
+    const explainButton = el('button', 'btn', t.explain);
+    explainButton.type = 'button';
     const nextButton = el('button', 'btn primary', t.next);
     nextButton.type = 'button';
     nextButton.hidden = true;
-    actions.append(revealButton, nextButton);
+    actions.append(nextButton, explainButton);
     card.append(actions);
 
     view.replaceChildren(card);
@@ -85,10 +85,12 @@ function start<P, C extends string>(topic: Topic<P, C>): void {
       if (rest) feedback.append(el('span', '', rest));
     };
 
-    const finish = () => {
+    /** End of the exercise. Offer the explanation only after a wrong answer. */
+    const finish = (offerExplanation: boolean) => {
       input.disabled = true;
       checkButton.disabled = true;
-      revealButton.hidden = true;
+      explainButton.hidden = !offerExplanation;
+      explainButton.textContent = t.explainThis;
       nextButton.hidden = false;
       nextButton.focus();
     };
@@ -104,7 +106,7 @@ function start<P, C extends string>(topic: Topic<P, C>): void {
           break;
         case 'correct':
           show('good', outcome.onRetry ? t.correctOnRetry : t.correct);
-          finish();
+          finish(false);
           break;
         case 'retry':
           show('tip', topic.feedback(problem, outcome.mistake, nl), t.tryAgain);
@@ -112,27 +114,44 @@ function start<P, C extends string>(topic: Topic<P, C>): void {
           break;
         case 'wrong-final':
           show('tip', topic.feedback(problem, outcome.mistake, nl), t.wrongAgain(answer()));
-          finish();
+          finish(true);
           break;
       }
     });
 
-    revealButton.addEventListener('click', () => {
+    // Explanation of this exercise. Before the exercise is over this ends it
+    // as wrong (only the first attempt counts).
+    explainButton.addEventListener('click', () => {
       session.reveal();
-      show('tip', t.revealed(answer()));
-      finish();
+      session.explanationShown();
+      renderExplanation(problem, t.explanationIntro);
     });
 
-    nextButton.addEventListener('click', () => {
-      // The explanation mode (after 3 wrong first attempts in a row) is built
-      // in a next step; session.explanationDue already tells when it is due.
-      if (session.evaluationDue) {
-        renderEvaluation();
-      } else {
-        session.next();
-        renderExercise(true);
-      }
+    nextButton.addEventListener('click', proceed);
+  }
+
+  /** After an exercise (or explanation): explanation, evaluation or next exercise. */
+  function proceed(): void {
+    if (session.explanationDue) {
+      session.explanationShown();
+      renderExplanation(session.extraProblem(), t.explanationAuto);
+    } else if (session.evaluationDue) {
+      renderEvaluation();
+    } else {
+      session.next();
+      renderExercise(true);
+    }
+  }
+
+  function renderExplanation(problem: P, intro: string): void {
+    counter.textContent = t.explanationTitle;
+    topic.explain(problem, nl, view, intro, (buttonText) => {
+      const next = el('button', 'btn primary next-after-explain', buttonText);
+      next.type = 'button';
+      next.addEventListener('click', proceed);
+      return next;
     });
+    window.scrollTo({ top: 0 });
   }
 
   function renderEvaluation(): void {

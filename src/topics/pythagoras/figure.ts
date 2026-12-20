@@ -1,6 +1,10 @@
 /**
  * Drawing of a Pythagoras exercise: the triangle, vertex letters, the
  * right-angle mark, the given lengths and a "?" at the asked side.
+ *
+ * Every side has its own line (class "edge") and label (class "len"/"ask"),
+ * both with data-side="PQ", so the explanation mode can colour, relabel
+ * and make sides tappable.
  */
 import { formatNumber } from '../../core/parse-number';
 import type { Point, PythagorasProblem } from './types';
@@ -9,7 +13,14 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 /** The triangle is scaled to fit inside this box (viewBox units). */
 const BOX_W = 240;
 const BOX_H = 160;
-const PAD = 44;
+const PAD = 54;
+
+/** The label text shown at a side in the exercise: "6 cm" or "?". */
+export function sideLengthLabel(problem: PythagorasProblem, side: string): string {
+  if (side === problem.asked) return '?';
+  const given = problem.given.find((g) => g.side === side)!;
+  return `${formatNumber(given.length)} ${problem.unit}`;
+}
 
 export function pythagorasFigure(problem: PythagorasProblem, ariaLabel: string): SVGSVGElement {
   const raw = problem.figure.points;
@@ -40,6 +51,17 @@ export function pythagorasFigure(problem: PythagorasProblem, ariaLabel: string):
     points: names.map((v) => `${pts[v].x},${pts[v].y}`).join(' '),
   }));
 
+  const sides = [names[0] + names[1], names[1] + names[2], names[0] + names[2]];
+  for (const side of sides) {
+    const p = pts[side[0]];
+    const q = pts[side[1]];
+    svg.append(svgEl('line', {
+      class: 'edge',
+      'data-side': side,
+      x1: String(p.x), y1: String(p.y), x2: String(q.x), y2: String(q.y),
+    }));
+  }
+
   // Right-angle mark.
   const r = pts[problem.rightAngleAt];
   const [o1, o2] = names.filter((v) => v !== problem.rightAngleAt).map((v) => pts[v]);
@@ -58,15 +80,10 @@ export function pythagorasFigure(problem: PythagorasProblem, ariaLabel: string):
   }
 
   // Side labels at the midpoint, pushed outward (away from the centre).
-  const labels = new Map<string, string>(
-    problem.given.map((g) => [g.side, `${formatNumber(g.length)} ${problem.unit}`]),
-  );
-  labels.set(problem.asked, '?');
-  for (const [side, label] of labels) {
+  for (const side of sides) {
     const p = pts[side[0]];
     const q = pts[side[1]];
     const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
-    // Unit normal of the side, pointing away from the centre.
     let nx = -(q.y - p.y);
     let ny = q.x - p.x;
     const nlen = Math.hypot(nx, ny);
@@ -76,14 +93,81 @@ export function pythagorasFigure(problem: PythagorasProblem, ariaLabel: string):
       nx = -nx;
       ny = -ny;
     }
-    // Keep the whole text clear of the side: estimate its half size and
-    // project it on the normal.
-    const halfW = label.length * (label === '?' ? 6 : 4.4);
-    const halfH = label === '?' ? 10 : 8;
-    const offset = 6 + Math.abs(nx) * halfW + Math.abs(ny) * halfH;
-    svg.append(text(mid.x + nx * offset, mid.y + ny * offset, label, label === '?' ? 'ask' : 'len'));
+    const label = text(0, 0, '', 'len');
+    label.dataset.side = side;
+    label.dataset.mid = `${mid.x},${mid.y}`;
+    label.dataset.normal = `${nx},${ny}`;
+    svg.append(label);
+    setSideLabel(svg, side, sideLengthLabel(problem, side));
   }
   return svg;
+}
+
+/**
+ * Change the label of a side and keep it clear of the side. Lines are
+ * separated by "\n", e.g. "RHZ\n3 cm".
+ */
+export function setSideLabel(svg: SVGSVGElement, side: string, content: string): void {
+  const label = svg.querySelector<SVGTextElement>(`text[data-side="${side}"]`)!;
+  const [mx, my] = label.dataset.mid!.split(',').map(Number);
+  const [nx, ny] = label.dataset.normal!.split(',').map(Number);
+  const lines = content.split('\n');
+  const isQuestion = content === '?';
+  // Estimate the half size of the text and project it on the normal.
+  const halfW = Math.max(...lines.map((l) => l.length)) * (isQuestion ? 6 : 4.4);
+  const halfH = isQuestion ? 10 : lines.length * 8.5;
+  const offset = 6 + Math.abs(nx) * halfW + Math.abs(ny) * halfH;
+  const x = (mx + nx * offset).toFixed(1);
+  label.setAttribute('x', x);
+  label.setAttribute('y', (my + ny * offset).toFixed(1));
+  label.setAttribute('class', content.includes('?') ? 'ask' : 'len');
+  if (lines.length === 1) {
+    label.textContent = content;
+    return;
+  }
+  label.replaceChildren();
+  lines.forEach((line, i) => {
+    const tspan = document.createElementNS(SVG_NS, 'tspan');
+    tspan.setAttribute('x', x);
+    tspan.setAttribute('dy', i === 0 ? `${-(lines.length - 1) * 0.6}em` : '1.2em');
+    tspan.textContent = line;
+    label.append(tspan);
+  });
+}
+
+/**
+ * Make the sides tappable (wide invisible lines on top), also with the
+ * keyboard. Returns a function that removes the tap areas again.
+ */
+export function makeSidesTappable(
+  svg: SVGSVGElement,
+  ariaLabel: (side: string) => string,
+  onTap: (side: string) => void,
+): () => void {
+  const hits: SVGLineElement[] = [];
+  svg.querySelectorAll<SVGLineElement>('line.edge').forEach((edge) => {
+    const side = edge.dataset.side!;
+    const hit = edge.cloneNode() as SVGLineElement;
+    hit.setAttribute('class', 'hit');
+    hit.setAttribute('tabindex', '0');
+    hit.setAttribute('role', 'button');
+    hit.setAttribute('aria-label', ariaLabel(side));
+    hit.addEventListener('click', () => onTap(side));
+    hit.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onTap(side);
+      }
+    });
+    svg.append(hit);
+    hits.push(hit);
+  });
+  return () => hits.forEach((h) => h.remove());
+}
+
+/** Mark a side with a role class ("rhz", "lz") or flash it as wrong. */
+export function markSide(svg: SVGSVGElement, side: string, className: string): void {
+  svg.querySelector(`line.edge[data-side="${side}"]`)?.classList.add(className);
 }
 
 function towards(from: Point, to: Point, length: number): Point {

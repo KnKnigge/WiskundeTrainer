@@ -34,3 +34,34 @@
 .eval h2{font-size:1.3rem;margin:0 0 .75rem}
 .eval p{line-height:1.45;margin:0 0 .75rem}
 .eval ul{margin:0 0 1rem;padding-left:1.2rem;line-height:1.6}
+
+/* Explanation mode. */
+.explain .intro{font-weight:700;margin:0 0 .75rem}
+.step-label{font-size:.85rem;font-weight:700;color:var(--ink2);margin:0 0 .2rem}
+.step-label:empty{display:none}
+.instruction{font-size:1.1rem;font-weight:700;margin:0 0 .75rem}
+.instruction:empty{display:none}
+.pyth-fig .edge{stroke:transparent;stroke-width:5;stroke-linecap:round}
+.pyth-fig .edge.rhz{stroke:var(--accent)}
+.pyth-fig .edge.lz{stroke:#E0A400}
+.pyth-fig .hit{stroke:transparent;stroke-width:28;stroke-linecap:round;cursor:pointer;pointer-events:stroke;outline:none;-webkit-tap-highlight-color:transparent}
+.pyth-fig .hit:focus-visible{stroke:color-mix(in srgb,var(--accent) 30%,transparent)}
+.pyth-fig .ask{font-weight:800;font-size:17px;fill:var(--accent)}
+.choice{display:flex;gap:.5rem}
+.choice .btn{min-width:5rem}
+.check-form{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.calc{font-size:1.15rem;font-weight:700;margin:0;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+input.num{font:inherit;font-size:1.1rem;width:6.5rem;min-height:44px;padding:.35rem .5rem;border:2px solid var(--ink);border-radius:.4rem;background:var(--paper);color:var(--ink)}
+input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C2410C 35%,transparent)}
+.table-box{margin:.75rem 0 0}
+.schema{border-collapse:collapse;font-size:1.1rem;margin:0 0 .5rem}
+.schema th{font-weight:500;font-style:italic;text-align:left;padding:.25rem .9rem .35rem;border-bottom:2px solid var(--ink)}
+.schema td{padding:.35rem .9rem;height:3.1rem}
+.schema th:first-child,.schema td.side{border-right:2px solid var(--ink);padding-left:0}
+.schema td.square{text-align:right;min-width:7rem;position:relative}
+.schema td.plus{border-bottom:2px solid var(--ink)}
+.schema td.plus::after{content:"+";position:absolute;right:-.3rem;top:50%;transform:translateY(-50%);font-weight:700}
+.schema td.filled{background:color-mix(in srgb,var(--hl) 55%,transparent);font-weight:700}
+.root-line{font-size:1.1rem;font-weight:700;margin:0}
+.root-line:empty{display:none}
+.next-after-explain{margin-top:1rem}
