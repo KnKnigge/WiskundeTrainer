@@ -170,9 +170,10 @@ describe('Pythagoras checker examples', () => {
   it('gives a tip for every mistake and for an unrecognised answer', () => {
     const codes = Object.keys(nl.pythagoras.mistakeNames) as (keyof typeof nl.pythagoras.mistakeNames)[];
     for (const code of [...codes, null]) {
-      expect(pythagorasFeedback(p, code, nl).length).toBeGreaterThan(10);
+      expect(pythagorasFeedback(p, code, nl.pythagoras.tips).length).toBeGreaterThan(10);
     }
-    expect(pythagorasFeedback(p, 'PYT_SQUARE_AS_DOUBLE', nl)).toContain('6² is niet 6 × 2, maar 6 × 6');
+    expect(pythagorasFeedback(p, 'PYT_SQUARE_AS_DOUBLE', nl.pythagoras.formulaTips)).toContain('6² is niet 6 × 2');
+    expect(pythagorasFeedback(p, 'PYT_SQUARE_AS_DOUBLE', nl.pythagoras.tips)).toContain('6² is niet 6 × 2, maar 6 × 6');
   });
 
   it('reports unreadable input', () => {

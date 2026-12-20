@@ -13,8 +13,8 @@
 h1{font-size:clamp(2rem,9vw,2.75rem);line-height:1.05;font-weight:800;margin:0 0 .75rem;letter-spacing:-.02em}
 h1 mark{background:linear-gradient(transparent 76%,var(--hl) 76%,var(--hl) 100%);color:inherit;padding:0 .08em .02em}
 .lead{font-size:1.05rem;line-height:1.45;color:var(--ink2);margin:0 0 1.75rem;max-width:26rem}
-.levels{display:flex;gap:.4rem;margin:0 0 1.75rem;flex-wrap:wrap}
-.levels button{font:inherit;font-weight:700;font-size:.95rem;padding:.55rem .95rem;border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:.4rem;cursor:pointer;min-height:44px}
+.levels{display:flex;gap:.35rem;margin:0 0 1.75rem;flex-wrap:wrap}
+.levels button{font:inherit;font-weight:700;font-size:.95rem;padding:.55rem .4rem;border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:.4rem;cursor:pointer;min-height:44px;flex:1 1 0;max-width:7rem;white-space:nowrap}
 .levels button[aria-pressed="true"]{background:var(--hl);color:var(--onhl)}
 .list{background:var(--surface);border:2px solid var(--ink);border-radius:.6rem;overflow:hidden}
 .row{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:1rem;cursor:pointer;min-height:44px}
@@ -74,7 +74,7 @@ button.row:hover,a.row:hover{background:color-mix(in srgb,var(--hl) 25%,transpar
       <span class="txt"><strong>Meer volgt</strong><span>Er komen later nog meer onderwerpen bij.</span></span>
     </div>
   </div>
-  <p class="foot">Versie 0.3. Pythagoras kun je al oefenen, de andere onderwerpen volgen.</p>
+  <p class="foot">Versie 0.4. Pythagoras kun je al oefenen, de andere onderwerpen volgen.</p>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="/src/main.ts"></script>

@@ -9,7 +9,10 @@ export const nl = {
   appName: 'Wiskunde Trainer',
 
   levels: {
+    '2-mavo': '2 Mavo',
+    '2-havo': '2 Havo',
     '3-mavo': '3 Mavo',
+    '3-havo': '3 Havo',
   } satisfies Record<LevelId, string>,
 
   home: {
@@ -52,6 +55,7 @@ export const nl = {
     /** Names of the methods (CLAUDE.md, paragraph 3). */
     methods: {
       'squares-table': 'Kwadratenschema',
+      formula: 'Formule rhz² + rhz² = lz²',
     },
 
     /** "In driehoek PQR is ∠Q = 90°." */
@@ -87,6 +91,46 @@ export const nl = {
         `Pas op: ${n}² is niet ${n} × 2, maar ${n} × ${n}. Reken je kwadraten nog eens na.`,
       rounding: 'Je zit er heel dicht bij! Rond af op één decimaal.',
       unknown: 'Helaas, dat klopt niet. Controleer je schema en probeer het nog een keer.',
+    },
+
+    /** Tips for the formula method (3 Havo), approved by the teacher. */
+    formulaTips: {
+      addedInsteadOfSubtracted:
+        'Zorg ervoor dat je formule klopt: rhz² + rhz² = lz². Jij zoekt een rhz, niet de lz.',
+      forgotRoot: 'Je formule klopt! Maar dit is het kwadraat van de zijde. Neem nog de wortel.',
+      notSquaredLz: 'Let op: in de formule staan de kwadraten, niet de zijden.',
+      notSquaredRhz: 'Let op: in de formule staan de kwadraten, niet de zijden.',
+      squareAsDouble: (n: string) =>
+        `Pas op: ${n}² is niet ${n} × 2, maar ${n} × ${n}. Reken je kwadraten nog eens na.`,
+      rounding: 'Je zit er heel dicht bij! Rond af op één decimaal.',
+      unknown: 'Helaas, dat klopt niet. Controleer je formule en probeer het nog een keer.',
+    },
+
+    /** Explanation mode of the formula method (3 Havo). */
+    formulaExplain: {
+      step: (n: number, total: number) => `Stap ${n} van ${total}`,
+      tapRhz: 'Tik de twee rechthoekszijden (rhz) aan.',
+      tapLz: 'Tik de langste zijde (lz) aan.',
+      wrongSide: 'Die niet. De lz ligt tegenover de rechte hoek.',
+      sideLabel: (side: string) => `Zijde ${side}`,
+      whichSide: 'Welke zijde moet je uitrekenen?',
+      wrongWhich: 'Kijk waar het vraagteken staat.',
+      rhz: 'rhz',
+      lz: 'lz',
+      formula: 'rhz² + rhz² = lz²',
+      fillFormula: 'Vul de getallen in de formule in.',
+      wrongNumber: 'Kijk nog eens in de figuur: welke getallen horen bij de rhz en welke bij de lz?',
+      lengthOf: (role: string) => `Lengte van een ${role}`,
+      addSquares: 'Reken de kwadraten uit en tel ze op.',
+      subtractSquares: 'Reken de kwadraten uit en haal ze van elkaar af.',
+      squareOf: (n: string) => `Kwadraat van ${n}`,
+      wrongSquare: (n: string) => `Reken dit kwadraat nog eens na: ${n}² = ${n} × ${n}.`,
+      sumHint: (a: string, op: string, b: string) => `Reken het nog eens na: ${a} ${op} ${b} = …`,
+      sumResult: 'Uitkomst',
+      rootAndRound: 'Neem de wortel en rond af op één decimaal.',
+      rootHint: (n: string, sign: string) => `Reken het nog eens na: √${n} ${sign} …`,
+      askedSide: (role: string) => `Lengte van de ${role}`,
+      check: 'Controleer',
     },
 
     /** Explanation mode (texts approved by the teacher, see CLAUDE.md). */

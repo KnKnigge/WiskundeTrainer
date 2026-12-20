@@ -130,8 +130,9 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 
 - **Naam van de app:** Wiskunde Trainer.
 - **Pakketnaam** (Play Store): later beslissen, pas bij de Android-versie.
-- **Niveaus in de eerste versie:** alleen **3 Mavo**.
-- **Methode Pythagoras (3 Mavo):** het kwadratenschema (tabel met de drie zijden, hun kwadraten en een optel- of aftreksom).
+- **Niveaus:** **2 Mavo, 2 Havo, 3 Mavo, 3 Havo** (in die volgorde op het startscherm). Eerst alleen 3 Mavo; de andere drie toegevoegd op verzoek van de docent (dec. 2026).
+- **Methode Pythagoras (2 Mavo, 2 Havo, 3 Mavo):** het kwadratenschema (tabel met de drie zijden, hun kwadraten en een optel- of aftreksom). Deze drie niveaus krijgen precies dezelfde opgaven.
+- **Methode Pythagoras (3 Havo):** de formule **rhz² + rhz² = lz²**, geen schema. Notatie met kleine letters rhz en lz, getallen invullen in de formule (8² + 6² = lz²). Opgaven iets moeilijker: vaker zijden met een decimaal (de helft), grotere getallen (rhz tot 40, lz tot 50), minder mooie drietallen (een vijfde).
 - **Veelgemaakte fouten Pythagoras en de tip die de leerling krijgt** (teksten van de docent, staan in `src/i18n/nl.ts`):
   - Opgeteld in plaats van afgetrokken (rhz gezocht): "Zorg ervoor dat de optelling bij de kwadraten in het schema klopt. Hier geldt: RHZ + RHZ = LZ. Jij zoekt een RHZ, niet de LZ."
   - Wortel vergeten: "Je schema klopt! Maar dit is het kwadraat van de zijde. Neem nog de wortel."
@@ -153,6 +154,12 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   Klaar: "Goed gedaan! Nu een nieuwe opgave."
 - **Telling:** alleen de **eerste poging** telt. Een opgave is goed als de eerste poging goed is; goed bij de herkansing of antwoord bekeken telt als fout, zowel in de evaluatie na 10 opgaven als voor de uitlegmodus.
 - **Marge:** geen (zie paragraaf 6). **Opnieuw proberen:** één keer, met korte feedback (zie paragraaf 5).
+- **Tips formulemethode (3 Havo)** (goedgekeurd, staan in `nl.pythagoras.formulaTips`): opgeteld i.p.v. afgehaald: "Zorg ervoor dat je formule klopt: rhz² + rhz² = lz². Jij zoekt een rhz, niet de lz." · wortel vergeten: "Je formule klopt! Maar dit is het kwadraat van de zijde. Neem nog de wortel." · niet gekwadrateerd: "Let op: in de formule staan de kwadraten, niet de zijden." · kwadraat als ×2 en afronden: zelfde als bij het schema · niet herkend: "Helaas, dat klopt niet. Controleer je formule en probeer het nog een keer."
+- **Uitlegmodus formulemethode (3 Havo)** (stappen goedgekeurd, teksten in `nl.pythagoras.formulaExplain`):
+  1. en 2. zoals bij het schema, maar met rhz/lz in kleine letters.
+  3. "Vul de getallen in de formule in.": [ ]² + [ ]² = lz² (bij een rhz gezocht bijv. rhz² + [ ]² = [ ]²). Fout: "Kijk nog eens in de figuur: welke getallen horen bij de rhz en welke bij de lz?"
+  4. "Reken de kwadraten uit en tel ze op." / "… en haal ze van elkaar af.": eerst de kwadraten invullen, dan lz² = [ ] of rhz² = [ ]. Fouten: zoals bij het schema (kwadraat nog eens narekenen; "Reken het nog eens na: 49 − 9 = …"). Na goed: rhz² = 49 − 9 = 40.
+  5. "Neem de wortel en rond af op één decimaal.": rhz = [ ]. Na goed: rhz = √40 ≈ 6,3 cm.
 - **Ezelsbruggetje goniometrie:** SOL CAL TOA.
 - **Opgaven Pythagoras:** driehoeken met hoekpuntletters (bijv. driehoek PQR, ∠Q = 90°), wisselende letters en een gedraaide figuur. Getallen: een mix van ongeveer een derde mooie drietallen (heel antwoord) en de rest afronden op 1 decimaal; gegeven zijden zijn hele getallen of hebben 1 decimaal. Eerst alleen kale driehoeken, contextopgaven later.
 - **Startscherm:** geen figuur van een onderwerp bovenaan (de leerling kiest het onderwerp nog). Alleen kop en introtekst, met een gele markeerstreep als accent.

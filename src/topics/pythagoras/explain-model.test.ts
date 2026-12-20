@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { LEVELS } from '../../core/levels';
 import { createRng } from '../../core/random';
 import { roundTo } from '../../core/rounding';
 import { explainModel } from './explain-model';
 import { generatePythagoras } from './generator';
 
-describe('Pythagoras explanation model (squares table)', () => {
+// The model is used by both explanation modes (table and formula), on every level.
+describe('Pythagoras explanation model', () => {
   const rng = createRng(99);
-  const problems = Array.from({ length: 1000 }, () => generatePythagoras('3-mavo', rng));
+  const problems = LEVELS.flatMap((level) => Array.from({ length: 1000 }, () => generatePythagoras(level, rng)));
 
   it('rows are always RHZ, RHZ, LZ with exactly one unknown', () => {
     for (const p of problems) {

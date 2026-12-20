@@ -2,27 +2,36 @@ import type { Topic, TopicMethod } from '../../core/topic';
 import { formatNumber } from '../../core/parse-number';
 import { checkPythagoras } from './check';
 import { renderPythagorasExplanation } from './explain';
+import { renderPythagorasFormulaExplanation } from './explain-formula';
 import { pythagorasFeedback } from './feedback';
 import { pythagorasFigure } from './figure';
 import { generatePythagoras } from './generator';
 import { pythagorasPrompt } from './text';
 import type { MistakeCode, PythagorasProblem } from './types';
 
-/**
- * Method "squares table" (kwadratenschema), default for 3 Mavo.
- * A second method (e.g. the formula a² + b² = c² for 3 Havo) gets its own
- * object like this one, with its own tips and explanation mode.
- */
+/** Both methods recognise the same mistakes from the final answer. */
+const check: TopicMethod<PythagorasProblem, MistakeCode>['check'] = (problem, input) => {
+  const result = checkPythagoras(problem, input);
+  if (result.status === 'incorrect') return { status: 'incorrect', mistake: result.mistake };
+  return { status: result.status };
+};
+
+/** Method "squares table" (kwadratenschema): 2 Mavo, 2 Havo, 3 Mavo. */
 const squaresTable: TopicMethod<PythagorasProblem, MistakeCode> = {
   id: 'squares-table',
   name: (texts) => texts.pythagoras.methods['squares-table'],
-  check: (problem, input) => {
-    const result = checkPythagoras(problem, input);
-    if (result.status === 'incorrect') return { status: 'incorrect', mistake: result.mistake };
-    return { status: result.status };
-  },
-  feedback: pythagorasFeedback,
+  check,
+  feedback: (problem, mistake, texts) => pythagorasFeedback(problem, mistake, texts.pythagoras.tips),
   explain: renderPythagorasExplanation,
+};
+
+/** Method "formula" rhz² + rhz² = lz², no table: 3 Havo. */
+const formula: TopicMethod<PythagorasProblem, MistakeCode> = {
+  id: 'formula',
+  name: (texts) => texts.pythagoras.methods.formula,
+  check,
+  feedback: (problem, mistake, texts) => pythagorasFeedback(problem, mistake, texts.pythagoras.formulaTips),
+  explain: renderPythagorasFormulaExplanation,
 };
 
 export const pythagorasTopic: Topic<PythagorasProblem, MistakeCode> = {
@@ -33,8 +42,11 @@ export const pythagorasTopic: Topic<PythagorasProblem, MistakeCode> = {
   answerText: (p) => `${p.asked} = ${formatNumber(p.answer)} ${p.unit}`,
   mistakeName: (code, texts) => texts.pythagoras.mistakeNames[code],
   figure: (p) => pythagorasFigure(p, `Driehoek ${p.vertices.join('')}`),
-  methods: [squaresTable],
+  methods: [squaresTable, formula],
   defaultMethod: {
+    '2-mavo': squaresTable.id,
+    '2-havo': squaresTable.id,
     '3-mavo': squaresTable.id,
+    '3-havo': formula.id,
   },
 };

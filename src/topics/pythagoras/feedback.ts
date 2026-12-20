@@ -1,14 +1,26 @@
 import { formatNumber } from '../../core/parse-number';
-import type { Texts } from '../../i18n/nl';
 import type { MistakeCode, PythagorasProblem } from './types';
 
-/** The tip for a (recognised or unrecognised) wrong answer. */
+/** One set of tips; each method has its own (language file: "tips", "formulaTips"). */
+export interface PythagorasTips {
+  addedInsteadOfSubtracted: string;
+  forgotRoot: string;
+  notSquaredLz: string;
+  notSquaredRhz: string;
+  squareAsDouble(n: string): string;
+  rounding: string;
+  unknown: string;
+}
+
+/**
+ * The tip for a (recognised or unrecognised) wrong answer. Every method has
+ * its own set of tips (squares table: "tips", formula: "formulaTips").
+ */
 export function pythagorasFeedback(
   problem: PythagorasProblem,
   mistake: MistakeCode | null,
-  texts: Texts,
+  tips: PythagorasTips,
 ): string {
-  const tips = texts.pythagoras.tips;
   switch (mistake) {
     case 'PYT_ADDED_INSTEAD_OF_SUBTRACTED':
       return tips.addedInsteadOfSubtracted;

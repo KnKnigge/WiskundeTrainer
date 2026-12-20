@@ -20,13 +20,27 @@ interface LevelSettings {
   maxLegRatio: number;
 }
 
+/** 2 Mavo, 2 Havo and 3 Mavo: the same exercises (decision of the teacher). */
+const BASIC: LevelSettings = {
+  tripleShare: 1 / 3,
+  hypotenuseShare: 0.5,
+  decimalSideShare: 0.3,
+  legRange: [2, 20],
+  hypotenuseRange: [5, 30],
+  maxLegRatio: 4,
+};
+
 export const LEVEL_SETTINGS: Record<LevelId, LevelSettings> = {
-  '3-mavo': {
-    tripleShare: 1 / 3,
+  '2-mavo': BASIC,
+  '2-havo': BASIC,
+  '3-mavo': BASIC,
+  // 3 Havo: a bit harder: more decimals, larger numbers, fewer triples.
+  '3-havo': {
+    tripleShare: 0.2,
     hypotenuseShare: 0.5,
-    decimalSideShare: 0.3,
-    legRange: [2, 20],
-    hypotenuseRange: [5, 30],
+    decimalSideShare: 0.5,
+    legRange: [2, 40],
+    hypotenuseRange: [5, 50],
     maxLegRatio: 4,
   },
 };
