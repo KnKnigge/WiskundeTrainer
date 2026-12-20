@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from './random';
 import { distanceToRoundingBoundary, isExactAt, roundTo } from './rounding';
-import { formatNumber, parseNumber } from './parse-number';
+import { countDecimals, formatNumber, parseNumber } from './parse-number';
 
 describe('createRng', () => {
   it('is reproducible for the same seed', () => {
@@ -49,12 +49,23 @@ describe('parseNumber', () => {
     ['PR = 6,5', 6.5],
     ['10', 10],
     ['1 0', 10],
+    ['37°', 37],
+    ['37 °', 37],
+    ['37 graden', 37],
+    ['∠A = 37', 37],
+    ['∠A=37°', 37],
   ])('reads %j as %d', (input, expected) => {
     expect(parseNumber(input)).toBe(expected);
   });
 
   it.each(['', 'abc', '6,5,1', '6..5', '=6'])('rejects %j', (input) => {
     expect(parseNumber(input)).toBeNull();
+  });
+});
+
+describe('countDecimals', () => {
+  it.each([['6,48 cm', 2], ['37', 0], ['6.5', 1], ['∠A = 36,87°', 2]])('%j has %d decimals', (input, n) => {
+    expect(countDecimals(input)).toBe(n);
   });
 });
 

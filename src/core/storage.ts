@@ -25,6 +25,26 @@ export function saveLevel(level: LevelId): void {
   }
 }
 
+const choicesKey = (topicId: string, level: LevelId) => `wiskunde-keuzes:${topicId}:${level}`;
+
+/** The choices the student made last time for a topic and level (may be incomplete). */
+export function loadChoices(topicId: string, level: LevelId): Record<string, string> {
+  try {
+    const value = JSON.parse(localStorage.getItem(choicesKey(topicId, level)) ?? '{}');
+    return value && typeof value === 'object' ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveChoices(topicId: string, level: LevelId, choices: Record<string, string>): void {
+  try {
+    localStorage.setItem(choicesKey(topicId, level), JSON.stringify(choices));
+  } catch {
+    // ignore
+  }
+}
+
 const methodKey = (topicId: string, level: LevelId) => `wiskunde-methode:${topicId}:${level}`;
 
 /** The method the student chose for a topic and level, or null (use the default). */

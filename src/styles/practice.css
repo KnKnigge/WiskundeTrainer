@@ -16,6 +16,10 @@
 .pyth-fig .vtx{font-weight:800;font-size:17px}
 .pyth-fig .len{font-weight:500;font-size:15px;fill:var(--ink2)}
 .pyth-fig .ask{font-weight:800;font-size:20px;fill:var(--accent)}
+.pyth-fig .arc{fill:none;stroke:var(--ink);stroke-width:2}
+.pyth-fig .arc.found{stroke:var(--accent);stroke-width:3}
+.pyth-fig .ang{font-weight:700;font-size:14px;fill:var(--ink)}
+.pyth-fig .ang.ask{font-size:17px;fill:var(--accent)}
 
 .answer-form label{display:block;font-weight:700;margin:0 0 .4rem}
 .answer-row{display:flex;gap:.5rem}
@@ -29,7 +33,12 @@
 .feedback strong{display:block}
 
 .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
-.link-btn{font:inherit;font-size:.95rem;background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 .25rem}
+
+/* Choices before practising. */
+.setup .option{margin:0 0 1.25rem}
+.option-choices{display:flex;flex-direction:column;gap:.4rem}
+.option-choice{justify-content:flex-start;text-align:left;font-weight:600}
+.option-choice[aria-pressed="true"]{background:var(--hl);color:var(--onhl);font-weight:700}
 
 .eval h2{font-size:1.3rem;margin:0 0 .75rem}
 .eval p{line-height:1.45;margin:0 0 .75rem}
@@ -72,3 +81,22 @@ input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C24
 .root-line{font-size:1.1rem;font-weight:700;margin:0}
 .root-line:empty{display:none}
 .next-after-explain{margin-top:1rem}
+
+/* Goniometry: FIRMA steps, fractions, side roles. */
+.firma{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem;margin:0 0 .75rem}
+.firma-step{display:flex;flex-direction:column;align-items:center;padding:.25rem .1rem;border:2px solid var(--ink2);border-radius:.4rem;color:var(--ink2);font-size:.72rem;line-height:1.2;text-align:center}
+.firma-step b{font-size:1.05rem;color:inherit}
+.firma-step.active{border-color:var(--ink);background:var(--hl);color:var(--onhl)}
+.frac{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;line-height:1.25}
+.frac .frac-top{border-bottom:2px solid currentColor;padding:0 .25rem .1rem}
+.frac .frac-bottom{padding:.1rem .25rem 0}
+.frac input.num{margin:.15rem 0}
+.frac .frac-top,.frac .frac-bottom{display:flex;justify-content:center}
+.mnemonic{margin-left:auto;display:inline-flex;align-items:center;gap:.3rem;padding-left:.75rem;border-left:2px solid var(--grid);color:var(--ink2);font-weight:600}
+.choice.formulas{gap:.4rem}
+.choice.formulas .btn{flex:1 1 0;min-width:0;gap:.25rem;padding:.4rem .3rem}
+.calc-choices{flex-direction:column;align-items:stretch}
+.calc-choices .btn{justify-content:flex-start;font-size:1.1rem}
+.pyth-fig .edge.role-O{stroke:var(--accent)}
+.pyth-fig .edge.role-A{stroke:#2E9E6A}
+.pyth-fig .edge.role-L{stroke:#E0A400}

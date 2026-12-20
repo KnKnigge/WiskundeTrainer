@@ -1,4 +1,5 @@
 import type { LevelId } from '../../core/levels';
+import type { TriangleLayout } from '../shared/triangle';
 
 /** A side named by its two end points, e.g. "PQ". */
 export type SideName = string;
@@ -31,10 +32,7 @@ export interface MistakeAnswer {
   value: number;
 }
 
-export interface Point {
-  x: number;
-  y: number;
-}
+export type { Point } from '../shared/triangle';
 
 export interface PythagorasProblem {
   topic: 'pythagoras';
@@ -58,11 +56,7 @@ export interface PythagorasProblem {
   /** Answers belonging to common mistakes; all differ from `answer` and each other. */
   mistakes: MistakeAnswer[];
   /** Figure: vertex coordinates (in cm, rotated/mirrored) for drawing later. */
-  figure: {
-    points: Record<string, Point>;
-    rotationDeg: number;
-    mirrored: boolean;
-  };
+  figure: TriangleLayout;
   /** Unit of length shown to the student. */
   unit: 'cm';
 }

@@ -13,6 +13,9 @@ import type { ExplainModel, Role } from './explain-model';
 import { makeSidesTappable, markSide, pythagorasFigure, setSideLabel, sideLengthLabel } from './figure';
 import { pythagorasPrompt } from './text';
 import type { PythagorasProblem } from './types';
+import { el } from '../shared/explain-dom';
+
+export { el, markWrong, numberInput } from '../shared/explain-dom';
 
 export const TOTAL_STEPS = 5;
 
@@ -177,32 +180,6 @@ export function roleName(tx: CommonExplainTexts, role: Role): string {
 
 /** A number with at most 2 decimals (squares of lengths with 1 decimal). */
 export const fmt2 = (n: number) => formatNumber(n, 2);
-
-export function numberInput(ariaLabel: string): HTMLInputElement {
-  const input = el('input', 'num');
-  Object.assign(input, { type: 'text', inputMode: 'decimal', autocomplete: 'off' });
-  input.setAttribute('aria-label', ariaLabel);
-  input.setAttribute('enterkeyhint', 'done');
-  input.spellcheck = false;
-  return input;
-}
-
-/** Mark an input as wrong and select its text, so the student can retype. */
-export function markWrong(input: HTMLInputElement): void {
-  input.classList.add('wrong');
-  input.select();
-}
-
-export function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className = '',
-  text = '',
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
 
 /**
  * Tip after a wrong side length in step 5: forgot the root, rounding, or

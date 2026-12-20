@@ -1,0 +1,66 @@
+import type { LevelId } from '../../core/levels';
+import type { Topic, TopicMethod, TopicOption } from '../../core/topic';
+import { checkGoniometry } from './check';
+import { renderGoniometryExplanation } from './explain';
+import { goniometryFeedback } from './feedback';
+import { goniometryFigure } from './figure';
+import { generateGoniometry } from './generator';
+import { goniometryAnswerText, goniometryPrompt } from './text';
+import type { GonioMistakeCode, GonioProblem } from './types';
+
+/** SOL CAL TOA with the explanation steps FIRMA: 3 Mavo and 4 Mavo. */
+const solCalToa: TopicMethod<GonioProblem, GonioMistakeCode> = {
+  id: 'sol-cal-toa',
+  name: (texts) => texts.goniometry.methods['sol-cal-toa'],
+  check: (problem, input) => checkGoniometry(problem, input),
+  feedback: goniometryFeedback,
+  explain: renderGoniometryExplanation,
+};
+
+/** "Sine, cosine and tangent mixed" or "only tangent": 4 Mavo only (3 Mavo does only tangent). */
+const ratiosOption: TopicOption = {
+  id: 'ratios',
+  label: (t) => t.goniometry.options.ratios,
+  choices: [
+    { id: 'all', label: (t) => t.goniometry.options.ratiosAll },
+    { id: 'tan', label: (t) => t.goniometry.options.ratiosTan },
+  ],
+};
+
+/** Angles and sides mixed (default), only angles, only sides. */
+const targetOption: TopicOption = {
+  id: 'target',
+  label: (t) => t.goniometry.options.target,
+  choices: [
+    { id: 'both', label: (t) => t.goniometry.options.targetBoth },
+    { id: 'angle', label: (t) => t.goniometry.options.targetAngle },
+    { id: 'side', label: (t) => t.goniometry.options.targetSide },
+  ],
+};
+
+const OPTIONS: Partial<Record<LevelId, TopicOption[]>> = {
+  '3-mavo': [targetOption],
+  '4-mavo': [ratiosOption, targetOption],
+};
+
+export const goniometryTopic: Topic<GonioProblem, GonioMistakeCode> = {
+  id: 'goniometrie',
+  title: (texts) => texts.goniometry.title,
+  generate: generateGoniometry,
+  options: (level) => OPTIONS[level] ?? [],
+  prompt: goniometryPrompt,
+  answerText: goniometryAnswerText,
+  mistakeName: (code, texts) => texts.goniometry.mistakeNames[code],
+  figure: goniometryFigure,
+  methods: [solCalToa],
+  // Only 3 Mavo (tangent) and 4 Mavo (all three); 3 Havo follows later.
+  defaultMethod: {
+    '2-kader': null,
+    '2-mavo': null,
+    '2-havo': null,
+    '3-kader': null,
+    '3-mavo': solCalToa.id,
+    '3-havo': null,
+    '4-mavo': solCalToa.id,
+  },
+};

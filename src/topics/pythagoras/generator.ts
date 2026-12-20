@@ -2,7 +2,8 @@ import type { LevelId } from '../../core/levels';
 import type { Rng } from '../../core/random';
 import { distanceToRoundingBoundary, isExactAt, nearlyEqual, roundTo } from '../../core/rounding';
 import { computeMistakes } from './diagnose';
-import type { GivenSide, Point, PythagorasProblem } from './types';
+import { makeFigure, sideName, VERTEX_SETS } from '../shared/triangle';
+import type { GivenSide, PythagorasProblem } from './types';
 
 /** Settings per level. Add a new level by adding an entry here. */
 interface LevelSettings {
@@ -20,7 +21,7 @@ interface LevelSettings {
   maxLegRatio: number;
 }
 
-/** 2 Mavo, 2 Havo and 3 Mavo: the same exercises (decision of the teacher). */
+/** 2 Kader, 2 Mavo, 2 Havo, 3 Kader, 3 Mavo, 4 Mavo: the same exercises (decision of the teacher). */
 const BASIC: LevelSettings = {
   tripleShare: 1 / 3,
   hypotenuseShare: 0.5,
@@ -31,9 +32,12 @@ const BASIC: LevelSettings = {
 };
 
 export const LEVEL_SETTINGS: Record<LevelId, LevelSettings> = {
+  '2-kader': BASIC,
   '2-mavo': BASIC,
   '2-havo': BASIC,
+  '3-kader': BASIC,
   '3-mavo': BASIC,
+  '4-mavo': BASIC,
   // 3 Havo: a bit harder: more decimals, larger numbers, fewer triples.
   '3-havo': {
     tripleShare: 0.2,
@@ -44,16 +48,6 @@ export const LEVEL_SETTINGS: Record<LevelId, LevelSettings> = {
     maxLegRatio: 4,
   },
 };
-
-/** Vertex names used for the triangles. */
-const VERTEX_SETS: [string, string, string][] = [
-  ['A', 'B', 'C'],
-  ['D', 'E', 'F'],
-  ['K', 'L', 'M'],
-  ['P', 'Q', 'R'],
-  ['S', 'T', 'U'],
-  ['X', 'Y', 'Z'],
-];
 
 /** Primitive Pythagorean triples (leg, leg, hypotenuse). */
 const TRIPLES: [number, number, number][] = [
@@ -216,43 +210,4 @@ function buildProblem(level: LevelId, rng: Rng, lengths: Lengths): PythagorasPro
     figure: makeFigure(rng, vertices, rightIndex, others, legs),
     unit: 'cm',
   };
-}
-
-/** Side name with the letters in triangle order, e.g. "PQ", "QR", "PR". */
-function sideName(vertices: readonly string[], i: number, j: number): string {
-  return i < j ? vertices[i] + vertices[j] : vertices[j] + vertices[i];
-}
-
-/**
- * Coordinates for drawing: right angle at the origin, legs along the axes,
- * then optionally mirrored and rotated, and shifted so all coordinates are >= 0.
- */
-function makeFigure(
-  rng: Rng,
-  vertices: readonly string[],
-  rightIndex: number,
-  others: number[],
-  legs: [number, number],
-): PythagorasProblem['figure'] {
-  const mirrored = rng.chance(0.5);
-  const rotationDeg = rng.int(0, 23) * 15;
-  const angle = (rotationDeg * Math.PI) / 180;
-
-  const raw: Point[] = [];
-  raw[rightIndex] = { x: 0, y: 0 };
-  raw[others[0]] = { x: mirrored ? -legs[0] : legs[0], y: 0 };
-  raw[others[1]] = { x: 0, y: legs[1] };
-
-  const rotated = raw.map(({ x, y }) => ({
-    x: x * Math.cos(angle) - y * Math.sin(angle),
-    y: x * Math.sin(angle) + y * Math.cos(angle),
-  }));
-  const minX = Math.min(...rotated.map((p) => p.x));
-  const minY = Math.min(...rotated.map((p) => p.y));
-
-  const points: Record<string, Point> = {};
-  rotated.forEach((p, i) => {
-    points[vertices[i]] = { x: p.x - minX, y: p.y - minY };
-  });
-  return { points, rotationDeg, mirrored };
 }

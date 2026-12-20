@@ -6,8 +6,8 @@ import '@fontsource-variable/bricolage-grotesque';
 import '../styles/base.css';
 import '../styles/practice.css';
 import { createRng } from '../core/random';
-import { loadLevel, loadMethod } from '../core/storage';
-import { pickMethod, type Topic } from '../core/topic';
+import { loadChoices, loadLevel, loadMethod, saveChoices } from '../core/storage';
+import { completeChoices, isAvailable, pickMethod, type Topic, type TopicChoices } from '../core/topic';
 import { nl } from '../i18n/nl';
 import { TOPICS } from '../topics/registry';
 import { PracticeSession } from './session';
@@ -19,25 +19,67 @@ const t = nl.practice;
 
 const topicId = new URLSearchParams(location.search).get('onderwerp') ?? '';
 const topic = TOPICS[topicId];
-if (!topic) {
+const startLevel = loadLevel();
+if (!topic || !isAvailable(topic, startLevel)) {
   location.replace('./');
 } else {
-  start(topic);
+  setup(topic);
 }
 
-function start<P, C extends string>(topic: Topic<P, C>): void {
-  const level = loadLevel();
-  const method = pickMethod(topic, level, loadMethod(topic.id, level));
-  const session = new PracticeSession(topic, method, level, createRng());
-  const view = document.getElementById('view')!;
-  const counter = document.getElementById('counter')!;
+/** Choices before practising (if the topic has any at this level), then start. */
+function setup<P, C extends string>(topic: Topic<P, C>): void {
   const title = topic.title(nl);
-
   document.getElementById('title')!.textContent = title;
   document.getElementById('back')!.textContent = t.back;
   document.title = `${title} · ${nl.appName}`;
 
-  renderExercise(false);
+  const options = topic.options?.(startLevel) ?? [];
+  const choices = completeChoices(options, loadChoices(topic.id, startLevel));
+  if (options.length === 0) {
+    start(topic, choices, false);
+    return;
+  }
+
+  const card = el('div', 'card setup');
+  for (const option of options) {
+    const group = el('div', 'option');
+    const heading = el('h2', '', option.label(nl));
+    heading.id = `option-${option.id}`;
+    const buttons = el('div', 'option-choices');
+    buttons.setAttribute('role', 'group');
+    buttons.setAttribute('aria-labelledby', heading.id);
+    const all = option.choices.map((choice) => {
+      const button = el('button', 'btn option-choice', choice.label(nl));
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        choices[option.id] = choice.id;
+        all.forEach((b, i) => b.setAttribute('aria-pressed', String(option.choices[i].id === choice.id)));
+      });
+      button.setAttribute('aria-pressed', String(choices[option.id] === choice.id));
+      buttons.append(button);
+      return button;
+    });
+    group.append(heading, buttons);
+    card.append(group);
+  }
+  const go = el('button', 'btn primary', t.start);
+  go.type = 'button';
+  go.addEventListener('click', () => {
+    saveChoices(topic.id, startLevel, choices);
+    start(topic, choices, true);
+  });
+  card.append(go);
+  document.getElementById('view')!.replaceChildren(card);
+}
+
+function start<P, C extends string>(topic: Topic<P, C>, choices: TopicChoices, focus: boolean): void {
+  const level = startLevel;
+  const method = pickMethod(topic, level, loadMethod(topic.id, level));
+  const session = new PracticeSession(topic, method, level, createRng(), choices);
+  const view = document.getElementById('view')!;
+  const counter = document.getElementById('counter')!;
+
+  renderExercise(focus);
 
   function renderExercise(focus: boolean): void {
     counter.textContent = t.exerciseNumber(session.exerciseNumber);

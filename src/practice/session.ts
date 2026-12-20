@@ -12,7 +12,7 @@
  */
 import type { LevelId } from '../core/levels';
 import type { Rng } from '../core/random';
-import type { Topic, TopicMethod } from '../core/topic';
+import type { Topic, TopicChoices, TopicMethod } from '../core/topic';
 
 export const BLOCK_SIZE = 10;
 export const EXPLAIN_AFTER_WRONG_IN_A_ROW = 3;
@@ -55,8 +55,9 @@ export class PracticeSession<Problem, Code extends string = string> {
     private readonly method: TopicMethod<Problem, Code>,
     private readonly level: LevelId,
     private readonly rng: Rng,
+    private readonly choices: TopicChoices = {},
   ) {
-    this.current = topic.generate(level, rng);
+    this.current = topic.generate(level, rng, choices);
   }
 
   /** Number of the current exercise, starting at 1. */
@@ -126,13 +127,13 @@ export class PracticeSession<Problem, Code extends string = string> {
    * count and does not replace the current exercise.
    */
   extraProblem(): Problem {
-    return this.topic.generate(this.level, this.rng);
+    return this.topic.generate(this.level, this.rng, this.choices);
   }
 
   /** Move on to a new exercise. */
   next(): void {
     if (!this.done) this.reveal();
-    this.current = this.topic.generate(this.level, this.rng);
+    this.current = this.topic.generate(this.level, this.rng, this.choices);
     this.attempt = 1;
     this.done = false;
     this.firstAttempt = null;

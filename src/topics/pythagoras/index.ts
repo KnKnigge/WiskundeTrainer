@@ -16,7 +16,7 @@ const check: TopicMethod<PythagorasProblem, MistakeCode>['check'] = (problem, in
   return { status: result.status };
 };
 
-/** Method "squares table" (kwadratenschema): 2 Mavo, 2 Havo, 3 Mavo. */
+/** Method "squares table" (kwadratenschema): all levels except 3 Havo. */
 const squaresTable: TopicMethod<PythagorasProblem, MistakeCode> = {
   id: 'squares-table',
   name: (texts) => texts.pythagoras.methods['squares-table'],
@@ -44,9 +44,12 @@ export const pythagorasTopic: Topic<PythagorasProblem, MistakeCode> = {
   figure: (p) => pythagorasFigure(p, `Driehoek ${p.vertices.join('')}`),
   methods: [squaresTable, formula],
   defaultMethod: {
+    '2-kader': squaresTable.id,
     '2-mavo': squaresTable.id,
     '2-havo': squaresTable.id,
+    '3-kader': squaresTable.id,
     '3-mavo': squaresTable.id,
     '3-havo': formula.id,
+    '4-mavo': squaresTable.id,
   },
 };

@@ -7,6 +7,10 @@
  * - the method decides the tips and the explanation mode (`TopicMethod`).
  * Every level has a default method per topic; later the student may pick
  * another one (stored with saveMethod).
+ *
+ * A topic can be missing at a level (default method null): its card is then
+ * hidden on the start screen. A topic can also offer choices that change the
+ * exercises (e.g. "only angles"); the student makes them before starting.
  */
 import type { Texts } from '../i18n/nl';
 import type { LevelId } from './levels';
@@ -40,11 +44,25 @@ export interface TopicMethod<Problem, Code extends string = string> {
   ): void;
 }
 
+/** A choice the student makes before practising, e.g. "what do you want to calculate?". */
+export interface TopicOption {
+  /** Id in English, e.g. "target". */
+  id: string;
+  label(texts: Texts): string;
+  /** The possible answers; the first one is the default. */
+  choices: { id: string; label(texts: Texts): string }[];
+}
+
+/** The student's choices: option id -> choice id. */
+export type TopicChoices = Record<string, string>;
+
 export interface Topic<Problem, Code extends string = string> {
   id: string;
   title(texts: Texts): string;
-  /** Make a new exercise for this level. */
-  generate(level: LevelId, rng: Rng): Problem;
+  /** Make a new exercise for this level, with the student's choices. */
+  generate(level: LevelId, rng: Rng, choices: TopicChoices): Problem;
+  /** Choices before practising at this level (none: start right away). */
+  options?(level: LevelId): TopicOption[];
   /** Exercise text, one string per sentence/line. */
   prompt(problem: Problem, texts: Texts): string[];
   /** The correct answer as shown to the student, e.g. "PR = 6,5 cm". */
@@ -54,8 +72,26 @@ export interface Topic<Problem, Code extends string = string> {
   figure(problem: Problem, texts: Texts): SVGSVGElement | null;
   /** All methods of this topic (start with one; more can be added later). */
   methods: TopicMethod<Problem, Code>[];
-  /** The default method id for every level. */
-  defaultMethod: Record<LevelId, string>;
+  /** The default method id for every level; null: the topic is not offered at that level. */
+  defaultMethod: Record<LevelId, string | null>;
+}
+
+/** True when the topic is offered at this level. */
+export function isAvailable(topic: Topic<any, any>, level: LevelId): boolean {
+  return topic.defaultMethod[level] !== null;
+}
+
+/**
+ * The student's choices, completed with the default (first) choice for
+ * options that are missing or no longer valid.
+ */
+export function completeChoices(options: TopicOption[], stored: TopicChoices): TopicChoices {
+  const result: TopicChoices = {};
+  for (const option of options) {
+    const valid = option.choices.some((c) => c.id === stored[option.id]);
+    result[option.id] = valid ? stored[option.id] : option.choices[0].id;
+  }
+  return result;
 }
 
 /**

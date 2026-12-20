@@ -3,16 +3,20 @@
  * Dutch for NT2) can be added as separate files with the same shape.
  */
 import type { LevelId } from '../core/levels';
+import type { GonioMistakeCode } from '../topics/goniometry/types';
 import type { MistakeCode } from '../topics/pythagoras/types';
 
 export const nl = {
   appName: 'Wiskunde Trainer',
 
   levels: {
+    '2-kader': '2 Kader',
     '2-mavo': '2 Mavo',
     '2-havo': '2 Havo',
+    '3-kader': '3 Kader',
     '3-mavo': '3 Mavo',
     '3-havo': '3 Havo',
+    '4-mavo': '4 Mavo',
   } satisfies Record<LevelId, string>,
 
   home: {
@@ -23,6 +27,7 @@ export const nl = {
   /** The practice screen, the same for every topic. */
   practice: {
     back: 'Terug',
+    start: 'Start',
     exerciseNumber: (n: number) => `Opgave ${n}`,
     answerLabel: 'Jouw antwoord',
     check: 'Controleer',
@@ -158,6 +163,95 @@ export const nl = {
       /** Hint after a wrong side length, e.g. "√40 ≈ …". */
       rootHint: (n: string, sign: string) => `Reken het nog eens na: √${n} ${sign} …`,
       askedSide: (role: string) => `Lengte van de ${role}`,
+      check: 'Controleer',
+    },
+  },
+  goniometry: {
+    title: 'Sinus, cosinus, tangens',
+    methods: {
+      'sol-cal-toa': 'SOL CAL TOA met FIRMA',
+    },
+
+    /** Choices before practising. */
+    options: {
+      ratios: 'Welke formules?',
+      ratiosAll: 'Sinus, cosinus en tangens door elkaar',
+      ratiosTan: 'Alleen tangens (TOA)',
+      target: 'Wat wil je berekenen?',
+      targetBoth: 'Hoeken en zijden door elkaar',
+      targetAngle: 'Alleen hoeken',
+      targetSide: 'Alleen zijden',
+    },
+
+    rightAngle: (triangle: string, vertex: string) => `In driehoek ${triangle} is ∠${vertex} = 90°.`,
+    givenAngleAndSide: (vertex: string, degrees: string, side: string, length: string, unit: string) =>
+      `∠${vertex} = ${degrees}° en ${side} = ${length} ${unit}.`,
+    givenSides: (side1: string, length1: string, side2: string, length2: string, unit: string) =>
+      `${side1} = ${length1} ${unit} en ${side2} = ${length2} ${unit}.`,
+    questionSide: (side: string) => `Bereken ${side}. Rond af op één decimaal.`,
+    questionAngle: (vertex: string) => `Bereken ∠${vertex}. Rond af op hele graden.`,
+
+    mistakeNames: {
+      GON_INVERSE_SWAP: 'Wel of geen ⁻¹ (bijv. tan⁻¹) verwisseld',
+      GON_FLIPPED_DIVISION: 'Deling omgedraaid',
+      GON_TIMES_DIVIDE: 'Keer en gedeeld door verwisseld',
+      GON_SWAPPED_OA: 'O en A verwisseld',
+      GON_WRONG_RATIO: 'Verkeerde formule gekozen',
+      GON_RADIANS: 'Rekenmachine op radialen',
+      GON_ROUNDING: 'Niet goed afgerond',
+    } satisfies Record<GonioMistakeCode, string>,
+
+    /** Tips after a wrong answer. PROPOSALS, still to be approved by the teacher. */
+    tips: {
+      inverseAngle: (fn: string) => `Je zoekt een hoek. Dan gebruik je ${fn}⁻¹ (SHIFT ${fn}), niet ${fn}.`,
+      inverseSide: (fn: string) => `Je zoekt een zijde. Dan gebruik je ${fn}, niet ${fn}⁻¹.`,
+      flippedDivision: 'Pas op met de volgorde bij delen. Denk aan 3 = 6/2: 6 : 3 = 2, niet 3 : 6.',
+      timesDivide: 'Moet je keer of gedeeld door doen? Denk aan 3 = 6/2: de 6 reken je uit met 3 × 2, de 2 met 6 : 3.',
+      swappedOA: (vertex: string) =>
+        `Kijk nog eens welke zijde de overstaande (O) en welke de aanliggende (A) is, gezien vanuit ∠${vertex}.`,
+      wrongRatio: 'Kies je formule nog eens. Welke zijden heb je: O, A of L? Denk aan SOL CAL TOA.',
+      radians: 'Staat je rekenmachine wel op graden? Je ziet dan een D of DEG bovenin het scherm.',
+      roundingSide: 'Je zit er heel dicht bij! Rond af op één decimaal.',
+      roundingAngle: 'Je zit er heel dicht bij! Rond af op hele graden.',
+      unknown: 'Helaas, dat klopt niet. Controleer je formule en probeer het nog een keer.',
+    },
+
+    /** Explanation mode FIRMA. PROPOSALS, still to be approved by the teacher. */
+    explain: {
+      firma: [
+        { letter: 'F', word: 'Formule' },
+        { letter: 'I', word: 'Invullen' },
+        { letter: 'RM', word: 'RekenMachine' },
+        { letter: 'A', word: 'Antwoord' },
+      ],
+      step: (n: number, total: number, word: string) => `Stap ${n} van ${total}: ${word}`,
+      tapO: (vertex: string) => `Tik de overstaande zijde (O) van ∠${vertex} aan.`,
+      tapA: (vertex: string) => `Tik de aanliggende zijde (A) van ∠${vertex} aan.`,
+      tapL: 'Tik de langste zijde (L) aan.',
+      wrongO: (vertex: string) => `Die niet. De overstaande zijde ligt tegenover ∠${vertex}.`,
+      wrongA: (vertex: string) =>
+        `Die niet. De aanliggende zijde ligt tegen ∠${vertex} aan, maar is niet de langste zijde.`,
+      wrongL: 'Die niet. De langste zijde ligt tegenover de rechte hoek.',
+      sideLabel: (side: string) => `Zijde ${side}`,
+      chooseFormula: 'Welke formule heb je nodig?',
+      wrongFormula: (a: string, b: string) => `Je hebt ${a} en ${b}. Welke formule uit SOL CAL TOA gebruikt die twee?`,
+      fillIn: 'Vul de getallen in de formule in.',
+      wrongAngle: (vertex: string) => `Kijk in de figuur: hoe groot is ∠${vertex}?`,
+      wrongNumbers: (a: string, b: string) => `Kijk nog eens in de figuur: welk getal hoort bij ${a} en welk bij ${b}?`,
+      angleInput: 'Hoek in graden',
+      lengthOf: (role: string) => `Lengte van ${role}`,
+      calculator: 'Wat tik je in op je rekenmachine?',
+      mnemonic: 'Ezelsbruggetje',
+      unknownOnTop: 'Het onbekende staat boven de streep, net als de 6 in 3 = 6/2. De 6 reken je uit met 3 × 2.',
+      unknownBelow:
+        'Het onbekende staat onder de streep, net als de 2 in 3 = 6/2. De 2 reken je uit met 6 : 3, niet 3 : 6.',
+      needInverse: (fn: string) => `Je zoekt een hoek. Dan gebruik je ${fn}⁻¹ (SHIFT ${fn}).`,
+      sameOrder: 'Kijk naar je formule: wat staat boven de streep en wat eronder? Tik het in dezelfde volgorde in.',
+      answerSide: 'Reken het uit en rond af op één decimaal.',
+      answerAngle: 'Reken het uit en rond af op hele graden.',
+      calcHint: (calc: string) => `Reken het nog eens na: ${calc} ≈ …`,
+      askedSide: (side: string) => `Lengte van ${side}`,
+      askedAngle: (vertex: string) => `Grootte van ∠${vertex}`,
       check: 'Controleer',
     },
   },
