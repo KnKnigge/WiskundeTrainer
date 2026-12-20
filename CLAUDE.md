@@ -135,7 +135,7 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 - **Veelgemaakte fouten Pythagoras en de tip die de leerling krijgt** (teksten van de docent, staan in `src/i18n/nl.ts`):
   - Opgeteld in plaats van afgetrokken (rhz gezocht): "Zorg ervoor dat de optelling bij de kwadraten in het schema klopt. Hier geldt: RHZ + RHZ = LZ. Jij zoekt een RHZ, niet de LZ."
   - Wortel vergeten: "Je schema klopt! Maar dit is het kwadraat van de zijde. Neem nog de wortel."
-  - Niet gekwadrateerd: "Let op: je telt niet de zijden op, maar de kwadraten. Vul de kolom kwadraat in je schema in." (bij een rhz: "je trekt niet de zijden af")
+  - Niet gekwadrateerd: "Let op: je telt niet de zijden op, maar de kwadraten. Vul de kolom kwadraat in je schema in." (bij een rhz: "je haalt niet de zijden van elkaar af")
   - Kwadraat als ×2: "Pas op: 6² is niet 6 × 2, maar 6 × 6. Reken je kwadraten nog eens na." (met een getal uit de opgave)
   - Niet of verkeerd afgerond (bijv. 6,48 of 6 of afgekapt 6,4 terwijl het 6,5 is): "Je zit er heel dicht bij! Rond af op één decimaal."
   - Niet herkende fout: "Helaas, dat klopt niet. Controleer je schema en probeer het nog een keer."

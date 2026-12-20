@@ -82,7 +82,7 @@ export const nl = {
       notSquaredLz:
         'Let op: je telt niet de zijden op, maar de kwadraten. Vul de kolom kwadraat in je schema in.',
       notSquaredRhz:
-        'Let op: je trekt niet de zijden af, maar de kwadraten. Vul de kolom kwadraat in je schema in.',
+        'Let op: je haalt niet de zijden van elkaar af, maar de kwadraten. Vul de kolom kwadraat in je schema in.',
       squareAsDouble: (n: string) =>
         `Pas op: ${n}² is niet ${n} × 2, maar ${n} × ${n}. Reken je kwadraten nog eens na.`,
       rounding: 'Je zit er heel dicht bij! Rond af op één decimaal.',
