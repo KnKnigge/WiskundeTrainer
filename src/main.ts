@@ -6,6 +6,9 @@ import './styles/base.css';
 import { LEVELS, type LevelId } from './core/levels';
 import { loadLevel, saveLevel } from './core/storage';
 import { nl } from './i18n/nl';
+import { registerServiceWorker } from './pwa/register';
+
+registerServiceWorker();
 
 // One button per level, made from the list of levels and the language file.
 const levelGroup = document.querySelector<HTMLElement>('.levels')!;

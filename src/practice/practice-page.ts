@@ -11,6 +11,9 @@ import { pickMethod, type Topic } from '../core/topic';
 import { nl } from '../i18n/nl';
 import { TOPICS } from '../topics/registry';
 import { PracticeSession } from './session';
+import { registerServiceWorker } from '../pwa/register';
+
+registerServiceWorker();
 
 const t = nl.practice;
 

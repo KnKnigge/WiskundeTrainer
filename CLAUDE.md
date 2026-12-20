@@ -96,7 +96,7 @@ De uitlegmodus is een eigen scherm met een interactieve figuur. De exacte stappe
 - TypeScript met Vite. Houd het eenvoudig en vermijd onnodige afhankelijkheden.
 - Hosting: Cloudflare Pages, gekoppeld aan deze GitHub-repository (branch `main`). Build-commando `npm run build`, uitvoermap `dist`. Online adres: https://wiskundetrainer.kevinknigge.workers.dev (proefpagina voor de docent: `/dev/pythagoras.html`).
 - Lettertype Bricolage Grotesque zit in de app zelf (npm-pakket `@fontsource-variable/bricolage-grotesque`), niet via Google Fonts: geen gegevens naar buiten en werkt offline.
-- Installeerbaar op het beginscherm (PWA) met werking zonder internet.
+- Installeerbaar op het beginscherm (PWA) met werking zonder internet. Zonder extra pakketten: `public/manifest.webmanifest`, het icoon (gemaakt met `node scripts/make-icons.mjs`) en een service worker (`src/pwa/`) die bij elke build de lijst met bestanden en een nieuw versienummer krijgt. Na een nieuwe versie online krijgt de leerling die automatisch bij de volgende keer openen. Een nieuwe pagina moet ook in `OFFLINE_PAGES` in `vite.config.ts`.
 - Later, pas na akkoord van de docent: verpakken als Android-app met Capacitor voor de Play Store. Alle bestanden zitten dan in de app zelf.
 - Code, bestandsnamen en commentaar in het Engels. **Alle teksten die de leerling ziet staan in aparte taalbestanden** (nu `nl`), zodat later Engels of een eenvoudiger Nederlands voor NT2-leerlingen kan worden toegevoegd zonder de code aan te passen.
 
