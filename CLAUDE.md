@@ -147,7 +147,7 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   1. "Tik de twee rechthoekszijden (RHZ) aan." en daarna "Tik de langste zijde (LZ) aan." Bij een verkeerde zijde: "Die niet. De LZ ligt tegenover de rechte hoek."
   2. "Welke zijde moet je uitrekenen?" met knoppen RHZ en LZ. Fout: "Kijk waar het vraagteken staat."
   3. "Vul het schema in." (de kwadraten). Fout: "Reken dit kwadraat nog eens na: 7² = 7 × 7."
-  4. LZ gezocht: "Tel de kwadraten op." RHZ gezocht: "Trek de kwadraten af." De som staat er **niet** bij: de lege plek (puntjes) in de kolom kwadraat wordt een invulveld. Fout: "Reken het nog eens na: 49 − 9 = …" (pas dan zie je de som).
+  4. LZ gezocht: "Tel de kwadraten op." RHZ gezocht: "Haal de kwadraten van elkaar af." (de docent vindt "aftrekken" minder passend bij deze leerlingen) De som staat er **niet** bij: de lege plek (puntjes) in de kolom kwadraat wordt een invulveld. Fout: "Reken het nog eens na: 49 − 9 = …" (pas dan zie je de som).
   5. "Neem de wortel en rond af op één decimaal." De wortel staat er **niet** bij: de "?" in de kolom zijde wordt een invulveld (bijv. RHZ = [ ]). Fout: de tips voor wortel vergeten of afronden, anders "Reken het nog eens na: √40 ≈ …".
   Intro bij automatisch starten: "Dit was lastig. Laten wij er samen één doen. Stap voor stap." Intro via de knop: "We lossen deze opgave samen stap voor stap op."
   Klaar: "Goed gedaan! Nu een nieuwe opgave."

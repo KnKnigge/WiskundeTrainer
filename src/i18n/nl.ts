@@ -106,7 +106,7 @@ export const nl = {
       squareOf: (n: string) => `Kwadraat van ${n}`,
       wrongSquare: (n: string) => `Reken dit kwadraat nog eens na: ${n}² = ${n} × ${n}.`,
       addSquares: 'Tel de kwadraten op.',
-      subtractSquares: 'Trek de kwadraten af.',
+      subtractSquares: 'Haal de kwadraten van elkaar af.',
       /** Hint after a wrong sum: how to tackle it, e.g. "64 + 36 = …". */
       sumHint: (a: string, op: string, b: string) => `Reken het nog eens na: ${a} ${op} ${b} = …`,
       sumResult: 'Uitkomst',
