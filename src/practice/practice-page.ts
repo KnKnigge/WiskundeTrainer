@@ -1,0 +1,175 @@
+/**
+ * Practice screen: one topic, an endless stream of exercises.
+ * Address: oefenen.html?onderwerp=<topic id>
+ */
+import '@fontsource-variable/bricolage-grotesque';
+import '../styles/base.css';
+import '../styles/practice.css';
+import { createRng } from '../core/random';
+import { loadLevel } from '../core/storage';
+import type { Topic } from '../core/topic';
+import { nl } from '../i18n/nl';
+import { TOPICS } from '../topics/registry';
+import { PracticeSession } from './session';
+
+const t = nl.practice;
+
+const topicId = new URLSearchParams(location.search).get('onderwerp') ?? '';
+const topic = TOPICS[topicId];
+if (!topic) {
+  location.replace('./');
+} else {
+  start(topic);
+}
+
+function start<P, C extends string>(topic: Topic<P, C>): void {
+  const session = new PracticeSession(topic, loadLevel(), createRng());
+  const view = document.getElementById('view')!;
+  const counter = document.getElementById('counter')!;
+  const title = topic.title(nl);
+
+  document.getElementById('title')!.textContent = title;
+  document.getElementById('back')!.textContent = t.back;
+  document.title = `${title} · ${nl.appName}`;
+
+  renderExercise(false);
+
+  function renderExercise(focus: boolean): void {
+    counter.textContent = t.exerciseNumber(session.exerciseNumber);
+    const problem = session.current;
+
+    const card = el('div', 'card');
+    const figure = topic.figure(problem, nl);
+    if (figure) card.append(figure);
+
+    const prompt = el('p', 'prompt');
+    for (const line of topic.prompt(problem, nl)) prompt.append(el('span', '', line));
+    card.append(prompt);
+
+    const form = el('form', 'answer-form');
+    form.noValidate = true;
+    const label = el('label', '', t.answerLabel);
+    label.htmlFor = 'answer';
+    const input = el('input');
+    Object.assign(input, { id: 'answer', type: 'text', inputMode: 'decimal', autocomplete: 'off' });
+    input.setAttribute('enterkeyhint', 'done');
+    input.spellcheck = false;
+    const checkButton = el('button', 'btn primary', t.check);
+    checkButton.type = 'submit';
+    const row = el('div', 'answer-row');
+    row.append(input, checkButton);
+    form.append(label, row);
+    card.append(form);
+
+    const feedback = el('div', 'feedback');
+    feedback.setAttribute('role', 'status');
+    card.append(feedback);
+
+    const actions = el('div', 'actions');
+    const revealButton = el('button', 'link-btn', t.showAnswer);
+    revealButton.type = 'button';
+    const nextButton = el('button', 'btn primary', t.next);
+    nextButton.type = 'button';
+    nextButton.hidden = true;
+    actions.append(revealButton, nextButton);
+    card.append(actions);
+
+    view.replaceChildren(card);
+    if (focus) input.focus();
+
+    const answer = () => topic.answerText(problem, nl);
+
+    const show = (kind: 'good' | 'tip', strong: string, rest = '') => {
+      feedback.className = `feedback ${kind}`;
+      feedback.replaceChildren(el('strong', '', strong));
+      if (rest) feedback.append(el('span', '', rest));
+    };
+
+    const finish = () => {
+      input.disabled = true;
+      checkButton.disabled = true;
+      revealButton.hidden = true;
+      nextButton.hidden = false;
+      nextButton.focus();
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (session.done) return;
+      const outcome = session.submit(input.value);
+      switch (outcome.kind) {
+        case 'unreadable':
+          show('tip', t.unreadable);
+          input.focus();
+          break;
+        case 'correct':
+          show('good', outcome.onRetry ? t.correctOnRetry : t.correct);
+          finish();
+          break;
+        case 'retry':
+          show('tip', topic.feedback(problem, outcome.mistake, nl), t.tryAgain);
+          input.select();
+          break;
+        case 'wrong-final':
+          show('tip', topic.feedback(problem, outcome.mistake, nl), t.wrongAgain(answer()));
+          finish();
+          break;
+      }
+    });
+
+    revealButton.addEventListener('click', () => {
+      session.reveal();
+      show('tip', t.revealed(answer()));
+      finish();
+    });
+
+    nextButton.addEventListener('click', () => {
+      // The explanation mode (after 3 wrong first attempts in a row) is built
+      // in a next step; session.explanationDue already tells when it is due.
+      if (session.evaluationDue) {
+        renderEvaluation();
+      } else {
+        session.next();
+        renderExercise(true);
+      }
+    });
+  }
+
+  function renderEvaluation(): void {
+    const e = session.evaluation();
+    const ev = t.evaluation;
+    const card = el('div', 'card eval');
+    card.append(el('h2', '', ev.title), el('p', '', ev.score(e.good, e.total)));
+    if (e.mistakes.length > 0) {
+      card.append(el('p', '', ev.mistakesTitle));
+      const list = el('ul');
+      for (const m of e.mistakes) {
+        list.append(el('li', '', `${topic.mistakeName(m.code, nl)}: ${ev.mistakeCount(m.count)}`));
+      }
+      card.append(list);
+    } else {
+      card.append(el('p', '', ev.noMistakes));
+    }
+    const actions = el('div', 'actions');
+    const go = el('button', 'btn primary', ev.continue);
+    go.type = 'button';
+    const stop = el('a', 'btn', ev.stop);
+    stop.href = './';
+    actions.append(go, stop);
+    card.append(actions);
+    view.replaceChildren(card);
+    go.focus();
+
+    go.addEventListener('click', () => {
+      session.next();
+      renderExercise(true);
+    });
+  }
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}

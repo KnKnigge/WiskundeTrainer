@@ -4,6 +4,7 @@ import { createRng } from '../../core/random';
 import { distanceToRoundingBoundary, isExactAt, roundTo } from '../../core/rounding';
 import { nl } from '../../i18n/nl';
 import { checkPythagoras } from './check';
+import { pythagorasFeedback } from './feedback';
 import { generatePythagoras } from './generator';
 import { pythagorasPrompt } from './text';
 import type { PythagorasProblem } from './types';
@@ -162,8 +163,16 @@ describe('Pythagoras checker examples', () => {
 
   it('rejects an unrounded correct answer when the margin is 0', () => {
     const q = { ...p, answer: 6.5, exactAnswer: Math.sqrt(42) };
-    expect(checkPythagoras(q, '6,48').status).toBe('incorrect');
+    expect(checkPythagoras(q, '6,48')).toMatchObject({ status: 'incorrect', mistake: 'PYT_ROUNDING' });
     expect(checkPythagoras(q, '6,5').status).toBe('correct');
+  });
+
+  it('gives a tip for every mistake and for an unrecognised answer', () => {
+    const codes = Object.keys(nl.pythagoras.mistakeNames) as (keyof typeof nl.pythagoras.mistakeNames)[];
+    for (const code of [...codes, null]) {
+      expect(pythagorasFeedback(p, code, nl).length).toBeGreaterThan(10);
+    }
+    expect(pythagorasFeedback(p, 'PYT_SQUARE_AS_DOUBLE', nl)).toContain('6² is niet 6 × 2, maar 6 × 6');
   });
 
   it('reports unreadable input', () => {

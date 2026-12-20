@@ -17,7 +17,9 @@ export type MistakeCode =
   /** Added/subtracted the sides themselves, without squaring. */
   | 'PYT_NOT_SQUARED'
   /** Treated squaring as doubling (6² = 12). */
-  | 'PYT_SQUARE_AS_DOUBLE';
+  | 'PYT_SQUARE_AS_DOUBLE'
+  /** Correct calculation, but not or wrongly rounded (6,48 / 6 / 6,4 instead of 6,5). */
+  | 'PYT_ROUNDING';
 // Note: "kleine min grote" (small minus big) is a known mistake too, but it
 // cannot be recognised from the final answer: the calculator gives an error
 // (root of a negative number) and dropping the minus sign gives the correct

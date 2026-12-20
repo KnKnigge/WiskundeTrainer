@@ -15,6 +15,7 @@ const DECIMALS = 1;
 export function computeMistakes(
   askedIsHypotenuse: boolean,
   given: { hypotenuse?: number; legs: number[] },
+  exactAnswer: number,
 ): MistakeAnswer[] {
   const raw: [MistakeCode, number][] = [];
 
@@ -35,6 +36,13 @@ export function computeMistakes(
     raw.push(['PYT_SQUARE_AS_DOUBLE', 2 * c - 2 * a]);
   }
 
+  // Rounding mistakes: rounded to a whole number, or cut off instead of
+  // rounded. Only when they differ from the correct answer.
+  const correct = roundTo(exactAnswer, DECIMALS);
+  for (const value of [roundTo(exactAnswer, 0), Math.trunc(exactAnswer * 10) / 10]) {
+    if (!nearlyEqual(value, correct)) raw.push(['PYT_ROUNDING', value]);
+  }
+
   // Round like a student would and drop duplicates of the same mistake.
   const result: MistakeAnswer[] = [];
   for (const [code, value] of raw) {
@@ -53,6 +61,8 @@ export function computeMistakes(
  */
 export function diagnose(problem: PythagorasProblem, studentValue: number): MistakeCode | null {
   const rounded = roundTo(studentValue, DECIMALS);
+  // More decimals than asked, but correct after rounding (e.g. 6,48 for 6,5).
+  if (nearlyEqual(rounded, problem.answer)) return 'PYT_ROUNDING';
   const match = problem.mistakes.find((m) => nearlyEqual(m.value, rounded));
   return match ? match.code : null;
 }

@@ -1,0 +1,36 @@
+/* Practice screen. */
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0 0 .75rem}
+.back{display:inline-flex;align-items:center;gap:.3rem;min-height:44px;color:var(--ink);font-weight:700;text-decoration:none}
+.back::before{content:"";width:.6rem;height:.6rem;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin-right:.2rem}
+.counter{font-size:.9rem;font-weight:700;color:var(--ink2)}
+.topic-title{font-size:clamp(1.5rem,6.5vw,2rem);line-height:1.1;font-weight:800;margin:0 0 1rem;letter-spacing:-.01em}
+
+.card{background:var(--surface);border:2px solid var(--ink);border-radius:.6rem;padding:1rem}
+.prompt{font-size:1.1rem;line-height:1.5;margin:0 0 1rem}
+.prompt span{display:block}
+
+.pyth-fig{display:block;width:100%;max-width:22rem;height:auto;max-height:15rem;margin:0 auto 1rem}
+.pyth-fig .tri{fill:var(--hl);fill-opacity:.55;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.pyth-fig .rt{fill:none;stroke:var(--ink);stroke-width:2}
+.pyth-fig text{font-family:var(--font);fill:var(--ink)}
+.pyth-fig .vtx{font-weight:800;font-size:17px}
+.pyth-fig .len{font-weight:500;font-size:15px;fill:var(--ink2)}
+.pyth-fig .ask{font-weight:800;font-size:20px;fill:var(--accent)}
+
+.answer-form label{display:block;font-weight:700;margin:0 0 .4rem}
+.answer-row{display:flex;gap:.5rem}
+.answer-row input{flex:1;min-width:0;font:inherit;font-size:1.15rem;min-height:48px;padding:.5rem .75rem;border:2px solid var(--ink);border-radius:.4rem;background:var(--paper);color:var(--ink)}
+.answer-row input:disabled{opacity:.7}
+
+.feedback{margin:1rem 0 0;padding:.8rem 1rem;border-radius:.5rem;border:2px solid var(--ink);line-height:1.45}
+.feedback:empty{display:none}
+.feedback.good{background:color-mix(in srgb,var(--hl) 45%,var(--surface))}
+.feedback.tip{background:var(--paper)}
+.feedback strong{display:block}
+
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.link-btn{font:inherit;font-size:.95rem;background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 .25rem}
+
+.eval h2{font-size:1.3rem;margin:0 0 .75rem}
+.eval p{line-height:1.45;margin:0 0 .75rem}
+.eval ul{margin:0 0 1rem;padding-left:1.2rem;line-height:1.6}

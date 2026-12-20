@@ -1,0 +1,138 @@
+/**
+ * Practice session logic, independent of the screen, so it can be tested.
+ *
+ * Rules (CLAUDE.md, paragraphs 5 and 13):
+ * - One topic, an endless stream of exercises.
+ * - After a wrong answer the student may try once more, with a tip.
+ * - "Show answer" ends the exercise; it counts as wrong.
+ * - Only the first attempt counts: an exercise is correct only when the
+ *   first attempt is correct.
+ * - After every 10 exercises: a short evaluation.
+ * - After 3 exercises in a row with a wrong first attempt: explanation mode.
+ */
+import type { LevelId } from '../core/levels';
+import type { Rng } from '../core/random';
+import type { Topic } from '../core/topic';
+
+export const BLOCK_SIZE = 10;
+export const EXPLAIN_AFTER_WRONG_IN_A_ROW = 3;
+
+export interface ExerciseRecord<Code extends string = string> {
+  firstAttemptCorrect: boolean;
+  /** The recognised mistake of the first attempt (null: correct, unrecognised or revealed). */
+  firstMistake: Code | null;
+}
+
+export type SubmitOutcome<Code extends string = string> =
+  | { kind: 'unreadable' }
+  | { kind: 'correct'; onRetry: boolean }
+  /** Wrong first attempt: show the tip, the student may try once more. */
+  | { kind: 'retry'; mistake: Code | null }
+  /** Wrong second attempt: the exercise is over, show the answer. */
+  | { kind: 'wrong-final'; mistake: Code | null };
+
+export interface Evaluation<Code extends string = string> {
+  good: number;
+  total: number;
+  /** Recognised mistakes in this block, most frequent first. */
+  mistakes: { code: Code; count: number }[];
+}
+
+export class PracticeSession<Problem, Code extends string = string> {
+  readonly records: ExerciseRecord<Code>[] = [];
+  current: Problem;
+  /** 1 or 2: which attempt the student is on. */
+  attempt: 1 | 2 = 1;
+  /** True once the current exercise is over (correct, second wrong, or revealed). */
+  done = false;
+  /** Exercises in a row with a wrong first attempt. */
+  wrongInARow = 0;
+
+  private firstAttempt: ExerciseRecord<Code> | null = null;
+
+  constructor(
+    private readonly topic: Topic<Problem, Code>,
+    private readonly level: LevelId,
+    private readonly rng: Rng,
+  ) {
+    this.current = topic.generate(level, rng);
+  }
+
+  /** Number of the current exercise, starting at 1. */
+  get exerciseNumber(): number {
+    return this.records.length + 1;
+  }
+
+  submit(input: string): SubmitOutcome<Code> {
+    if (this.done) throw new Error('Exercise is already finished');
+    const result = this.topic.check(this.current, input);
+    if (result.status === 'unreadable') return { kind: 'unreadable' };
+
+    if (result.status === 'correct') {
+      const onRetry = this.attempt === 2;
+      if (!onRetry) this.firstAttempt = { firstAttemptCorrect: true, firstMistake: null };
+      this.finish();
+      return { kind: 'correct', onRetry };
+    }
+
+    if (this.attempt === 1) {
+      this.firstAttempt = { firstAttemptCorrect: false, firstMistake: result.mistake };
+      this.attempt = 2;
+      return { kind: 'retry', mistake: result.mistake };
+    }
+    this.finish();
+    return { kind: 'wrong-final', mistake: result.mistake };
+  }
+
+  /** The student asks for the answer; counts as wrong. */
+  reveal(): void {
+    if (this.done) return;
+    if (!this.firstAttempt) this.firstAttempt = { firstAttemptCorrect: false, firstMistake: null };
+    this.finish();
+  }
+
+  /** True when an evaluation is due (after every BLOCK_SIZE finished exercises). */
+  get evaluationDue(): boolean {
+    return this.done && this.records.length > 0 && this.records.length % BLOCK_SIZE === 0;
+  }
+
+  /** True when the explanation mode should start. */
+  get explanationDue(): boolean {
+    return this.wrongInARow >= EXPLAIN_AFTER_WRONG_IN_A_ROW;
+  }
+
+  /** Call after the explanation mode has been shown. */
+  explanationShown(): void {
+    this.wrongInARow = 0;
+  }
+
+  /** Evaluation of the last block of exercises. */
+  evaluation(): Evaluation<Code> {
+    const block = this.records.slice(-BLOCK_SIZE);
+    const counts = new Map<Code, number>();
+    for (const r of block) {
+      if (r.firstMistake) counts.set(r.firstMistake, (counts.get(r.firstMistake) ?? 0) + 1);
+    }
+    return {
+      good: block.filter((r) => r.firstAttemptCorrect).length,
+      total: block.length,
+      mistakes: [...counts].map(([code, count]) => ({ code, count })).sort((a, b) => b.count - a.count),
+    };
+  }
+
+  /** Move on to a new exercise. */
+  next(): void {
+    if (!this.done) this.reveal();
+    this.current = this.topic.generate(this.level, this.rng);
+    this.attempt = 1;
+    this.done = false;
+    this.firstAttempt = null;
+  }
+
+  private finish(): void {
+    const record = this.firstAttempt!;
+    this.records.push(record);
+    this.wrongInARow = record.firstAttemptCorrect ? 0 : this.wrongInARow + 1;
+    this.done = true;
+  }
+}

@@ -132,17 +132,25 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 - **Pakketnaam** (Play Store): later beslissen, pas bij de Android-versie.
 - **Niveaus in de eerste versie:** alleen **3 Mavo**.
 - **Methode Pythagoras (3 Mavo):** het kwadratenschema (tabel met de drie zijden, hun kwadraten en een optel- of aftreksom).
-- **Veelgemaakte fouten Pythagoras:** opgeteld in plaats van afgetrokken; wortel vergeten; niet gekwadrateerd (zijden gewoon opgeteld of afgetrokken); kleine min grote afgetrokken; kwadrateren als ×2 gerekend. Uitlegteksten per fout volgen nog van de docent.
+- **Veelgemaakte fouten Pythagoras en de tip die de leerling krijgt** (teksten van de docent, staan in `src/i18n/nl.ts`):
+  - Opgeteld in plaats van afgetrokken (rhz gezocht): "Zorg ervoor dat de optelling bij de kwadraten in het schema klopt. Hier geldt: RHZ + RHZ = LZ. Jij zoekt een RHZ, niet de LZ."
+  - Wortel vergeten: "Je schema klopt! Maar dit is het kwadraat van de zijde. Neem nog de wortel."
+  - Niet gekwadrateerd: "Let op: je telt niet de zijden op, maar de kwadraten. Vul de kolom kwadraat in je schema in." (bij een rhz: "je trekt niet de zijden af")
+  - Kwadraat als ×2: "Pas op: 6² is niet 6 × 2, maar 6 × 6. Reken je kwadraten nog eens na." (met een getal uit de opgave)
+  - Niet of verkeerd afgerond (bijv. 6,48 of 6 of afgekapt 6,4 terwijl het 6,5 is): "Je zit er heel dicht bij! Rond af op één decimaal."
+  - Niet herkende fout: "Helaas, dat klopt niet. Controleer je schema en probeer het nog een keer."
+  - Kleine min grote is niet te herkennen aan het eindantwoord en heeft geen eigen tip.
 - **Uitlegmodus Pythagoras:** de 5 stappen uit paragraaf 8 kloppen.
-- **Vorm van het kwadratenschema** (voorbeeld van de docent, schuine zijde gezocht): een tabel met twee kolommen, "zijde" en "kwadraat". De rijen zijn de twee rechthoekszijden met hun lengte (bijv. AB = 5, BC = 3) en als laatste de onbekende zijde (AC = ?). In de kolom kwadraat staan 25 en 9, met een plusteken achter het tweede kwadraat en een streep eronder; onder de streep de som 34. Daaronder: AC = √34 en AC ≈ 5,8 cm. In de uitlegmodus vult de leerling dit schema stap voor stap in (eerst leeg met puntjes, daarna ingevuld). Hetzelfde schema staat als voorbeeld in de figuur op het startscherm.
-- **Uitlegmodus verschijnt** na 3 foute antwoorden achter elkaar.
+- **Vorm van het kwadratenschema:** een tabel met twee kolommen, "zijde" en "kwadraat". Geen zijdenamen (dus niet "AB = 8"), maar de rollen: de bovenste twee rijen zijn **RHZ**, de onderste is **LZ** (bijv. RHZ = 8, RHZ = 6, LZ = ?). De volgorde is altijd RHZ, RHZ, LZ, ook als een rhz gezocht wordt; de onbekende rhz kan op beide RHZ-plekken staan. LZ gezocht: in de kolom kwadraat 64 en 36, met een plusteken achter het tweede kwadraat en een streep eronder; onder de streep de som 100. Daaronder LZ = √100 = 10. In de uitlegmodus vult de leerling dit schema stap voor stap in (eerst leeg met puntjes, daarna ingevuld). Waar bij een gezochte rhz het minteken en de uitkomst staan: zie "Nog open".
+- **Uitlegmodus verschijnt** na 3 opgaven achter elkaar met een foute eerste poging.
+- **Telling:** alleen de **eerste poging** telt. Een opgave is goed als de eerste poging goed is; goed bij de herkansing of antwoord bekeken telt als fout, zowel in de evaluatie na 10 opgaven als voor de uitlegmodus.
 - **Marge:** geen (zie paragraaf 6). **Opnieuw proberen:** één keer, met korte feedback (zie paragraaf 5).
 - **Ezelsbruggetje goniometrie:** SOL CAL TOA.
 - **Opgaven Pythagoras:** driehoeken met hoekpuntletters (bijv. driehoek PQR, ∠Q = 90°), wisselende letters en een gedraaide figuur. Getallen: een mix van ongeveer een derde mooie drietallen (heel antwoord) en de rest afronden op 1 decimaal; gegeven zijden zijn hele getallen of hebben 1 decimaal. Eerst alleen kale driehoeken, contextopgaven later.
+- **Startscherm:** geen figuur van een onderwerp bovenaan (de leerling kiest het onderwerp nog). Alleen kop en introtekst, met een gele markeerstreep als accent.
 
 ## 14. Nog open
 
-- [ ] Uitlegteksten per veelgemaakte fout bij Pythagoras, in de woorden van de docent.
-- [ ] Hoe ziet het kwadratenschema eruit als een **rechthoekszijde** gezocht wordt (welke rij staat waar, en waar komt het minteken)?
+- [ ] Kwadratenschema bij een gezochte **rhz**: waar staan het minteken en de uitkomst? (De docent stuurt een foto.) Daarna de uitlegmodus bouwen.
 - [ ] Het schema voor de uitlegmodus bij goniometrie (bij dat onderwerp).
 - [ ] Pakketnaam voor de Play Store.

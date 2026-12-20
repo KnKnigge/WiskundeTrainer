@@ -154,7 +154,7 @@ function buildProblem(level: LevelId, rng: Rng, lengths: Lengths): PythagorasPro
   const mistakes = computeMistakes(askedIsHypotenuse, {
     hypotenuse: askedIsHypotenuse ? undefined : hypotenuse,
     legs: knownLegs,
-  });
+  }, exactAnswer);
 
   // Every mistake must be distinguishable from the correct answer and from
   // other mistakes, otherwise we cannot tell which tip to give.
