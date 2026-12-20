@@ -1,0 +1,135 @@
+# Wiskundetrainer: projectbrief
+
+Lees dit bestand aan het begin van elke sessie. Het bevat de keuzes van de opdrachtgever (een wiskundedocent). Wijk er niet van af zonder het eerst te vragen.
+
+## 1. Doel
+
+Een oefenapp voor wiskunde voor leerlingen in het voortgezet onderwijs. Leerlingen kunnen zelfstandig en vrijwillig bijna oneindig oefenen met herhaalbare basisvaardigheden, en leren van hun fouten dankzij duidelijke, gerichte feedback.
+
+Het eerste doel over een paar maanden: een gratis testversie die de eigen leerlingen van de docent kunnen gebruiken. Een Play Store-versie komt pas later, als de webversie goed werkt.
+
+## 2. Gebruik en doelgroep
+
+- Leerlingen oefenen op eigen initiatief, niet verplicht. Er is dus geen controle door de docent, geen huiswerkfunctie en geen docentenoverzicht.
+- De app is niet gekoppeld aan een lesmethode (Getal & Ruimte, Moderne Wiskunde, enz.).
+- Leerlingen zijn minderjarig. Verzamel daarom geen persoonsgegevens, gebruik geen accounts, geen advertenties en geen externe trackers. Voortgang blijft alleen lokaal op het toestel (localStorage).
+- Leerlingen gebruiken zelf een rekenmachine en zelf uitwerkpapier. De app biedt geen rekenmachine.
+
+## 3. Niveaus en methodes
+
+De leerling kiest zelf een **niveau** en, waar er meer zijn, een **methode**. Dit zijn twee aparte keuzes.
+
+- Niveaus staan in de app uitgeschreven met leerjaar, bijvoorbeeld: **3 Basis, 3 Kader, 3 Mavo, 3 Havo**. Later komen er meer.
+- Per onderwerp heeft elk niveau een standaardmethode. De leerling kan een andere methode kiezen.
+- Voorbeeld bij haakjes wegwerken: 3 GT-leerlingen zien de vermenigvuldigingstabel, bij H2/3 zien ze de papegaaienbek.
+- Elke methode heeft zijn eigen uitleg en eigen foutherkenning.
+- Begin per onderwerp met één methode. Bouw de structuur wel zo dat er later makkelijk een tweede bij kan.
+- Welke niveaus en methodes er in de eerste versie zitten, bepaalt de docent (zie "Open punten").
+
+## 4. Onderwerpen
+
+Fase 1 (in deze volgorde bouwen, één onderwerp tegelijk helemaal af):
+
+1. Stelling van Pythagoras
+2. Sinus, cosinus, tangens (ezelsbruggetje: **SOL CAL TOA**)
+3. Vergelijkingen oplossen
+4. Ontbinden in factoren
+
+Op het startscherm staat daarnaast een kaart "Meer volgt". Leerlingen kiezen zelf welk onderwerp ze oefenen, er is geen vaste volgorde. Onderwerpen worden niet door elkaar geoefend (later: zelf toetsen samenstellen).
+
+## 5. De oefensessie
+
+- Eén onderwerp per sessie, een oneindige stroom opgaven.
+- Na elke 10 opgaven volgt een korte evaluatie (aantal goed, welke fouten het vaakst voorkwamen). Daarna kan de leerling doorgaan of stoppen.
+- Tijdens het oefenen **geen hulp**. De leerling vult het antwoord in en krijgt direct te zien of het goed is.
+- Na een fout mag de leerling het opnieuw proberen. Er is ook een knop om het antwoord te laten zien; die opgave telt dan als fout.
+- Er is geen "beheerst"-begrip. De leerling bepaalt zelf wanneer het genoeg is.
+- Geen spelelementen: geen punten, streaks of badges.
+- Geen tijdsdruk in fase 1. Bouw de structuur wel zo dat een tijdmodus voor de hogere jaren (examentraining) er later bij kan.
+
+## 6. Antwoorden controleren
+
+- Alleen het **eindantwoord** wordt gecontroleerd, geen tussenstappen.
+- Afronden op **één decimaal** als dat nodig is.
+- Accepteer komma en punt als decimaalteken. Het antwoord mag ook met spaties of een eenheid erachter staan.
+- Accepteer een marge van 0,1 voor leerlingen die tussendoor afronden. Maak hiervan een instelling.
+- Controleer equivalente vormen waar relevant (bijvoorbeeld x = 3 en 3 = x, of (x+2)(x+3) en (x+3)(x+2)).
+
+## 7. Foutherkenning en feedback (het hart van de app)
+
+Bij elke opgave berekent de app niet alleen het goede antwoord, maar ook de antwoorden die bij **veelgemaakte fouten** horen. Komt het antwoord van de leerling daarmee overeen, dan krijgt hij meteen een gerichte tip voor die fout.
+
+Voorbeelden:
+
+- Goniometrie: tan gebruikt in plaats van tan⁻¹; O en A verwisseld; rekenmachine op radialen in plaats van graden.
+- Pythagoras: a² + b² gedaan terwijl de rechthoekszijde gezocht wordt; vergeten de wortel te nemen.
+- Vergelijkingen: tekenfout bij het verplaatsen over het =-teken.
+
+De volledige foutenlijst per onderwerp komt van de docent (zie "Open punten"). Elke fout krijgt een vaste code, zodat we ook kunnen bijhouden welke fout het vaakst voorkomt.
+
+## 8. Uitlegmodus
+
+Maakt een leerling **meerdere fouten achter elkaar** binnen één onderwerp (aanname: 3), dan verschijnt een uitlegmodus. Daarin wordt de leerling stap voor stap geholpen met een voorgeprogrammeerd schema.
+
+Voorbeeld Pythagoras:
+
+1. Tik de rechthoekszijden aan en de langste zijde (schuine zijde).
+2. Welke zijde is onbekend?
+3. Vul het schema in (formule opstellen).
+4. Reken uit en rond af.
+5. Daarna komt een nieuwe opgave.
+
+De uitlegmodus is een eigen scherm met een interactieve figuur. De exacte stappen per onderwerp en methode komen van de docent.
+
+## 9. Toon en uiterlijk
+
+- **Toon:** informeel, bemoedigend en kort. Spreek de leerling aan met "je". Voorbeeld: "Bijna! Kijk nog eens naar de schuine zijde."
+- **Sfeer:** rustig en overzichtelijk. Weinig elementen per scherm.
+- **Startscherm:** er bestaat al een prototype (huidige `index.html`). Ontwerprichting: ruitjespapier-achtergrond, donkerblauwe inkt, gele markeerstift als accent voor het geselecteerde, lettertype Bricolage Grotesque met een systeemfont als reserve. Licht en donker thema via `prefers-color-scheme`.
+- **Telefoon eerst:** ontwerp voor een smal scherm; knoppen minimaal 44 px hoog. Het moet ook goed werken op laptop en Chromebook.
+- Formules worden netjes weergegeven met KaTeX.
+- Toegankelijkheid (dyslexie, kleurenblindheid) is nu niet nodig, maar gebruik normaal contrast en semantische HTML.
+
+## 10. Technische keuzes
+
+- Statische webapp, **geen server en geen database**. Alle opgaven worden in de browser gegenereerd.
+- TypeScript met Vite. Houd het eenvoudig en vermijd onnodige afhankelijkheden.
+- Hosting: Cloudflare Pages, gekoppeld aan deze GitHub-repository (branch `main`). Build-commando `npm run build`, uitvoermap `dist`.
+- Installeerbaar op het beginscherm (PWA) met werking zonder internet.
+- Later, pas na akkoord van de docent: verpakken als Android-app met Capacitor voor de Play Store. Alle bestanden zitten dan in de app zelf.
+- Code, bestandsnamen en commentaar in het Engels. **Alle teksten die de leerling ziet staan in aparte taalbestanden** (nu `nl`), zodat later Engels of een eenvoudiger Nederlands voor NT2-leerlingen kan worden toegevoegd zonder de code aan te passen.
+
+### Structuur per onderwerp
+
+Elk onderwerp is een eigen map met altijd dezelfde onderdelen:
+
+1. **Generator:** maakt opgaven per niveau, met "mooie" getallen (bijvoorbeeld Pythagorese drietallen of antwoorden die netjes afronden).
+2. **Controle:** beoordeelt het antwoord.
+3. **Foutdiagnose:** herkent de veelgemaakte fouten en kiest de juiste tip.
+4. **Uitleg:** de stappen voor de uitlegmodus.
+5. **Tests:** zie onder.
+
+### Tests
+
+Per onderwerp een geautomatiseerde test die bijvoorbeeld 1000 opgaven per niveau genereert en controleert dat elke opgave oplosbaar is, het antwoord klopt, het afgeronde antwoord eenduidig is en de foutantwoorden afwijken van het goede antwoord (anders is een fout niet te herkennen).
+
+## 11. Wat we nu niet bouwen
+
+Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen, meer talen, toegankelijkheidsaanpassingen, de Play Store-versie. Bereid de structuur er waar het kan wel op voor, maar bouw het niet.
+
+## 12. Werkafspraken
+
+- Begin met **één onderwerp helemaal af** (Pythagoras: generator, controle, foutdiagnose, uitlegmodus, tests, online). Pas daarna de volgende. Het patroon van de eerste module is het sjabloon voor de rest.
+- Werk in kleine stappen met duidelijke commits. Zet na elke werkende stap de wijzigingen op GitHub, zodat Cloudflare ze online zet.
+- Leg uit wat je doet en waarom, in gewoon Nederlands. De docent is geen programmeur.
+- Vraag bij een keuze die de didactiek raakt altijd eerst aan de docent. Verzin geen wiskundige uitleg of foutregels zelf; gebruik die van de docent.
+- Als iets in dit bestand onduidelijk of tegenstrijdig is: vraag het, en leg het antwoord daarna hier vast.
+
+## 13. Open punten (de docent vult dit aan)
+
+- [ ] Welke niveaus zitten in de eerste versie? (3 Basis, 3 Kader, 3 Mavo, 3 Havo, andere)
+- [ ] Per onderwerp en niveau: welke methode(s)? Eerst de methode voor Pythagoras.
+- [ ] Per onderwerp: de 5 tot 10 veelgemaakte fouten, met uitleg zoals de docent die geeft.
+- [ ] Het schema voor de uitlegmodus bij Pythagoras en goniometrie.
+- [ ] Naam van de app en een passende pakketnaam voor later (komt na de eerste upload niet meer te wijzigen).
+- [ ] Bevestigen van de aannames: uitleg na 3 fouten achter elkaar, marge van 0,1 bij het antwoord, opnieuw proberen mag.
