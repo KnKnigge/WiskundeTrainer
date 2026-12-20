@@ -42,7 +42,7 @@ Op het startscherm staat daarnaast een kaart "Meer volgt". Leerlingen kiezen zel
 - Eén onderwerp per sessie, een oneindige stroom opgaven.
 - Na elke 10 opgaven volgt een korte evaluatie (aantal goed, welke fouten het vaakst voorkwamen). Daarna kan de leerling doorgaan of stoppen.
 - Tijdens het oefenen **geen hulp**. De leerling vult het antwoord in en krijgt direct te zien of het goed is.
-- Na een fout mag de leerling het opnieuw proberen. Er is ook een knop om het antwoord te laten zien; die opgave telt dan als fout.
+- Na een fout mag de leerling **één keer** het antwoord herzien. Daarbij krijgt hij korte feedback (bijvoorbeeld de tip bij een herkende veelgemaakte fout). Er is ook een knop om het antwoord te laten zien; die opgave telt dan als fout.
 - Er is geen "beheerst"-begrip. De leerling bepaalt zelf wanneer het genoeg is.
 - Geen spelelementen: geen punten, streaks of badges.
 - Geen tijdsdruk in fase 1. Bouw de structuur wel zo dat een tijdmodus voor de hogere jaren (examentraining) er later bij kan.
@@ -52,7 +52,7 @@ Op het startscherm staat daarnaast een kaart "Meer volgt". Leerlingen kiezen zel
 - Alleen het **eindantwoord** wordt gecontroleerd, geen tussenstappen.
 - Afronden op **één decimaal** als dat nodig is.
 - Accepteer komma en punt als decimaalteken. Het antwoord mag ook met spaties of een eenheid erachter staan.
-- Accepteer een marge van 0,1 voor leerlingen die tussendoor afronden. Maak hiervan een instelling.
+- **Geen marge**: het antwoord moet precies goed afgerond zijn, anders controleren we het afronden niet (besluit docent, dec. 2026). Houd de marge wel als instelling in de code, standaard 0.
 - Controleer equivalente vormen waar relevant (bijvoorbeeld x = 3 en 3 = x, of (x+2)(x+3) en (x+3)(x+2)).
 
 ## 7. Foutherkenning en feedback (het hart van de app)
@@ -125,11 +125,22 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 - Vraag bij een keuze die de didactiek raakt altijd eerst aan de docent. Verzin geen wiskundige uitleg of foutregels zelf; gebruik die van de docent.
 - Als iets in dit bestand onduidelijk of tegenstrijdig is: vraag het, en leg het antwoord daarna hier vast.
 
-## 13. Open punten (de docent vult dit aan)
+## 13. Besluiten van de docent (december 2026)
 
-- [ ] Welke niveaus zitten in de eerste versie? (3 Basis, 3 Kader, 3 Mavo, 3 Havo, andere)
-- [ ] Per onderwerp en niveau: welke methode(s)? Eerst de methode voor Pythagoras.
-- [ ] Per onderwerp: de 5 tot 10 veelgemaakte fouten, met uitleg zoals de docent die geeft.
-- [ ] Het schema voor de uitlegmodus bij Pythagoras en goniometrie.
-- [ ] Naam van de app en een passende pakketnaam voor later (komt na de eerste upload niet meer te wijzigen).
-- [ ] Bevestigen van de aannames: uitleg na 3 fouten achter elkaar, marge van 0,1 bij het antwoord, opnieuw proberen mag.
+- **Naam van de app:** Wiskunde Trainer.
+- **Pakketnaam** (Play Store): later beslissen, pas bij de Android-versie.
+- **Niveaus in de eerste versie:** alleen **3 Mavo**.
+- **Methode Pythagoras (3 Mavo):** het kwadratenschema (tabel met de drie zijden, hun kwadraten en een optel- of aftreksom).
+- **Veelgemaakte fouten Pythagoras:** opgeteld in plaats van afgetrokken; wortel vergeten; niet gekwadrateerd (zijden gewoon opgeteld of afgetrokken); kleine min grote afgetrokken; kwadrateren als ×2 gerekend. Uitlegteksten per fout volgen nog van de docent.
+- **Uitlegmodus Pythagoras:** de 5 stappen uit paragraaf 8 kloppen. De precieze vorm van het kwadratenschema volgt nog.
+- **Uitlegmodus verschijnt** na 3 foute antwoorden achter elkaar.
+- **Marge:** geen (zie paragraaf 6). **Opnieuw proberen:** één keer, met korte feedback (zie paragraaf 5).
+- **Ezelsbruggetje goniometrie:** SOL CAL TOA.
+- **Opgaven Pythagoras:** driehoeken met hoekpuntletters (bijv. driehoek PQR, ∠Q = 90°), wisselende letters en een gedraaide figuur. Getallen: een mix van ongeveer een derde mooie drietallen (heel antwoord) en de rest afronden op 1 decimaal; gegeven zijden zijn hele getallen of hebben 1 decimaal. Eerst alleen kale driehoeken, contextopgaven later.
+
+## 14. Nog open
+
+- [ ] Uitlegteksten per veelgemaakte fout bij Pythagoras, in de woorden van de docent.
+- [ ] De precieze vorm van het kwadratenschema voor de uitlegmodus.
+- [ ] Het schema voor de uitlegmodus bij goniometrie (bij dat onderwerp).
+- [ ] Pakketnaam voor de Play Store.
