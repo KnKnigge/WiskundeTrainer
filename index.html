@@ -3,15 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wiskunde oefenen</title>
-<meta name="claude:search" content="Startscherm van een oefenapp voor wiskunde in het Nederlands. Leerlingen kiezen een niveau en een onderwerp: stelling van Pythagoras, sinus cosinus tangens, vergelijkingen oplossen of ontbinden in factoren. Ruitjespapier-look, bedoeld voor telefoon. Eerste prototype, de oefeningen zelf volgen later.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<title>Wiskunde Trainer</title>
+<meta name="description" content="Wiskunde Trainer: oefen zelfstandig met wiskunde, met steeds nieuwe opgaven en gerichte tips bij veelgemaakte fouten.">
 <style>
 :root{
   --paper:#F6F8FB;--grid:#DCE4F0;--ink:#16233F;--ink2:#4A5A78;--surface:#FFFFFF;--hl:#FFD84D;--onhl:#16233F;--accent:#2F5FD0;
-  --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font:"Bricolage Grotesque Variable","Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
@@ -31,6 +28,9 @@ h1{font-size:clamp(2rem,9vw,2.75rem);line-height:1.05;font-weight:800;margin:0 0
 .fig .tri{fill:var(--hl);fill-opacity:.7;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
 .fig text{font-family:var(--font);font-weight:700;font-size:15px;fill:var(--ink)}
 .fig .rt{fill:none;stroke:var(--ink);stroke-width:2}
+.fig .sm{font-weight:500;font-size:13px;fill:var(--ink2)}
+.fig .q{font-size:18px;fill:var(--accent)}
+.fig line{stroke:var(--ink);stroke-width:1.5}
 h2{font-size:1.1rem;font-weight:700;margin:0 0 .6rem}
 .levels{display:flex;gap:.4rem;margin:0 0 1.75rem;flex-wrap:wrap}
 .levels button{font:inherit;font-weight:700;font-size:.95rem;padding:.55rem .95rem;border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:.4rem;cursor:pointer;min-height:44px}
@@ -38,7 +38,9 @@ h2{font-size:1.1rem;font-weight:700;margin:0 0 .6rem}
 .list{background:var(--surface);border:2px solid var(--ink);border-radius:.6rem;overflow:hidden}
 .row{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:1rem;cursor:pointer;min-height:44px}
 .row+.row{border-top:2px solid var(--ink)}
-.row:hover{background:color-mix(in srgb,var(--hl) 25%,transparent)}
+.row.more{cursor:default;color:var(--ink2)}
+.row.more .ico{color:var(--ink2)}
+button.row:hover{background:color-mix(in srgb,var(--hl) 25%,transparent)}
 .ico{flex:none;width:44px;height:44px;color:var(--accent)}
 .txt{flex:1;min-width:0}
 .txt strong{display:block;font-size:1.05rem;font-weight:700;line-height:1.2}
@@ -53,24 +55,35 @@ h2{font-size:1.1rem;font-weight:700;margin:0 0 .6rem}
 </head>
 <body>
 <main class="wrap">
-  <p class="brand">Wiskunde oefenen</p>
+  <p class="brand">Wiskunde Trainer</p>
   <h1>Oefen tot je het snapt.</h1>
-  <p class="lead">Kies een onderwerp. Je krijgt steeds nieuwe opgaven, en bij elke fout uitleg waar het misging.</p>
+  <p class="lead">Kies een onderwerp. Je krijgt steeds nieuwe opgaven, en bij veelgemaakte fouten een gerichte tip.</p>
 
-  <svg class="fig" viewBox="0 0 320 190" role="img" aria-label="Rechthoekige driehoek met zijden a, b en c">
-    <polygon class="tri" points="40,160 250,160 40,40"/>
-    <polyline class="rt" points="40,140 60,140 60,160"/>
-    <text x="135" y="182">b</text>
-    <text x="16" y="105">a</text>
-    <text x="158" y="92">c</text>
-    <text x="215" y="60" style="font-size:19px">a² + b² = c²</text>
+  <svg class="fig" viewBox="0 26 340 172" role="img" aria-label="Rechthoekige driehoek ABC met AB = 8 cm en BC = 6 cm, en het kwadratenschema: 8 kwadraat is 64, 6 kwadraat is 36, samen 100, dus AC is de wortel van 100, is 10 cm">
+    <polygon class="tri" points="20,160 150,160 150,62"/>
+    <polyline class="rt" points="134,160 134,144 150,144"/>
+    <text x="8" y="182">A</text>
+    <text x="146" y="182">B</text>
+    <text x="146" y="52">C</text>
+    <text x="70" y="182" class="sm">8 cm</text>
+    <text x="158" y="116" class="sm">6 cm</text>
+    <text x="70" y="104" class="q">?</text>
+    <g class="tbl">
+      <text x="192" y="46" class="sm">zijde</text>
+      <text x="270" y="46" class="sm">kwadraat</text>
+      <line x1="186" y1="56" x2="338" y2="56"/>
+      <line x1="262" y1="36" x2="262" y2="156"/>
+      <text x="192" y="80">AB = 8</text><text x="296" y="80" text-anchor="end">64</text>
+      <text x="192" y="106">BC = 6</text><text x="296" y="106" text-anchor="end">36</text><text x="302" y="106">+</text>
+      <line x1="270" y1="116" x2="300" y2="116"/>
+      <text x="192" y="140">AC = ?</text><text x="296" y="140" text-anchor="end">100</text>
+      <text x="192" y="186">AC = √100 = 10 cm</text>
+    </g>
   </svg>
 
   <h2 id="lvl">Niveau</h2>
   <div class="levels" role="group" aria-labelledby="lvl">
-    <button type="button" data-level="makkelijk" aria-pressed="true">Makkelijk</button>
-    <button type="button" data-level="gemiddeld" aria-pressed="false">Gemiddeld</button>
-    <button type="button" data-level="uitdagend" aria-pressed="false">Uitdagend</button>
+    <button type="button" data-level="3-mavo" aria-pressed="true">3 Mavo</button>
   </div>
 
   <h2>Onderwerpen</h2>
@@ -82,7 +95,7 @@ h2{font-size:1.1rem;font-weight:700;margin:0 0 .6rem}
     </button>
     <button class="row" type="button" data-topic="Sinus, cosinus, tangens">
       <svg class="ico" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 36 H36 M8 36 L32 14"/><path d="M20 36 A12 12 0 0 0 17 28.5"/></svg>
-      <span class="txt"><strong>Sinus, cosinus, tangens</strong><span>Bereken zijden en hoeken met SOS CAS TOA.</span></span>
+      <span class="txt"><strong>Sinus, cosinus, tangens</strong><span>Bereken zijden en hoeken met SOL CAL TOA.</span></span>
       <span class="soon">Binnenkort</span>
     </button>
     <button class="row" type="button" data-topic="Vergelijkingen oplossen">
@@ -95,34 +108,14 @@ h2{font-size:1.1rem;font-weight:700;margin:0 0 .6rem}
       <span class="txt"><strong>Ontbinden in factoren</strong><span>Schrijf een som of kwadraat als product.</span></span>
       <span class="soon">Binnenkort</span>
     </button>
+    <div class="row more">
+      <svg class="ico" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M22 12 V32 M12 22 H32"/></svg>
+      <span class="txt"><strong>Meer volgt</strong><span>Er komen later nog meer onderwerpen bij.</span></span>
+    </div>
   </div>
   <p class="foot">Versie 0.1. Alleen het startscherm, de oefeningen volgen.</p>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>
-(function(){
-  var KEY="wiskunde-niveau";
-  var btns=document.querySelectorAll(".levels button");
-  function setLevel(l){
-    btns.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.level===l?"true":"false")});
-  }
-  try{var s=localStorage.getItem(KEY);if(s){setLevel(s)}}catch(e){}
-  btns.forEach(function(b){
-    b.addEventListener("click",function(){
-      setLevel(b.dataset.level);
-      try{localStorage.setItem(KEY,b.dataset.level)}catch(e){}
-    });
-  });
-  var toast=document.getElementById("toast"),t;
-  document.querySelectorAll(".row").forEach(function(r){
-    r.addEventListener("click",function(){
-      toast.textContent=r.dataset.topic+" is nog niet beschikbaar. Deze oefening bouwen we in de volgende stap.";
-      toast.classList.add("show");
-      clearTimeout(t);
-      t=setTimeout(function(){toast.classList.remove("show")},3500);
-    });
-  });
-})();
-</script>
+<script type="module" src="/src/main.ts"></script>
 </body>
 </html>

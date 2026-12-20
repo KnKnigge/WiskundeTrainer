@@ -94,7 +94,8 @@ De uitlegmodus is een eigen scherm met een interactieve figuur. De exacte stappe
 
 - Statische webapp, **geen server en geen database**. Alle opgaven worden in de browser gegenereerd.
 - TypeScript met Vite. Houd het eenvoudig en vermijd onnodige afhankelijkheden.
-- Hosting: Cloudflare Pages, gekoppeld aan deze GitHub-repository (branch `main`). Build-commando `npm run build`, uitvoermap `dist`.
+- Hosting: Cloudflare Pages, gekoppeld aan deze GitHub-repository (branch `main`). Build-commando `npm run build`, uitvoermap `dist`. Online adres: https://wiskundetrainer.kevinknigge.workers.dev (proefpagina voor de docent: `/dev/pythagoras.html`).
+- Lettertype Bricolage Grotesque zit in de app zelf (npm-pakket `@fontsource-variable/bricolage-grotesque`), niet via Google Fonts: geen gegevens naar buiten en werkt offline.
 - Installeerbaar op het beginscherm (PWA) met werking zonder internet.
 - Later, pas na akkoord van de docent: verpakken als Android-app met Capacitor voor de Play Store. Alle bestanden zitten dan in de app zelf.
 - Code, bestandsnamen en commentaar in het Engels. **Alle teksten die de leerling ziet staan in aparte taalbestanden** (nu `nl`), zodat later Engels of een eenvoudiger Nederlands voor NT2-leerlingen kan worden toegevoegd zonder de code aan te passen.
@@ -132,7 +133,8 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 - **Niveaus in de eerste versie:** alleen **3 Mavo**.
 - **Methode Pythagoras (3 Mavo):** het kwadratenschema (tabel met de drie zijden, hun kwadraten en een optel- of aftreksom).
 - **Veelgemaakte fouten Pythagoras:** opgeteld in plaats van afgetrokken; wortel vergeten; niet gekwadrateerd (zijden gewoon opgeteld of afgetrokken); kleine min grote afgetrokken; kwadrateren als ×2 gerekend. Uitlegteksten per fout volgen nog van de docent.
-- **Uitlegmodus Pythagoras:** de 5 stappen uit paragraaf 8 kloppen. De precieze vorm van het kwadratenschema volgt nog.
+- **Uitlegmodus Pythagoras:** de 5 stappen uit paragraaf 8 kloppen.
+- **Vorm van het kwadratenschema** (voorbeeld van de docent, schuine zijde gezocht): een tabel met twee kolommen, "zijde" en "kwadraat". De rijen zijn de twee rechthoekszijden met hun lengte (bijv. AB = 5, BC = 3) en als laatste de onbekende zijde (AC = ?). In de kolom kwadraat staan 25 en 9, met een plusteken achter het tweede kwadraat en een streep eronder; onder de streep de som 34. Daaronder: AC = √34 en AC ≈ 5,8 cm. In de uitlegmodus vult de leerling dit schema stap voor stap in (eerst leeg met puntjes, daarna ingevuld). Hetzelfde schema staat als voorbeeld in de figuur op het startscherm.
 - **Uitlegmodus verschijnt** na 3 foute antwoorden achter elkaar.
 - **Marge:** geen (zie paragraaf 6). **Opnieuw proberen:** één keer, met korte feedback (zie paragraaf 5).
 - **Ezelsbruggetje goniometrie:** SOL CAL TOA.
@@ -141,6 +143,6 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 ## 14. Nog open
 
 - [ ] Uitlegteksten per veelgemaakte fout bij Pythagoras, in de woorden van de docent.
-- [ ] De precieze vorm van het kwadratenschema voor de uitlegmodus.
+- [ ] Hoe ziet het kwadratenschema eruit als een **rechthoekszijde** gezocht wordt (welke rij staat waar, en waar komt het minteken)?
 - [ ] Het schema voor de uitlegmodus bij goniometrie (bij dat onderwerp).
 - [ ] Pakketnaam voor de Play Store.

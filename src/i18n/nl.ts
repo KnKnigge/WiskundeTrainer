@@ -12,6 +12,11 @@ export const nl = {
     '3-mavo': '3 Mavo',
   } satisfies Record<LevelId, string>,
 
+  home: {
+    notYetAvailable: (topic: string) =>
+      `${topic} is nog niet beschikbaar. Deze oefening bouwen we in de volgende stap.`,
+  },
+
   pythagoras: {
     title: 'Stelling van Pythagoras',
 
