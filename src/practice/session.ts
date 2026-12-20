@@ -12,7 +12,7 @@
  */
 import type { LevelId } from '../core/levels';
 import type { Rng } from '../core/random';
-import type { Topic } from '../core/topic';
+import type { Topic, TopicMethod } from '../core/topic';
 
 export const BLOCK_SIZE = 10;
 export const EXPLAIN_AFTER_WRONG_IN_A_ROW = 3;
@@ -52,6 +52,7 @@ export class PracticeSession<Problem, Code extends string = string> {
 
   constructor(
     private readonly topic: Topic<Problem, Code>,
+    private readonly method: TopicMethod<Problem, Code>,
     private readonly level: LevelId,
     private readonly rng: Rng,
   ) {
@@ -65,7 +66,7 @@ export class PracticeSession<Problem, Code extends string = string> {
 
   submit(input: string): SubmitOutcome<Code> {
     if (this.done) throw new Error('Exercise is already finished');
-    const result = this.topic.check(this.current, input);
+    const result = this.method.check(this.current, input);
     if (result.status === 'unreadable') return { kind: 'unreadable' };
 
     if (result.status === 'correct') {

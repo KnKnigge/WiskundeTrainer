@@ -13,7 +13,10 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 /** The triangle is scaled to fit inside this box (viewBox units). */
 const BOX_W = 240;
 const BOX_H = 160;
-const PAD = 54;
+const PAD = 60;
+/** Half the size of a vertex letter (viewBox units), with a little space. */
+const LETTER_HALF_W = 11;
+const LETTER_HALF_H = 12;
 
 /** The label text shown at a side in the exercise: "6 cm" or "?". */
 export function sideLengthLabel(problem: PythagorasProblem, side: string): string {
@@ -116,7 +119,20 @@ export function setSideLabel(svg: SVGSVGElement, side: string, content: string):
   // Estimate the half size of the text and project it on the normal.
   const halfW = Math.max(...lines.map((l) => l.length)) * (isQuestion ? 6 : 4.4);
   const halfH = isQuestion ? 10 : lines.length * 8.5;
-  const offset = 6 + Math.abs(nx) * halfW + Math.abs(ny) * halfH;
+  let offset = 6 + Math.abs(nx) * halfW + Math.abs(ny) * halfH;
+  // At a short side the label can run into the vertex letters: move it
+  // further out until it is clear of them.
+  const letters = Array.from(svg.querySelectorAll<SVGTextElement>('text.vtx')).map((v) => ({
+    x: Number(v.getAttribute('x')),
+    y: Number(v.getAttribute('y')),
+  }));
+  const hitsLetter = () =>
+    letters.some(
+      (v) =>
+        Math.abs(mx + nx * offset - v.x) < halfW + LETTER_HALF_W &&
+        Math.abs(my + ny * offset - v.y) < halfH + LETTER_HALF_H,
+    );
+  for (let i = 0; i < 40 && hitsLetter(); i++) offset += 2;
   const x = (mx + nx * offset).toFixed(1);
   label.setAttribute('x', x);
   label.setAttribute('y', (my + ny * offset).toFixed(1));

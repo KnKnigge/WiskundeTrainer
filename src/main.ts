@@ -3,11 +3,20 @@
  */
 import '@fontsource-variable/bricolage-grotesque';
 import './styles/base.css';
-import type { LevelId } from './core/levels';
+import { LEVELS, type LevelId } from './core/levels';
 import { loadLevel, saveLevel } from './core/storage';
 import { nl } from './i18n/nl';
 
-const levelButtons = document.querySelectorAll<HTMLButtonElement>('.levels button');
+// One button per level, made from the list of levels and the language file.
+const levelGroup = document.querySelector<HTMLElement>('.levels')!;
+const levelButtons = LEVELS.map((level) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.level = level;
+  button.textContent = nl.levels[level];
+  levelGroup.append(button);
+  return button;
+});
 
 function setLevel(level: LevelId): void {
   levelButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === level)));

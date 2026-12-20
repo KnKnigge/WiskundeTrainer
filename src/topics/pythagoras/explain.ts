@@ -2,6 +2,8 @@
  * Explanation mode for Pythagoras (squares-table method), 5 steps:
  * 1. tap the two RHZ, then the LZ;  2. which side is unknown?;
  * 3. fill in the squares;  4. add or subtract;  5. square root and round.
+ * In steps 4 and 5 the student types the result into the empty spot of the
+ * table; the calculation is only shown as a hint after a wrong answer.
  * Texts: texts.pythagoras.explain (approved by the teacher).
  */
 import { formatNumber, parseNumber } from '../../core/parse-number';
@@ -40,7 +42,7 @@ export function renderPythagorasExplanation(
   const tableBox = el('div', 'table-box');
   tableBox.hidden = true;
 
-  card.append(el('p', 'intro', intro), figure, prompt, stepLabel, instruction, work, tableBox, feedback);
+  card.append(el('p', 'intro', intro), figure, prompt, stepLabel, instruction, tableBox, work, feedback);
   container.replaceChildren(card);
 
   const setStep = (n: number, text: string) => {
@@ -64,6 +66,7 @@ export function renderPythagorasExplanation(
   head.append(el('th', '', tx.tableSide), el('th', '', tx.tableSquare));
   table.append(head);
   const squareCells: HTMLTableCellElement[] = [];
+  const sideCells: HTMLTableCellElement[] = [];
   model.rows.forEach((row, i) => {
     const tr = el('tr');
     const sideCell = el('td', 'side', `${row.role} = ${row.length === null ? '?' : formatNumber(row.length)}`);
@@ -72,6 +75,7 @@ export function renderPythagorasExplanation(
     tr.append(sideCell, squareCell);
     table.append(tr);
     squareCells.push(squareCell);
+    sideCells.push(sideCell);
   });
   const sumLine = el('p', 'root-line');
   const rootLine = el('p', 'root-line');
@@ -152,46 +156,46 @@ export function renderPythagorasExplanation(
   }
 
   // --- Step 4: add or subtract --------------------------------------------
+  // The empty spot ("…") in the squares column becomes an input: under the
+  // line when the LZ is asked, the empty RHZ spot when a RHZ is asked.
   function stepSum(): void {
     const add = model.operation === 'add';
+    const op = add ? '+' : '−';
     setStep(4, add ? tx.addSquares : tx.subtractSquares);
-    const input = numberInput(add ? tx.addSquares : tx.subtractSquares);
-    const line = el('p', 'calc', `${fmt(model.terms[0])} ${add ? '+' : '−'} ${fmt(model.terms[1])} = `);
-    line.append(input);
-    work.append(line);
-    input.focus();
-
+    const askedIndex = model.rows.findIndex((row) => row.length === null);
+    const target = squareCells[askedIndex];
+    const input = numberInput(tx.sumResult);
+    target.replaceChildren(input);
     checkForm(() => {
       const value = parseNumber(input.value);
       if (value === null || !nearlyEqual(value, model.result, 1e-6)) {
         input.classList.add('wrong');
         input.select();
-        tip(tx.wrongSum);
+        tip(tx.sumHint(fmt(model.terms[0]), op, fmt(model.terms[1])));
         return;
       }
-      // LZ: the sum goes under the line. RHZ: the result goes to the empty spot.
-      const target = add ? squareCells[2] : squareCells[model.rows[0].length === null ? 0 : 1];
       target.textContent = fmt(model.result);
       target.classList.add('filled');
-      sumLine.textContent = `${fmt(model.terms[0])} ${add ? '+' : '−'} ${fmt(model.terms[1])} = ${fmt(model.result)}`;
-      stepRoot();
+      if (!add) sumLine.textContent = `${fmt(model.terms[0])} − ${fmt(model.terms[1])} = ${fmt(model.result)}`;
+      stepRoot(askedIndex);
     });
+    input.focus();
   }
 
   // --- Step 5: square root and rounding -----------------------------------
-  function stepRoot(): void {
+  // The "?" of the unknown side in the table becomes an input.
+  function stepRoot(askedIndex: number): void {
     setStep(5, tx.rootAndRound);
-    const input = numberInput(tx.rootAndRound);
-    const line = el('p', 'calc', `${model.askedRole} = √${fmt(model.result)} ${model.exactRoot ? '=' : '≈'} `);
-    line.append(input);
-    work.append(line);
-    input.focus();
-
+    const sign = model.exactRoot ? '=' : '≈';
+    const cell = sideCells[askedIndex];
+    const input = numberInput(tx.askedSide(model.askedRole));
+    cell.replaceChildren(`${model.askedRole} = `, input);
     checkForm(() => {
       const value = parseNumber(input.value);
       if (value !== null && nearlyEqual(value, problem.answer)) {
-        input.disabled = true;
-        rootLine.textContent = `${model.askedRole} = √${fmt(model.result)} ${model.exactRoot ? '=' : '≈'} ${formatNumber(problem.answer)} ${problem.unit}`;
+        cell.textContent = `${model.askedRole} = ${formatNumber(problem.answer)}`;
+        cell.classList.add('filled');
+        rootLine.textContent = `${model.askedRole} = √${fmt(model.result)} ${sign} ${formatNumber(problem.answer)} ${problem.unit}`;
         setSideLabel(figure, problem.asked, `${model.askedRole}\n${formatNumber(problem.answer)} ${problem.unit}`);
         work.replaceChildren();
         stepLabel.textContent = '';
@@ -207,8 +211,9 @@ export function renderPythagorasExplanation(
       input.select();
       if (value !== null && nearlyEqual(value, model.result, 1e-6)) tip(texts.pythagoras.tips.forgotRoot);
       else if (value !== null && diagnose(problem, value) === 'PYT_ROUNDING') tip(texts.pythagoras.tips.rounding);
-      else tip(tx.wrongSum);
+      else tip(tx.rootHint(fmt(model.result), sign));
     });
+    input.focus();
   }
 
   // --- Helpers ------------------------------------------------------------

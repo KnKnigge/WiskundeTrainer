@@ -33,7 +33,7 @@ export const nl = {
     wrongAgain: (answer: string) => `Helaas, nog niet goed. Het goede antwoord is ${answer}.`,
     explanationTitle: 'Uitleg',
     explanationIntro: 'We lossen deze opgave samen stap voor stap op.',
-    explanationAuto: 'Dit was lastig. We doen er samen een stap voor stap.',
+    explanationAuto: 'Dit was lastig. Laten wij er samen één doen. Stap voor stap.',
     explanationDone: 'Goed gedaan! Nu een nieuwe opgave.',
     evaluation: {
       title: 'Even tussendoor',
@@ -49,6 +49,10 @@ export const nl = {
 
   pythagoras: {
     title: 'Stelling van Pythagoras',
+    /** Names of the methods (CLAUDE.md, paragraph 3). */
+    methods: {
+      'squares-table': 'Kwadratenschema',
+    },
 
     /** "In driehoek PQR is ∠Q = 90°." */
     rightAngle: (triangle: string, vertex: string) =>
@@ -102,9 +106,14 @@ export const nl = {
       squareOf: (n: string) => `Kwadraat van ${n}`,
       wrongSquare: (n: string) => `Reken dit kwadraat nog eens na: ${n}² = ${n} × ${n}.`,
       addSquares: 'Tel de kwadraten op.',
-      subtractSquares: 'Trek af:',
-      wrongSum: 'Reken het nog eens na.',
+      subtractSquares: 'Trek de kwadraten af.',
+      /** Hint after a wrong sum: how to tackle it, e.g. "64 + 36 = …". */
+      sumHint: (a: string, op: string, b: string) => `Reken het nog eens na: ${a} ${op} ${b} = …`,
+      sumResult: 'Uitkomst',
       rootAndRound: 'Neem de wortel en rond af op één decimaal.',
+      /** Hint after a wrong side length, e.g. "√40 ≈ …". */
+      rootHint: (n: string, sign: string) => `Reken het nog eens na: √${n} ${sign} …`,
+      askedSide: (role: string) => `Lengte van de ${role}`,
       check: 'Controleer',
     },
   },

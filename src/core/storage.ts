@@ -24,3 +24,22 @@ export function saveLevel(level: LevelId): void {
     // ignore
   }
 }
+
+const methodKey = (topicId: string, level: LevelId) => `wiskunde-methode:${topicId}:${level}`;
+
+/** The method the student chose for a topic and level, or null (use the default). */
+export function loadMethod(topicId: string, level: LevelId): string | null {
+  try {
+    return localStorage.getItem(methodKey(topicId, level));
+  } catch {
+    return null;
+  }
+}
+
+export function saveMethod(topicId: string, level: LevelId, methodId: string): void {
+  try {
+    localStorage.setItem(methodKey(topicId, level), methodId);
+  } catch {
+    // ignore
+  }
+}

@@ -147,14 +147,20 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   1. "Tik de twee rechthoekszijden (RHZ) aan." en daarna "Tik de langste zijde (LZ) aan." Bij een verkeerde zijde: "Die niet. De LZ ligt tegenover de rechte hoek."
   2. "Welke zijde moet je uitrekenen?" met knoppen RHZ en LZ. Fout: "Kijk waar het vraagteken staat."
   3. "Vul het schema in." (de kwadraten). Fout: "Reken dit kwadraat nog eens na: 7² = 7 × 7."
-  4. LZ gezocht: "Tel de kwadraten op." RHZ gezocht: "Trek af: 49 − 9 = …". Fout: "Reken het nog eens na."
-  5. "Neem de wortel en rond af op één decimaal." Fout: de tips voor wortel vergeten of afronden.
+  4. LZ gezocht: "Tel de kwadraten op." RHZ gezocht: "Trek de kwadraten af." De som staat er **niet** bij: de lege plek (puntjes) in de kolom kwadraat wordt een invulveld. Fout: "Reken het nog eens na: 49 − 9 = …" (pas dan zie je de som).
+  5. "Neem de wortel en rond af op één decimaal." De wortel staat er **niet** bij: de "?" in de kolom zijde wordt een invulveld (bijv. RHZ = [ ]). Fout: de tips voor wortel vergeten of afronden, anders "Reken het nog eens na: √40 ≈ …".
+  Intro bij automatisch starten: "Dit was lastig. Laten wij er samen één doen. Stap voor stap." Intro via de knop: "We lossen deze opgave samen stap voor stap op."
   Klaar: "Goed gedaan! Nu een nieuwe opgave."
 - **Telling:** alleen de **eerste poging** telt. Een opgave is goed als de eerste poging goed is; goed bij de herkansing of antwoord bekeken telt als fout, zowel in de evaluatie na 10 opgaven als voor de uitlegmodus.
 - **Marge:** geen (zie paragraaf 6). **Opnieuw proberen:** één keer, met korte feedback (zie paragraaf 5).
 - **Ezelsbruggetje goniometrie:** SOL CAL TOA.
 - **Opgaven Pythagoras:** driehoeken met hoekpuntletters (bijv. driehoek PQR, ∠Q = 90°), wisselende letters en een gedraaide figuur. Getallen: een mix van ongeveer een derde mooie drietallen (heel antwoord) en de rest afronden op 1 decimaal; gegeven zijden zijn hele getallen of hebben 1 decimaal. Eerst alleen kale driehoeken, contextopgaven later.
 - **Startscherm:** geen figuur van een onderwerp bovenaan (de leerling kiest het onderwerp nog). Alleen kop en introtekst, met een gele markeerstreep als accent.
+
+### Een niveau of methode toevoegen (voor de bouwer)
+
+- Niveau: voeg het toe aan `LEVELS` (`src/core/levels.ts`). De compiler dwingt dan af: een naam in `nl.levels`, generatorinstellingen per onderwerp (`LEVEL_SETTINGS`) en een standaardmethode per onderwerp (`defaultMethod`). De knop op het startscherm verschijnt vanzelf.
+- Methode: een extra `TopicMethod` in het onderwerp (eigen controle/foutherkenning, tips en uitlegmodus) plus een naam in `nl.<onderwerp>.methods`. Bijvoorbeeld later voor 3 Havo bij Pythagoras: de formule a² + b² = c² (didactiek eerst met de docent afstemmen).
 
 ## 14. Nog open
 

@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { formatNumber } from '../core/parse-number';
 import { createRng } from '../core/random';
 import { pythagorasTopic } from '../topics/pythagoras';
+import { pickMethod } from '../core/topic';
 import { PracticeSession } from './session';
 
 function newSession() {
-  return new PracticeSession(pythagorasTopic, '3-mavo', createRng(7));
+  return new PracticeSession(pythagorasTopic, pickMethod(pythagorasTopic, '3-mavo'), '3-mavo', createRng(7));
 }
 const correct = (s: ReturnType<typeof newSession>) => formatNumber(s.current.answer);
 const wrong = (s: ReturnType<typeof newSession>) => formatNumber(s.current.answer + 1000);

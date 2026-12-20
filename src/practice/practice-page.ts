@@ -6,8 +6,8 @@ import '@fontsource-variable/bricolage-grotesque';
 import '../styles/base.css';
 import '../styles/practice.css';
 import { createRng } from '../core/random';
-import { loadLevel } from '../core/storage';
-import type { Topic } from '../core/topic';
+import { loadLevel, loadMethod } from '../core/storage';
+import { pickMethod, type Topic } from '../core/topic';
 import { nl } from '../i18n/nl';
 import { TOPICS } from '../topics/registry';
 import { PracticeSession } from './session';
@@ -23,7 +23,9 @@ if (!topic) {
 }
 
 function start<P, C extends string>(topic: Topic<P, C>): void {
-  const session = new PracticeSession(topic, loadLevel(), createRng());
+  const level = loadLevel();
+  const method = pickMethod(topic, level, loadMethod(topic.id, level));
+  const session = new PracticeSession(topic, method, level, createRng());
   const view = document.getElementById('view')!;
   const counter = document.getElementById('counter')!;
   const title = topic.title(nl);
@@ -109,11 +111,11 @@ function start<P, C extends string>(topic: Topic<P, C>): void {
           finish(false);
           break;
         case 'retry':
-          show('tip', topic.feedback(problem, outcome.mistake, nl), t.tryAgain);
+          show('tip', method.feedback(problem, outcome.mistake, nl), t.tryAgain);
           input.select();
           break;
         case 'wrong-final':
-          show('tip', topic.feedback(problem, outcome.mistake, nl), t.wrongAgain(answer()));
+          show('tip', method.feedback(problem, outcome.mistake, nl), t.wrongAgain(answer()));
           finish(true);
           break;
       }
@@ -145,7 +147,7 @@ function start<P, C extends string>(topic: Topic<P, C>): void {
 
   function renderExplanation(problem: P, intro: string): void {
     counter.textContent = t.explanationTitle;
-    topic.explain(problem, nl, view, intro, (buttonText) => {
+    method.explain(problem, nl, view, intro, (buttonText) => {
       const next = el('button', 'btn primary next-after-explain', buttonText);
       next.type = 'button';
       next.addEventListener('click', proceed);

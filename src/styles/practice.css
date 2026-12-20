@@ -9,7 +9,7 @@
 .prompt{font-size:1.1rem;line-height:1.5;margin:0 0 1rem}
 .prompt span{display:block}
 
-.pyth-fig{display:block;width:100%;max-width:22rem;height:auto;max-height:15rem;margin:0 auto 1rem}
+.pyth-fig{display:block;overflow:visible;width:100%;max-width:22rem;height:auto;max-height:15rem;margin:0 auto 1rem}
 .pyth-fig .tri{fill:var(--hl);fill-opacity:.55;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
 .pyth-fig .rt{fill:none;stroke:var(--ink);stroke-width:2}
 .pyth-fig text{font-family:var(--font);fill:var(--ink)}
@@ -61,6 +61,8 @@ input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C24
 .schema td.square{text-align:right;min-width:7rem;position:relative}
 .schema td.plus{border-bottom:2px solid var(--ink)}
 .schema td.plus::after{content:"+";position:absolute;right:-.3rem;top:50%;transform:translateY(-50%);font-weight:700}
+.schema td.side input.num{width:4.5rem;margin-left:.2rem}
+.schema td.square input.num{width:5.5rem}
 .schema td.filled{background:color-mix(in srgb,var(--hl) 55%,transparent);font-weight:700}
 .root-line{font-size:1.1rem;font-weight:700;margin:0}
 .root-line:empty{display:none}
