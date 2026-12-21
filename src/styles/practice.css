@@ -129,6 +129,9 @@ input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C24
 .eq-board .eq-action{color:var(--act)}
 .eq-board .eq-action input.num{color:var(--act);border-color:var(--act)}
 .eq-board input.num{width:4rem;text-align:center}
+/* Plain number slots are narrower, so four of them fit on a phone (break-even: [ ]t + [ ] = [ ]t + [ ]). */
+.eq-board.balance input.num:not(.op){width:3.2rem;padding:.35rem .15rem}
+@media (max-width:400px){.eq-board.balance{column-gap:.3rem;font-size:1.05rem}.eq-board.balance .eq-left,.eq-board.balance .eq-right{gap:.15rem}.eq-board.balance input.num:not(.op){width:2.9rem}}
 .eq-board .solution,.eq-board .control{grid-column:1/-1;margin:.4rem 0 0}
 .eq-board .control .formula-line{font-size:1.05rem}
 .eq-board .fits{color:var(--act)}
