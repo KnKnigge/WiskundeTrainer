@@ -33,6 +33,10 @@ export const nl = {
   } satisfies Record<Track, string>,
 
   home: {
+    chooseLevelFirst: 'Kies eerst jouw niveau',
+    chooseLevelHint: 'Tik hierboven op Kader, Mavo of Havo en kies je leerjaar.',
+    /** Aria label of the year list, e.g. "Leerjaar Mavo". */
+    yearsOf: (track: string) => `Leerjaar ${track}`,
     notYetAvailable: (topic: string) =>
       `${topic} is nog niet beschikbaar. Deze oefening bouwen we in de volgende stap.`,
   },
@@ -181,6 +185,10 @@ export const nl = {
   },
   goniometry: {
     title: 'Sinus, cosinus, tangens',
+    /** 3 Kader and 3 Mavo: only tangent. */
+    titleTan: 'Tangens',
+    summary: 'Bereken zijden en hoeken met SOL CAL TOA.',
+    summaryTan: 'Bereken zijden en hoeken met TOA.',
     methods: {
       'sol-cal-toa': 'SOL CAL TOA met FIRMA',
     },

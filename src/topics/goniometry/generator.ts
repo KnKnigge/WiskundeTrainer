@@ -24,7 +24,7 @@ const MIN_BOUNDARY_DISTANCE = 0.05;
 const MAX_ATTEMPTS = 1000;
 
 /** Levels where only the tangent is practised. */
-const TAN_ONLY_LEVELS: LevelId[] = ['3-kader', '3-mavo'];
+export const TAN_ONLY_LEVELS: LevelId[] = ['3-kader', '3-mavo'];
 
 /** The student's choices (see the topic options in index.ts). */
 export function readChoices(level: LevelId, choices: TopicChoices): { ratioSet: RatioSet; target: Target | 'both' } {

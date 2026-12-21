@@ -58,7 +58,10 @@ export type TopicChoices = Record<string, string>;
 
 export interface Topic<Problem, Code extends string = string> {
   id: string;
-  title(texts: Texts): string;
+  /** Name of the topic; it may differ per level (e.g. "Tangens" in the 3rd year). */
+  title(texts: Texts, level?: LevelId): string;
+  /** Short description on the start screen, when it differs per level. */
+  summary?(texts: Texts, level: LevelId): string;
   /** Make a new exercise for this level, with the student's choices. */
   generate(level: LevelId, rng: Rng, choices: TopicChoices): Problem;
   /** Choices before practising at this level (none: start right away). */

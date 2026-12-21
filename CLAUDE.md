@@ -130,8 +130,8 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 
 - **Naam van de app:** Wiskunde Trainer.
 - **Pakketnaam** (Play Store): later beslissen, pas bij de Android-versie.
-- **Niveaus:** **Kader 1 t/m 4, Mavo 1 t/m 4, Havo 1 t/m 5** (bijv. "3 Mavo"). Op het startscherm drie knoppen **Kader, Mavo, Havo**, elk met een keuzelijst voor het leerjaar; de knop van het gekozen niveau is geel en toont het niveau. Een nieuwe leerling begint op 2 Mavo. Eerst alleen 3 Mavo; de rest toegevoegd op verzoek van de docent (dec. 2026).
-- **Onderwerp per niveau:** een onderwerp kan bij een niveau ontbreken; de kaart is dan niet zichtbaar op het startscherm. Pythagoras: niet in de 1e klassen. Goniometrie: alleen 3/4 Kader en 3/4 Mavo. Ontbinden in factoren: alleen Havo (Kader en Mavo hebben het niet nodig).
+- **Niveaus:** **Kader 1 t/m 4, Mavo 1 t/m 4, Havo 1 t/m 5** (bijv. "3 Mavo"). Op het startscherm drie knoppen **Kader, Mavo, Havo**; een tik opent in de pagina zelf (geen pop-up van de telefoon) een menuutje met knoppen per leerjaar in dezelfde stijl. De knop van het gekozen niveau is geel en toont het niveau. Een nieuwe leerling heeft **nog geen niveau**: bij Onderwerpen staat dan alleen "Kies eerst jouw niveau"; na de keuze verschijnen de onderwerpen van dat niveau. Eerst alleen 3 Mavo; de rest toegevoegd op verzoek van de docent (dec. 2026).
+- **Onderwerp per niveau:** een onderwerp kan bij een niveau ontbreken; de kaart is dan niet zichtbaar op het startscherm. De 1e klassen hebben voorlopig geen onderwerpen (alleen "Meer volgt"). Pythagoras: vanaf de 2e klas. Goniometrie: alleen 3/4 Kader en 3/4 Mavo; in de 3e klas heet het onderwerp **Tangens** ("Bereken zijden en hoeken met TOA."). Vergelijkingen oplossen: vanaf de 2e klas. Ontbinden in factoren: alleen Havo vanaf de 2e klas (Kader en Mavo hebben het niet nodig).
 - **Methode Pythagoras (2, 3 en 4 Kader, 2, 3 en 4 Mavo, 2 Havo):** het kwadratenschema (tabel met de drie zijden, hun kwadraten en een optel- of aftreksom). Deze niveaus krijgen precies dezelfde opgaven en uitleg.
 - **Methode Pythagoras (3, 4 en 5 Havo):** de formule **rhz² + rhz² = lz²**, geen schema. Notatie met kleine letters rhz en lz, getallen invullen in de formule (8² + 6² = lz²). Opgaven iets moeilijker: vaker zijden met een decimaal (de helft), grotere getallen (rhz tot 40, lz tot 50), minder mooie drietallen (een vijfde).
 - **Veelgemaakte fouten Pythagoras en de tip die de leerling krijgt** (teksten van de docent, staan in `src/i18n/nl.ts`):
@@ -166,7 +166,7 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 - **Goniometrie: keuzes van de leerling** bij het openen van het onderwerp: wat wil je berekenen: **hoeken en zijden door elkaar** (goede verdeling: per vier opgaven twee hoeken en twee zijden), **alleen hoeken** of **alleen zijden**. Bij 4 Kader en 4 Mavo daarnaast: **alleen tangens (TOA)** of **sinus, cosinus en tangens door elkaar**. De laatste keuze wordt onthouden.
 - **Goniometrie: getallen** zoals bij Pythagoras: gegeven hoeken in hele graden (10° tot 80°), gegeven zijden heel of met 1 decimaal (ongeveer een derde). Antwoord: **hoeken op hele graden, zijden op 1 decimaal**.
 - **Goniometrie: ezelsbruggetje 3 = 6/2** (als breuk) om te zien of je keer of gedeeld door doet: staat het onbekende op de plek van de 6, dan 3 × 2; op de plek van de 2, dan 6 : 3. Veelgemaakte fout: tan 35° = 6/a en dan tan 35° : 6 in plaats van 6 : tan 35° (want 6 : 3 = 2, niet 3 : 6).
-- **Goniometrie: veelgemaakte fouten** die herkend worden: tan en tan⁻¹ verwisseld; breuk omgedraaid (tan 35° : 6) of keer en gedeeld door verwisseld; O en A verwisseld (bij een hoek: 90° min de goede hoek); verkeerde formule (sin/cos/tan, alleen bij 'alle drie'); rekenmachine op radialen; niet goed afgerond. De tipteksten zijn voorstellen van de bouwer en moeten nog worden goedgekeurd (`nl.goniometry.tips`).
+- **Goniometrie: veelgemaakte fouten** die herkend worden: tan en tan⁻¹ verwisseld; breuk omgedraaid (tan 35° : 6) of keer en gedeeld door verwisseld; O en A verwisseld (bij een hoek: 90° min de goede hoek); verkeerde formule (sin/cos/tan, alleen bij 'alle drie'); rekenmachine op radialen; niet goed afgerond. De tipteksten zijn goedgekeurd door de docent (`nl.goniometry.tips`).
 - **Uitlegmodus goniometrie: FIRMA** (F = Formule, I = Invullen, RM = RekenMachine, A = Antwoord), voor 3/4 Kader en 3/4 Mavo. Vier stappen:
   1. Formule kiezen: bij sin, cos en tan door elkaar tikt de leerling in de figuur **alle drie** de zijden aan (O, A, L gezien vanuit de hoek), zodat de app de formule niet verraadt; daarna kiest hij de formule met knoppen sin = O/L, cos = A/L, tan = O/A. Bij alleen tangens tikt hij O en A aan en verschijnt tan = O/A vanzelf.
   2. Invullen: de getallen in de formule (als breuk) invullen.
@@ -185,5 +185,4 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 ## 14. Nog open
 
 - [ ] Goniometrie voor 3 Havo (docent zoekt uit wat nodig is).
-- [ ] Tipteksten goniometrie goedkeuren (de uitlegteksten zijn goedgekeurd).
 - [ ] Pakketnaam voor de Play Store.

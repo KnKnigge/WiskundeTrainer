@@ -4,7 +4,7 @@ import { checkGoniometry } from './check';
 import { renderGoniometryExplanation } from './explain';
 import { goniometryFeedback } from './feedback';
 import { goniometryFigure } from './figure';
-import { generateGoniometry } from './generator';
+import { generateGoniometry, TAN_ONLY_LEVELS } from './generator';
 import { goniometryAnswerText, goniometryPrompt } from './text';
 import type { GonioMistakeCode, GonioProblem } from './types';
 
@@ -47,7 +47,9 @@ const OPTIONS: Partial<Record<LevelId, TopicOption[]>> = {
 
 export const goniometryTopic: Topic<GonioProblem, GonioMistakeCode> = {
   id: 'goniometrie',
-  title: (texts) => texts.goniometry.title,
+  // 3rd year: only tangent, so the topic is called "Tangens" (decision of the teacher).
+  title: (texts, level) => (level && TAN_ONLY_LEVELS.includes(level) ? texts.goniometry.titleTan : texts.goniometry.title),
+  summary: (texts, level) => (TAN_ONLY_LEVELS.includes(level) ? texts.goniometry.summaryTan : texts.goniometry.summary),
   generate: generateGoniometry,
   options: (level) => OPTIONS[level] ?? [],
   prompt: goniometryPrompt,

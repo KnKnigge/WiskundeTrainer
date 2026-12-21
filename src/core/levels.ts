@@ -18,3 +18,8 @@ export type Track = (typeof TRACKS)[number];
 export function trackOf(level: LevelId): Track {
   return level.split('-')[1] as Track;
 }
+
+/** "3-mavo" -> 3. */
+export function yearOf(level: LevelId): number {
+  return Number(level.split('-')[0]);
+}

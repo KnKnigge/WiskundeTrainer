@@ -5,6 +5,7 @@
 import '@fontsource-variable/bricolage-grotesque';
 import '../styles/base.css';
 import '../styles/practice.css';
+import type { LevelId } from '../core/levels';
 import { createRng } from '../core/random';
 import { loadChoices, loadLevel, loadMethod, saveChoices } from '../core/storage';
 import { completeChoices, isAvailable, pickMethod, type Topic, type TopicChoices } from '../core/topic';
@@ -20,15 +21,15 @@ const t = nl.practice;
 const topicId = new URLSearchParams(location.search).get('onderwerp') ?? '';
 const topic = TOPICS[topicId];
 const startLevel = loadLevel();
-if (!topic || !isAvailable(topic, startLevel)) {
+if (!topic || !startLevel || !isAvailable(topic, startLevel)) {
   location.replace('./');
 } else {
-  setup(topic);
+  setup(topic, startLevel);
 }
 
 /** Choices before practising (if the topic has any at this level), then start. */
-function setup<P, C extends string>(topic: Topic<P, C>): void {
-  const title = topic.title(nl);
+function setup<P, C extends string>(topic: Topic<P, C>, startLevel: LevelId): void {
+  const title = topic.title(nl, startLevel);
   document.getElementById('title')!.textContent = title;
   document.getElementById('back')!.textContent = t.back;
   document.title = `${title} · ${nl.appName}`;
@@ -36,7 +37,7 @@ function setup<P, C extends string>(topic: Topic<P, C>): void {
   const options = topic.options?.(startLevel) ?? [];
   const choices = completeChoices(options, loadChoices(topic.id, startLevel));
   if (options.length === 0) {
-    start(topic, choices, false);
+    start(topic, startLevel, choices, false);
     return;
   }
 
@@ -66,14 +67,13 @@ function setup<P, C extends string>(topic: Topic<P, C>): void {
   go.type = 'button';
   go.addEventListener('click', () => {
     saveChoices(topic.id, startLevel, choices);
-    start(topic, choices, true);
+    start(topic, startLevel, choices, true);
   });
   card.append(go);
   document.getElementById('view')!.replaceChildren(card);
 }
 
-function start<P, C extends string>(topic: Topic<P, C>, choices: TopicChoices, focus: boolean): void {
-  const level = startLevel;
+function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices: TopicChoices, focus: boolean): void {
   const method = pickMethod(topic, level, loadMethod(topic.id, level));
   const session = new PracticeSession(topic, method, level, createRng(), choices);
   const view = document.getElementById('view')!;
