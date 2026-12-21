@@ -180,7 +180,8 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   - 3 Mavo: als 3 Kader, maar kwadratische vergelijking met pijlenketting óf balansmethode.
   - 4 Kader / 4 Mavo: als 3 Kader / 3 Mavo, plus inklemmen met dubbele tabel.
   - Havo: nog niet bepaald.
-- **Uitlegmodus pijlenketting** (goedgekeurd): 1. maak de pijlenketting (x → [× 3] → [+ 5] → 20); 2. draai de ketting om (x ← [: 3] ← [− 5] ← 20); 3. reken terug en vul de tussenuitkomsten in; 4. antwoord x = …. De leerling vult steeds zelf de vakjes in.
+- **Uitlegmodus pijlenketting** (vorm zoals in het boek, foto's van de docent dec. 2026): de bewerkingen staan in een invulveld **boven lange pijlen**. 1. maak de pijlenketting (x —× 5→ … —+ 15→ 80); 2. reken terug, **vanaf rechts en vakje voor vakje**: eerst de pijl terug (− 15), dan de tussenuitkomst (65), dan de volgende pijl (: 5), dan het antwoord op de plek van x (13); daarna "De oplossing van de vergelijking is x = …"; 3. controle: het antwoord invullen in de vergelijking (13 × 5 + 15 = 65 + 15 = 80, klopt). De omgekeerde ketting heeft dus ook maar twee pijlen.
+- **Uitlegmodus balansmethode, uitlijning:** de acties staan dicht bij het =-teken (links rechts uitgelijnd, rechts links uitgelijnd), net als de vergelijking.
 - **Uitlegmodus balansmethode** (vorm zoals in het boek, foto's van de docent dec. 2026): de vergelijking, daaronder per stap dezelfde actie links en rechts (in het boek rood) en de nieuwe vergelijking. De acties zijn invulvelden met een pijl naar beneden; de getallen die veranderen in de nieuwe vergelijking ook.
   1. "Hoe krijg je de rechter a op 0?" (met de letter van de opgave). **Altijd de rechter letter**, ook als rechts meer letters staan (3a + 50 = 9a + 2 → − 9a → −6a + 50 = 2).
   2. "Hoe krijg je het losse getal links op 0?" (−6a + 50 = 2 → − 50 → −6a = −48).
