@@ -75,7 +75,8 @@ document.addEventListener('keydown', (event) => {
 
 // Topic cards are hidden at levels where the topic is not offered: playable
 // topics (links with data-topic-id) by the topic itself, coming topics by
-// school type (data-tracks) and first year (data-min-year). Without a level
+// school type (data-tracks) and first year (data-min-year), and not where
+// the playable version is offered (data-replaced-by). Without a level
 // only the message "Kies eerst jouw niveau" is shown.
 const topicLinks = document.querySelectorAll<HTMLAnchorElement>('a.row[data-topic-id]');
 const comingTopics = document.querySelectorAll<HTMLElement>('button.row');
@@ -104,7 +105,10 @@ function setLevel(level: LevelId | null): void {
   comingTopics.forEach((row) => {
     const tracks = row.dataset.tracks?.split(' ') ?? TRACKS;
     const minYear = Number(row.dataset.minYear ?? 1);
-    row.hidden = !level || !tracks.includes(trackOf(level)) || yearOf(level) < minYear;
+    // "Binnenkort" disappears where the topic can already be practised.
+    const playable = TOPICS[row.dataset.replacedBy ?? ''];
+    row.hidden =
+      !level || !tracks.includes(trackOf(level)) || yearOf(level) < minYear || (!!playable && isAvailable(playable, level));
   });
 }
 

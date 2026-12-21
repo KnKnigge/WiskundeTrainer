@@ -100,3 +100,27 @@ input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C24
 .pyth-fig .edge.role-O{stroke:var(--accent)}
 .pyth-fig .edge.role-A{stroke:#2E9E6A}
 .pyth-fig .edge.role-L{stroke:#E0A400}
+
+/* Equations: arrow chain (pijlenketting) */
+.chain{display:flex;align-items:center;flex-wrap:nowrap;gap:.2rem;font-size:1.1rem;font-weight:700;margin:0 0 .6rem;overflow-x:auto}
+.chain-val{min-width:1.6rem;text-align:center}
+.chain-val.open input.num{width:3.6rem}
+.chain-box{display:inline-flex;align-items:center;justify-content:center;min-width:3rem;min-height:40px;padding:0 .35rem;border:2px solid var(--ink);border-radius:.4rem;white-space:nowrap}
+.chain-box input.num{width:3.6rem;border:none;min-height:36px;padding:.2rem .3rem;text-align:center}
+.chain-arrow{font-size:1.2rem;color:var(--ink2)}
+
+/* Equations: balance method, written like the book (actions in colour, arrow down) */
+.eq-board{--act:#B5176B}
+@media (prefers-color-scheme:dark){.eq-board{--act:#F29BC9}}
+.eq-board.balance{display:grid;grid-template-columns:auto auto auto auto;justify-content:start;align-items:center;column-gap:.5rem;row-gap:.3rem;font-size:1.15rem;font-weight:700}
+.eq-board .eq-nr{color:var(--ink2);min-width:1rem}
+.eq-board .eq-left{text-align:right;justify-self:end}
+.eq-board .eq-right{justify-self:start}
+.eq-board .eq-left,.eq-board .eq-right{display:inline-flex;align-items:center;gap:.25rem;white-space:nowrap}
+.eq-board .eq-action{color:var(--act)}
+.eq-board .eq-action input.num{color:var(--act);border-color:var(--act)}
+.eq-board input.num{width:4rem;text-align:center}
+.eq-board .solution,.eq-board .control{grid-column:1/-1;margin:.4rem 0 0}
+.eq-board .control .formula-line{font-size:1.05rem}
+.eq-board .fits{color:var(--act)}
+.eq-board .eq-left.eq-action{justify-self:start}

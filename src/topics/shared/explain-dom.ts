@@ -1,8 +1,12 @@
 /** Small DOM helpers for the explanation modes of all topics. */
 
-export function numberInput(ariaLabel: string): HTMLInputElement {
+/**
+ * A small input for a number. Keyboard "decimal" has no minus sign on every
+ * phone: use "text" where negative numbers or operations can be typed.
+ */
+export function numberInput(ariaLabel: string, keyboard: 'decimal' | 'text' = 'decimal'): HTMLInputElement {
   const input = el('input', 'num');
-  Object.assign(input, { type: 'text', inputMode: 'decimal', autocomplete: 'off' });
+  Object.assign(input, { type: 'text', inputMode: keyboard, autocomplete: 'off' });
   input.setAttribute('aria-label', ariaLabel);
   input.setAttribute('enterkeyhint', 'done');
   input.spellcheck = false;

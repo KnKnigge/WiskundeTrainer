@@ -68,11 +68,16 @@ button.row:hover,a.row:hover{background:color-mix(in srgb,var(--hl) 25%,transpar
       <span class="txt"><strong>Sinus, cosinus, tangens</strong><span>Bereken zijden en hoeken met SOL CAL TOA.</span></span>
       <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg>
     </a>
+    <a class="row" href="oefenen?onderwerp=vergelijkingen" data-topic-id="vergelijkingen" hidden>
+      <svg class="ico" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10 17 H34 M10 28 H34"/></svg>
+      <span class="txt"><strong>Vergelijkingen oplossen</strong><span>Los vergelijkingen op, stap voor stap.</span></span>
+      <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg>
+    </a>
     <div class="row more" id="choose-first" hidden>
       <svg class="ico" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 34 V12 M13 21 L22 12 L31 21"/></svg>
       <span class="txt"><strong></strong><span></span></span>
     </div>
-    <button class="row" type="button" data-topic="Vergelijkingen oplossen" data-min-year="2" hidden>
+    <button class="row" type="button" data-topic="Vergelijkingen oplossen" data-min-year="2" data-replaced-by="vergelijkingen" hidden>
       <svg class="ico" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10 17 H34 M10 28 H34"/></svg>
       <span class="txt"><strong>Vergelijkingen oplossen</strong><span>Los x op, stap voor stap.</span></span>
       <span class="soon">Binnenkort</span>
@@ -87,7 +92,7 @@ button.row:hover,a.row:hover{background:color-mix(in srgb,var(--hl) 25%,transpar
       <span class="txt"><strong>Meer volgt</strong><span>Er komen later nog meer onderwerpen bij.</span></span>
     </div>
   </div>
-  <p class="foot">Versie 0.7. Pythagoras en goniometrie kun je al oefenen, de andere onderwerpen volgen.</p>
+  <p class="foot">Versie 0.8. Pythagoras, goniometrie en vergelijkingen (klas 1 en 2) kun je al oefenen, de andere onderwerpen volgen.</p>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="/src/main.ts"></script>

@@ -3,6 +3,7 @@
  * Dutch for NT2) can be added as separate files with the same shape.
  */
 import type { LevelId, Track } from '../core/levels';
+import type { ContextId, EqMistakeCode } from '../topics/equations/types';
 import type { GonioMistakeCode } from '../topics/goniometry/types';
 import type { MistakeCode } from '../topics/pythagoras/types';
 
@@ -222,7 +223,7 @@ export const nl = {
       GON_ROUNDING: 'Niet goed afgerond',
     } satisfies Record<GonioMistakeCode, string>,
 
-    /** Tips after a wrong answer. PROPOSALS, still to be approved by the teacher. */
+    /** Tips after a wrong answer (approved by the teacher). */
     tips: {
       inverseAngle: (fn: string) => `Je zoekt een hoek. Dan gebruik je ${fn}⁻¹ (SHIFT ${fn}), niet ${fn}.`,
       inverseSide: (fn: string) => `Je zoekt een zijde. Dan gebruik je ${fn}, niet ${fn}⁻¹.`,
@@ -237,7 +238,7 @@ export const nl = {
       unknown: 'Helaas, dat klopt niet. Controleer je formule en probeer het nog een keer.',
     },
 
-    /** Explanation mode FIRMA. PROPOSALS, still to be approved by the teacher. */
+    /** Explanation mode FIRMA (approved by the teacher). */
     explain: {
       firma: [
         { letter: 'F', word: 'Formule' },
@@ -274,6 +275,127 @@ export const nl = {
       askedSide: (side: string) => `Lengte van ${side}`,
       askedAngle: (vertex: string) => `Grootte van ∠${vertex}`,
       check: 'Controleer',
+    },
+  },
+  equations: {
+    title: 'Vergelijkingen oplossen',
+    summaryChain: 'Los vergelijkingen op met de pijlenketting.',
+    summaryBalance: 'Los vergelijkingen op met de balansmethode.',
+    methods: {
+      'arrow-chain': 'Pijlenketting',
+      balance: 'Balansmethode',
+    },
+
+    solve: (equation: string) => `Los op: ${equation}.`,
+    answer: (letter: string, value: string) => `${letter} = ${value}`,
+
+    /** Break-even stories: two formulas, the first coordinate is asked. */
+    contexts: {
+      bike: {
+        intro: 'Je wilt een fiets huren. Twee bedrijven rekenen zo:',
+        nameA: 'Fietsverhuur De Wielen',
+        nameB: 'Fietsverhuur Trapper',
+        legend: 'K is de prijs in euro en t is het aantal uur.',
+        question: 'Bij hoeveel uur is de prijs bij beide bedrijven gelijk?',
+        unit: 'uur',
+      },
+      gym: {
+        intro: 'Twee sportscholen rekenen per maand zo:',
+        nameA: 'Sportschool Fit',
+        nameB: 'Sportschool Sterk',
+        legend: 'K is de prijs in euro en b is het aantal keer dat je gaat.',
+        question: 'Bij hoeveel keer per maand is de prijs bij beide sportscholen gelijk?',
+        unit: 'keer',
+      },
+      taxi: {
+        intro: 'Twee taxibedrijven rekenen zo:',
+        nameA: 'Taxi Snel',
+        nameB: 'Taxi Rap',
+        legend: 'K is de prijs in euro en a is het aantal kilometer.',
+        question: 'Bij hoeveel kilometer is de rit bij beide bedrijven even duur?',
+        unit: 'km',
+      },
+      party: {
+        intro: 'Je wilt een zaal huren voor een feest. Twee zalen rekenen zo:',
+        nameA: 'Zaal De Kroon',
+        nameB: 'Zaal Het Plein',
+        legend: 'K is de prijs in euro en p is het aantal personen.',
+        question: 'Bij hoeveel personen is de prijs bij beide zalen gelijk?',
+        unit: 'personen',
+      },
+    } satisfies Record<ContextId, { intro: string; nameA: string; nameB: string; legend: string; question: string; unit: string }>,
+    formula: (name: string, formula: string) => `${name}: ${formula}`,
+    firstCoordinate: 'Dit is de eerste coördinaat van het omslagpunt.',
+
+    mistakeNames: {
+      EQ_ORDER: 'Volgorde niet omgedraaid',
+      EQ_NOT_INVERTED: 'Bewerking niet omgekeerd',
+      EQ_BRACKETS: 'Haakjes niet gebruikt',
+      EQ_FIRST_STEP: 'Maar één stap teruggerekend',
+      EQ_SIGN: 'Tekenfout bij het getal',
+      EQ_ADDED_X: 'Letters opgeteld in plaats van weggehaald',
+      EQ_DIVIDE: 'Niet of verkeerd gedeeld',
+      EQ_SECOND_COORD: 'Tweede coördinaat gegeven',
+    } satisfies Record<EqMistakeCode, string>,
+
+    /** Tips after a wrong answer. PROPOSALS, still to be approved by the teacher. */
+    tips: {
+      order: 'Bijna! Bij het terugrekenen draai je de volgorde om: wat als laatste gebeurde, maak je als eerste ongedaan.',
+      notInverted: 'Let op: terug doe je het omgekeerde. + wordt −, × wordt : (en andersom).',
+      brackets: 'Kijk naar de haakjes: wat tussen de haakjes staat, gebeurt eerst. Begin je pijlenketting daarmee.',
+      firstStep: 'Goed begin! Maar je bent nog niet klaar: reken ook de tweede pijl terug.',
+      sign: (number: string, undo: string) =>
+        `Let op het teken. Het losse getal links is ${number}. Dat krijg je op 0 met ${undo}, links én rechts.`,
+      addedX: (letter: string) =>
+        `Let op: om de ${letter} rechts op 0 te krijgen, haal je aan beide kanten evenveel ${letter} weg. Je telt ze niet op.`,
+      divide: (letter: string) =>
+        `Bijna! Kijk naar je laatste stap: deel door het getal voor de ${letter}. Bij 3${letter} = 15 is ${letter} = 15 : 3.`,
+      secondCoord: (letter: string) =>
+        `Bijna! Dit is de tweede coördinaat van het omslagpunt. Gevraagd is de eerste coördinaat: de waarde van ${letter}.`,
+      unknownChain: 'Helaas, dat klopt niet. Maak de pijlenketting en reken terug.',
+      unknownBalance: 'Helaas, dat klopt niet. Controleer je stappen en probeer het nog een keer.',
+    },
+
+    /** Explanation mode. Steps approved by the teacher; texts are PROPOSALS. */
+    explain: {
+      step: (n: number, total: number) => `Stap ${n} van ${total}`,
+      check: 'Controleer',
+      chain: {
+        make: 'Maak de pijlenketting: wat gebeurt er met x? Vul de pijlen in, bijvoorbeeld × 3 of + 5.',
+        wrongMake: 'Kijk nog eens naar de vergelijking: wat gebeurt er eerst met x, en wat daarna?',
+        wrongBrackets: 'Let op de haakjes: wat tussen de haakjes staat, gebeurt eerst.',
+        unreadableStep: 'Vul een bewerking met een getal in, bijvoorbeeld × 3 of + 5.',
+        reverse: 'Draai de ketting om: wat doe je terug?',
+        wrongReverse: 'Terug doe je het omgekeerde: + wordt −, × wordt : (en andersom).',
+        back: (result: string) => `Reken terug. Begin bij ${result}.`,
+        answer: 'Wat is x?',
+        calcHint: (sum: string) => `Reken het nog eens na: ${sum} = …`,
+        stepLabel: (n: number) => `Bewerking ${n}`,
+        between: 'Tussenuitkomst',
+      },
+      balance: {
+        equate: 'Stel de twee formules aan elkaar gelijk: de ene kant van het =-teken is gelijk aan de andere.',
+        wrongEquate: (output: string) => `Kijk naar de formules: wat achter ${output} = staat, komt links en rechts van het =-teken.`,
+        letterRight: (letter: string) => `Hoe krijg je de rechter ${letter} op 0?`,
+        wrongLetterRight: (right: string, letter: string) =>
+          `Rechts staat ${right}. Wat moet je doen zodat er 0${letter} overblijft? Doe links precies hetzelfde.`,
+        numberLeft: 'Hoe krijg je het losse getal links op 0?',
+        wrongNumberLeft: (number: string) =>
+          `Links staat nog ${number}. Wat moet je doen om dat op 0 te krijgen? Doe rechts precies hetzelfde.`,
+        divide: (letter: string) => `Waardoor deel je, zodat er 1${letter} overblijft?`,
+        wrongDivide: (left: string, letter: string) => `Je hebt nog ${left}. Deel beide kanten door het getal voor de ${letter}.`,
+        sameBothSides: 'Doe links en rechts precies hetzelfde.',
+        unreadableAction: 'Vul een bewerking in, bijvoorbeeld − 3x, + 5 of : 2.',
+        newNumbers: 'Vul de nieuwe vergelijking in.',
+        calcHint: (sum: string) => `Reken het nog eens na: ${sum} = …`,
+        solution: (letter: string, value: string) => `De oplossing is ${letter} = ${value}.`,
+        control: (letter: string, value: string) => `Controle: vul ${letter} = ${value} links en rechts in.`,
+        left: 'links',
+        right: 'rechts',
+        fits: 'klopt',
+        actionLabel: (side: string) => `Bewerking ${side}`,
+        numberLabel: 'Getal',
+      },
     },
   },
 } as const;

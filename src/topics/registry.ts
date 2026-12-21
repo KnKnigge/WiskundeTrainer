@@ -1,4 +1,5 @@
 import type { Topic } from '../core/topic';
+import { equationsTopic } from './equations';
 import { goniometryTopic } from './goniometry';
 import { pythagorasTopic } from './pythagoras';
 
@@ -6,4 +7,5 @@ import { pythagorasTopic } from './pythagoras';
 export const TOPICS: Record<string, Topic<any, string>> = {
   [pythagorasTopic.id]: pythagorasTopic,
   [goniometryTopic.id]: goniometryTopic,
+  [equationsTopic.id]: equationsTopic,
 };

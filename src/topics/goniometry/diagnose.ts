@@ -1,3 +1,4 @@
+import { matchMistake } from '../../core/mistake-match';
 import { nearlyEqual, roundTo } from '../../core/rounding';
 import { inverseDeg, inverseRad, ratioDeg, ratioRad } from './math';
 import { RATIO_PARTS, type GonioMistake, type GonioMistakeCode, type GonioProblem, type Ratio, type RatioSet, type SideRole, type Target } from './types';
@@ -74,30 +75,7 @@ export function computeMistakes(p: MistakeInput): GonioMistake[] {
   return result;
 }
 
-/** Value cut off (not rounded) to d decimals, like reading a calculator. */
-function cutTo(value: number, d: number): number {
-  return Math.trunc(value * 10 ** d + Math.sign(value) * 1e-9) / 10 ** d;
-}
-
-/**
- * True when the mistakes can be told apart: none gives the correct answer,
- * and different mistakes give different answers (to 2 decimals, rounded or
- * cut off, the way a student may copy them).
- */
-export function mistakesDistinct(mistakes: GonioMistake[], answer: number, decimals: number): boolean {
-  const forms = (v: number) => [roundTo(v, 2), cutTo(v, 2)];
-  for (let i = 0; i < mistakes.length; i++) {
-    const own = [mistakes[i].value, ...forms(mistakes[i].value)];
-    if (own.some((v) => nearlyEqual(roundTo(v, decimals), answer))) return false;
-    for (let j = i + 1; j < mistakes.length; j++) {
-      if (mistakes[i].code === mistakes[j].code) continue;
-      const a = forms(mistakes[i].value);
-      const b = forms(mistakes[j].value);
-      if (a.some((x) => b.some((y) => nearlyEqual(x, y)))) return false;
-    }
-  }
-  return true;
-}
+export { mistakesDistinct } from '../../core/mistake-match';
 
 /**
  * Which common mistake (if any) explains the student's answer? A mistake
@@ -107,7 +85,5 @@ export function mistakesDistinct(mistakes: GonioMistake[], answer: number, decim
 export function diagnose(problem: GonioProblem, value: number, typedDecimals: number): GonioMistakeCode | null {
   // More decimals than asked, but correct after rounding (e.g. 36,9° for 37°).
   if (nearlyEqual(roundTo(value, problem.decimals), problem.answer)) return 'GON_ROUNDING';
-  const d = Math.min(typedDecimals, 6);
-  const match = problem.mistakes.find((m) => nearlyEqual(roundTo(m.value, d), value) || nearlyEqual(cutTo(m.value, d), value));
-  return match ? match.code : null;
+  return matchMistake(problem.mistakes, value, typedDecimals);
 }

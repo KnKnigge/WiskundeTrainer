@@ -131,7 +131,7 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 - **Naam van de app:** Wiskunde Trainer.
 - **Pakketnaam** (Play Store): later beslissen, pas bij de Android-versie.
 - **Niveaus:** **Kader 1 t/m 4, Mavo 1 t/m 4, Havo 1 t/m 5** (bijv. "3 Mavo"). Op het startscherm drie knoppen **Kader, Mavo, Havo**; een tik opent in de pagina zelf (geen pop-up van de telefoon) een menuutje met knoppen per leerjaar in dezelfde stijl. De knop van het gekozen niveau is geel en toont het niveau. Een nieuwe leerling heeft **nog geen niveau**: bij Onderwerpen staat dan alleen "Kies eerst jouw niveau"; na de keuze verschijnen de onderwerpen van dat niveau. Eerst alleen 3 Mavo; de rest toegevoegd op verzoek van de docent (dec. 2026).
-- **Onderwerp per niveau:** een onderwerp kan bij een niveau ontbreken; de kaart is dan niet zichtbaar op het startscherm. De 1e klassen hebben voorlopig geen onderwerpen (alleen "Meer volgt"). Pythagoras: vanaf de 2e klas. Goniometrie: alleen 3/4 Kader en 3/4 Mavo; in de 3e klas heet het onderwerp **Tangens** ("Bereken zijden en hoeken met TOA."). Vergelijkingen oplossen: vanaf de 2e klas. Ontbinden in factoren: alleen Havo vanaf de 2e klas (Kader en Mavo hebben het niet nodig).
+- **Onderwerp per niveau:** een onderwerp kan bij een niveau ontbreken; de kaart is dan niet zichtbaar op het startscherm. 1 Havo heeft voorlopig geen onderwerpen (alleen "Meer volgt"). Pythagoras: vanaf de 2e klas. Goniometrie: alleen 3/4 Kader en 3/4 Mavo; in de 3e klas heet het onderwerp **Tangens** ("Bereken zijden en hoeken met TOA."). Vergelijkingen oplossen: 1 en 2 Kader en Mavo te oefenen (eerste module van de 1e klas); bij 3/4 Kader, 3/4 Mavo en Havo vanaf de 2e klas staat het als "Binnenkort". Ontbinden in factoren: alleen Havo vanaf de 2e klas (Kader en Mavo hebben het niet nodig).
 - **Methode Pythagoras (2, 3 en 4 Kader, 2, 3 en 4 Mavo, 2 Havo):** het kwadratenschema (tabel met de drie zijden, hun kwadraten en een optel- of aftreksom). Deze niveaus krijgen precies dezelfde opgaven en uitleg.
 - **Methode Pythagoras (3, 4 en 5 Havo):** de formule **rhz² + rhz² = lz²**, geen schema. Notatie met kleine letters rhz en lz, getallen invullen in de formule (8² + 6² = lz²). Opgaven iets moeilijker: vaker zijden met een decimaal (de helft), grotere getallen (rhz tot 40, lz tot 50), minder mooie drietallen (een vijfde).
 - **Veelgemaakte fouten Pythagoras en de tip die de leerling krijgt** (teksten van de docent, staan in `src/i18n/nl.ts`):
@@ -173,6 +173,22 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   3. RekenMachine: kiezen uit drie knoppen wat je intikt (de goede bewerking en twee veelgemaakte fouten), bij een zijde met 3 = 6/2 ernaast. Bij een fout uitleg met 3 = 6/2 (bij een hoek: tan⁻¹ gebruiken, en boven/onder de streep in dezelfde volgorde intikken).
   4. Antwoord: uitrekenen en afronden (hoek op hele graden, zijde op 1 decimaal).
   De teksten van de uitlegmodus zijn goedgekeurd door de docent (`nl.goniometry.explain`).
+- **Vergelijkingen: leerstof per niveau** (tabel van de docent, dec. 2026). Eerste versie: klas 1 en 2, daarna klas 3 en 4 onderdeel voor onderdeel.
+  - 1 Kader, 1 Mavo: simpele vergelijkingen met de **pijlenketting**: twee bewerkingen (keer of gedeeld door, en plus of min), hele positieve antwoorden. Haakjes mogen om de + of − voorrang te geven, bijv. 3(x + 5) = 24 of (x − 2) : 4 = 3.
+  - 2 Kader, 2 Mavo: **balansmethode** (ax + b = cx + d, hele oplossing, soms negatief; ook met rechts meer x, bijv. 4x + 9 = 6x − 5) en **eerste coördinaat van het omslagpunt**, met een verhaaltje (bijv. twee fietsverhuurbedrijven met elk een formule). Geen keuzescherm: alles door elkaar.
+  - 3 Kader: balansmethode, eerste en tweede coördinaat omslagpunt, enkele vergelijking met pijlenketting + haakjes, enkele kwadratische vergelijking met pijlenketting, inklemmen ax² + bx = c, wortelvergelijkingen.
+  - 3 Mavo: als 3 Kader, maar kwadratische vergelijking met pijlenketting óf balansmethode.
+  - 4 Kader / 4 Mavo: als 3 Kader / 3 Mavo, plus inklemmen met dubbele tabel.
+  - Havo: nog niet bepaald.
+- **Uitlegmodus pijlenketting** (goedgekeurd): 1. maak de pijlenketting (x → [× 3] → [+ 5] → 20); 2. draai de ketting om (x ← [: 3] ← [− 5] ← 20); 3. reken terug en vul de tussenuitkomsten in; 4. antwoord x = …. De leerling vult steeds zelf de vakjes in.
+- **Uitlegmodus balansmethode** (vorm zoals in het boek, foto's van de docent dec. 2026): de vergelijking, daaronder per stap dezelfde actie links en rechts (in het boek rood) en de nieuwe vergelijking. De acties zijn invulvelden met een pijl naar beneden; de getallen die veranderen in de nieuwe vergelijking ook.
+  1. "Hoe krijg je de rechter a op 0?" (met de letter van de opgave). **Altijd de rechter letter**, ook als rechts meer letters staan (3a + 50 = 9a + 2 → − 9a → −6a + 50 = 2).
+  2. "Hoe krijg je het losse getal links op 0?" (−6a + 50 = 2 → − 50 → −6a = −48).
+  3. Delen door het getal voor de letter (: −6 → a = 8).
+  4. Controle: de oplossing links en rechts invullen (3 × 8 + 50 = 74 en 9 × 8 + 2 = 74, klopt).
+  Bij het omslagpunt eerst een stap: de twee formules gelijkstellen. Letters wisselen (a, p, x, …), zoals in het boek.
+- **Veelgemaakte fouten pijlenketting:** volgorde niet omgedraaid ((20 : 3) − 5); bewerking niet omgekeerd (+ 5 terug in plaats van − 5, × in plaats van :); haakjes genegeerd (3(x + 5) = 24 als 3x + 5 = 24); alleen de eerste stap (20 − 5 = 15 als antwoord). Tipteksten: voorstel van de bouwer, nog goed te keuren.
+- **Veelgemaakte fouten balansmethode/omslagpunt:** tekenfout bij overbrengen (3x = 18 + 3); x'en opgeteld (7x + 3 = 18); delen vergeten (x = 15) of omgedraaid (x = 3 : 15); bij het omslagpunt de tweede coördinaat gegeven in plaats van de eerste. Tipteksten: voorstel van de bouwer, nog goed te keuren.
 - **Opgaven Pythagoras:** driehoeken met hoekpuntletters (bijv. driehoek PQR, ∠Q = 90°), wisselende letters en een gedraaide figuur. Getallen: een mix van ongeveer een derde mooie drietallen (heel antwoord) en de rest afronden op 1 decimaal; gegeven zijden zijn hele getallen of hebben 1 decimaal. Eerst alleen kale driehoeken, contextopgaven later.
 - **App-naam op het toestel:** "Wiskunde Trainer" (ook de korte naam in het manifest).
 - **Startscherm:** geen figuur van een onderwerp bovenaan (de leerling kiest het onderwerp nog). Alleen kop en introtekst, met een gele markeerstreep als accent.
@@ -185,4 +201,5 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 ## 14. Nog open
 
 - [ ] Goniometrie voor 3 Havo (docent zoekt uit wat nodig is).
+- [ ] Vergelijkingen klas 3 en 4 (per onderdeel uitleg en fouten met de docent afstemmen).
 - [ ] Pakketnaam voor de Play Store.

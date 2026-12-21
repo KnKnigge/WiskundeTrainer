@@ -98,7 +98,7 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
     const label = el('label', '', t.answerLabel);
     label.htmlFor = 'answer';
     const input = el('input');
-    Object.assign(input, { id: 'answer', type: 'text', inputMode: 'decimal', autocomplete: 'off' });
+    Object.assign(input, { id: 'answer', type: 'text', inputMode: topic.keyboard?.(problem) ?? 'decimal', autocomplete: 'off' });
     input.setAttribute('enterkeyhint', 'done');
     input.spellcheck = false;
     const checkButton = el('button', 'btn primary', t.check);

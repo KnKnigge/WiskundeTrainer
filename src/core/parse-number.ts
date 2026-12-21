@@ -7,7 +7,8 @@
  * single number can be read.
  */
 export function parseNumber(input: string): number | null {
-  let text = input.trim();
+  // A typed minus sign may be the real "−" (U+2212) or a dash.
+  let text = input.trim().replace(/[−–]/g, '-');
 
   // Optional label like "PR =", "x=" or "∠A =" in front of the number.
   text = text.replace(/^∠?\s*[a-z]{1,3}\s*=\s*/i, '');

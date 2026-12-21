@@ -1,0 +1,70 @@
+/** Arithmetic and notation of the equations (minus sign "−", no "+ −"). */
+import type { ChainStep, Op } from './types';
+
+export const INVERSE: Record<Op, Op> = { '+': '−', '−': '+', '×': ':', ':': '×' };
+
+export function apply(op: Op, n: number, value: number): number {
+  switch (op) {
+    case '+':
+      return value + n;
+    case '−':
+      return value - n;
+    case '×':
+      return value * n;
+    case ':':
+      return value / n;
+  }
+}
+
+/** Undo the steps from the result back to x, last step first (the right way). */
+export function solveChain(steps: ChainStep[], result: number): number {
+  return [...steps].reverse().reduce((v, s) => apply(INVERSE[s.op], s.n, v), result);
+}
+
+/** A number with a real minus sign: −4. */
+export function num(n: number): string {
+  return n < 0 ? `−${-n}` : String(n);
+}
+
+/** A term with a letter: 3a, a, −a, −2p. */
+export function term(coef: number, letter: string): string {
+  if (coef === 1) return letter;
+  if (coef === -1) return `−${letter}`;
+  return `${num(coef)}${letter}`;
+}
+
+/** " + 50" or " − 12" after a term; nothing for 0. */
+export function plusConstant(n: number): string {
+  if (n === 0) return '';
+  return n < 0 ? ` − ${-n}` : ` + ${n}`;
+}
+
+/** a·x + b written out: "3a + 50", "−2p − 12", "x". */
+export function linear(coef: number, constant: number, letter: string): string {
+  return term(coef, letter) + plusConstant(constant);
+}
+
+/** An action on both sides, e.g. "− 9a", "+ 2p", "− 50", ": −6". */
+export function action(op: '+' | '−' | ':', n: number, letter = ''): string {
+  const amount = letter ? term(n, letter) : num(n);
+  return `${op} ${amount}`;
+}
+
+/** The step of a chain as shown in a box: "× 3", ": 4", "+ 5". */
+export function stepText(step: ChainStep): string {
+  return `${step.op} ${step.n}`;
+}
+
+/** The equation of an arrow chain, e.g. "3x + 5 = 20", "(x − 2) : 4 = 3". */
+export function chainEquation(steps: [ChainStep, ChainStep], brackets: boolean, result: number, x: string): string {
+  const [first, second] = steps;
+  let left: string;
+  if (!brackets) {
+    const start = first.op === '×' ? `${first.n}${x}` : `${x} : ${first.n}`;
+    left = `${start} ${second.op} ${second.n}`;
+  } else {
+    const inner = `${x} ${first.op} ${first.n}`;
+    left = second.op === '×' ? `${second.n}(${inner})` : `(${inner}) : ${second.n}`;
+  }
+  return `${left} = ${result}`;
+}

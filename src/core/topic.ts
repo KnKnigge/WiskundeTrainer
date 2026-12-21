@@ -68,6 +68,11 @@ export interface Topic<Problem, Code extends string = string> {
   options?(level: LevelId): TopicOption[];
   /** Exercise text, one string per sentence/line. */
   prompt(problem: Problem, texts: Texts): string[];
+  /**
+   * Keyboard for the answer on a phone. Default "decimal" (digits and comma);
+   * "text" when a minus sign may be needed ("decimal" has none on every phone).
+   */
+  keyboard?(problem: Problem): 'decimal' | 'text';
   /** The correct answer as shown to the student, e.g. "PR = 6,5 cm". */
   answerText(problem: Problem, texts: Texts): string;
   mistakeName(code: Code, texts: Texts): string;
