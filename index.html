@@ -9,18 +9,23 @@
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#16233F">
+<!-- Load the font early, so the text does not jump when it arrives. -->
+<link rel="preload" href="/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 h1{font-size:clamp(2rem,9vw,2.75rem);line-height:1.05;font-weight:800;margin:0 0 .75rem;letter-spacing:-.02em}
 h1 mark{background:linear-gradient(transparent 76%,var(--hl) 76%,var(--hl) 100%);color:inherit;padding:0 .08em .02em}
 .lead{font-size:1.05rem;line-height:1.45;color:var(--ink2);margin:0 0 1.75rem;max-width:26rem}
-.levels{display:flex;flex-direction:column;gap:.35rem;margin:0 0 1.75rem}
-.level-row{display:flex;gap:.35rem}
-.levels button{font:inherit;font-weight:700;font-size:.95rem;padding:.55rem .4rem;border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:.4rem;cursor:pointer;min-height:44px;flex:1 1 0;max-width:7rem;white-space:nowrap}
-.levels button[aria-pressed="true"]{background:var(--hl);color:var(--onhl)}
+/* min-height: room for the buttons before the script has made them (no jumping). */
+.levels{display:flex;gap:.4rem;margin:0 0 1.75rem;min-height:48px}
+.level-pick{position:relative;flex:1 1 0;min-width:0;max-width:8rem}
+.level-pick select{appearance:none;-webkit-appearance:none;width:100%;font:inherit;font-weight:700;font-size:.95rem;padding:.55rem 1.6rem .55rem .7rem;border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:.4rem;cursor:pointer;min-height:48px}
+.level-pick select option{background:var(--surface);color:var(--ink)}
+.level-pick::after{content:"";position:absolute;right:.7rem;top:50%;width:.45rem;height:.45rem;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.level-pick.chosen select{background:var(--hl);color:var(--onhl)}
+.level-pick.chosen::after{border-color:var(--onhl)}
 .list{background:var(--surface);border:2px solid var(--ink);border-radius:.6rem;overflow:hidden}
 .row{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:1rem;cursor:pointer;min-height:44px}
-.row{border-top:2px solid var(--ink)}
-.list>.row:first-child{border-top:0}
+.list>.row:not([hidden])~.row{border-top:2px solid var(--ink)}
 .row.more{cursor:default;color:var(--ink2)}
 .row.more .ico{color:var(--ink2)}
 .row{text-decoration:none}
@@ -40,13 +45,13 @@ button.row:hover,a.row:hover{background:color-mix(in srgb,var(--hl) 25%,transpar
 <body>
 <main class="wrap">
   <p class="brand">Wiskunde Trainer</p>
-  <h1>Oefen tot je het <mark>snapt</mark>.</h1>
+  <h1>Oefen tot je het<br><mark>snapt</mark>.</h1>
   <p class="lead">Kies een onderwerp. Je krijgt steeds nieuwe opgaven, en bij veelgemaakte fouten een gerichte tip.</p>
 
 
   <h2 id="lvl">Niveau</h2>
   <div class="levels" role="group" aria-labelledby="lvl">
-    <!-- Buttons are made by src/main.ts from LEVELS (src/core/levels.ts). -->
+    <!-- Kader / Mavo / Havo lists are made by src/main.ts from LEVELS (src/core/levels.ts). -->
   </div>
 
   <h2>Onderwerpen</h2>
@@ -66,7 +71,7 @@ button.row:hover,a.row:hover{background:color-mix(in srgb,var(--hl) 25%,transpar
       <span class="txt"><strong>Vergelijkingen oplossen</strong><span>Los x op, stap voor stap.</span></span>
       <span class="soon">Binnenkort</span>
     </button>
-    <button class="row" type="button" data-topic="Ontbinden in factoren">
+    <button class="row" type="button" data-topic="Ontbinden in factoren" data-tracks="havo">
       <svg class="ico" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M16 9 Q9 22 16 35 M28 9 Q35 22 28 35"/></svg>
       <span class="txt"><strong>Ontbinden in factoren</strong><span>Schrijf een som of kwadraat als product.</span></span>
       <span class="soon">Binnenkort</span>
@@ -76,7 +81,7 @@ button.row:hover,a.row:hover{background:color-mix(in srgb,var(--hl) 25%,transpar
       <span class="txt"><strong>Meer volgt</strong><span>Er komen later nog meer onderwerpen bij.</span></span>
     </div>
   </div>
-  <p class="foot">Versie 0.5. Pythagoras en goniometrie kun je al oefenen, de andere onderwerpen volgen.</p>
+  <p class="foot">Versie 0.6. Pythagoras en goniometrie kun je al oefenen, de andere onderwerpen volgen.</p>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="/src/main.ts"></script>

@@ -2,7 +2,7 @@
  * All texts a student sees, in Dutch. Other languages (English, simplified
  * Dutch for NT2) can be added as separate files with the same shape.
  */
-import type { LevelId } from '../core/levels';
+import type { LevelId, Track } from '../core/levels';
 import type { GonioMistakeCode } from '../topics/goniometry/types';
 import type { MistakeCode } from '../topics/pythagoras/types';
 
@@ -10,14 +10,27 @@ export const nl = {
   appName: 'Wiskunde Trainer',
 
   levels: {
+    '1-kader': '1 Kader',
     '2-kader': '2 Kader',
-    '2-mavo': '2 Mavo',
-    '2-havo': '2 Havo',
     '3-kader': '3 Kader',
+    '4-kader': '4 Kader',
+    '1-mavo': '1 Mavo',
+    '2-mavo': '2 Mavo',
     '3-mavo': '3 Mavo',
-    '3-havo': '3 Havo',
     '4-mavo': '4 Mavo',
+    '1-havo': '1 Havo',
+    '2-havo': '2 Havo',
+    '3-havo': '3 Havo',
+    '4-havo': '4 Havo',
+    '5-havo': '5 Havo',
   } satisfies Record<LevelId, string>,
+
+  /** Names of the school types on the level buttons. */
+  tracks: {
+    kader: 'Kader',
+    mavo: 'Mavo',
+    havo: 'Havo',
+  } satisfies Record<Track, string>,
 
   home: {
     notYetAvailable: (topic: string) =>

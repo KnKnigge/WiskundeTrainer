@@ -98,7 +98,12 @@ export function renderGoniometryExplanation(
 
   // --- Step 1: Formule ----------------------------------------------------
   function stepFormula(): void {
-    const needed = ROLE_ORDER.filter((r) => r === top || r === bottom);
+    // The two sides of the formula (given and asked), in the order O, A, L.
+    const used = ROLE_ORDER.filter((r) => r === top || r === bottom);
+    // With all three ratios the student taps O, A and L, so the sides to tap
+    // do not give away the formula (decision of the teacher). With only
+    // tangent: O and A.
+    const needed = p.ratioSet === 'all' ? ROLE_ORDER : used;
     const tapText = (r: SideRole) => (r === 'O' ? tx.tapO(vertex) : r === 'A' ? tx.tapA(vertex) : tx.tapL);
     const wrongText = (r: SideRole) => (r === 'O' ? tx.wrongO(vertex) : r === 'A' ? tx.wrongA(vertex) : tx.wrongL);
     const done = new Set<string>();
@@ -127,12 +132,12 @@ export function renderGoniometryExplanation(
         showFormula();
         stepFillIn();
       } else {
-        chooseFormula(needed);
+        chooseFormula(used);
       }
     });
   }
 
-  function chooseFormula(needed: SideRole[]): void {
+  function chooseFormula(used: SideRole[]): void {
     instruction.textContent = tx.chooseFormula;
     const row = el('div', 'choice formulas');
     for (const ratio of RATIOS) {
@@ -143,7 +148,7 @@ export function renderGoniometryExplanation(
       button.setAttribute('aria-label', `${ratio} = ${a} / ${b}`);
       button.addEventListener('click', () => {
         if (ratio !== p.ratio) {
-          tip(tx.wrongFormula(needed[0], needed[1]));
+          tip(tx.wrongFormula(used[0], used[1]));
           return;
         }
         showFormula();

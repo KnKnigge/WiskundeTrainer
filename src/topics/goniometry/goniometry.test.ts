@@ -23,6 +23,8 @@ const CASES = [
   { level: '4-mavo', choices: { ratios: 'all', target: 'side' } },
   { level: '4-mavo', choices: { ratios: 'all', target: 'angle' } },
   { level: '4-mavo', choices: { ratios: 'tan', target: 'both' } },
+  { level: '3-kader', choices: { ratios: 'all', target: 'both' } },
+  { level: '4-kader', choices: { ratios: 'all', target: 'both' } },
 ] as const;
 
 /** Side length between two vertices in the drawing. */
@@ -38,7 +40,7 @@ for (const { level, choices } of CASES) {
     const problems = Array.from({ length: COUNT }, () => generateGoniometry(level, rng, choices));
 
     it('follows the choices', () => {
-      const onlyTan = level === '3-mavo' || choices.ratios === 'tan';
+      const onlyTan = level.startsWith('3-') || ('ratios' in choices && choices.ratios === 'tan');
       for (const p of problems) {
         if (onlyTan) expect(p.ratio).toBe('tan');
         if (choices.target !== 'both') expect(p.target).toBe(choices.target);

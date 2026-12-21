@@ -21,7 +21,7 @@ interface LevelSettings {
   maxLegRatio: number;
 }
 
-/** 2 Kader, 2 Mavo, 2 Havo, 3 Kader, 3 Mavo, 4 Mavo: the same exercises (decision of the teacher). */
+/** All Kader and Mavo levels and 2 Havo: the same exercises (decision of the teacher). */
 const BASIC: LevelSettings = {
   tripleShare: 1 / 3,
   hypotenuseShare: 0.5,
@@ -31,22 +31,31 @@ const BASIC: LevelSettings = {
   maxLegRatio: 4,
 };
 
+/** 3, 4 and 5 Havo: a bit harder: more decimals, larger numbers, fewer triples. */
+const HAVO: LevelSettings = {
+  tripleShare: 0.2,
+  hypotenuseShare: 0.5,
+  decimalSideShare: 0.5,
+  legRange: [2, 40],
+  hypotenuseRange: [5, 50],
+  maxLegRatio: 4,
+};
+
+// The first years have no Pythagoras (topic hidden); their settings are unused.
 export const LEVEL_SETTINGS: Record<LevelId, LevelSettings> = {
+  '1-kader': BASIC,
   '2-kader': BASIC,
-  '2-mavo': BASIC,
-  '2-havo': BASIC,
   '3-kader': BASIC,
+  '4-kader': BASIC,
+  '1-mavo': BASIC,
+  '2-mavo': BASIC,
   '3-mavo': BASIC,
   '4-mavo': BASIC,
-  // 3 Havo: a bit harder: more decimals, larger numbers, fewer triples.
-  '3-havo': {
-    tripleShare: 0.2,
-    hypotenuseShare: 0.5,
-    decimalSideShare: 0.5,
-    legRange: [2, 40],
-    hypotenuseRange: [5, 50],
-    maxLegRatio: 4,
-  },
+  '1-havo': BASIC,
+  '2-havo': BASIC,
+  '3-havo': HAVO,
+  '4-havo': HAVO,
+  '5-havo': HAVO,
 };
 
 /** Primitive Pythagorean triples (leg, leg, hypotenuse). */

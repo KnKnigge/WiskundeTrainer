@@ -5,16 +5,19 @@ import { LEVELS, type LevelId } from './levels';
 
 const LEVEL_KEY = 'wiskunde-niveau';
 
-/** The level the student chose; falls back to the first level. */
+/** Level of a student who has not chosen yet. */
+export const DEFAULT_LEVEL: LevelId = '2-mavo';
+
+/** The level the student chose; falls back to DEFAULT_LEVEL. */
 export function loadLevel(): LevelId {
   try {
     const value = localStorage.getItem(LEVEL_KEY);
-    // Older versions stored "makkelijk" etc.; those fall back to the first level.
+    // Older versions stored "makkelijk" etc.; those fall back to the default.
     if (value && (LEVELS as readonly string[]).includes(value)) return value as LevelId;
   } catch {
     // localStorage can be unavailable (e.g. private mode).
   }
-  return LEVELS[0];
+  return DEFAULT_LEVEL;
 }
 
 export function saveLevel(level: LevelId): void {

@@ -16,7 +16,7 @@ const check: TopicMethod<PythagorasProblem, MistakeCode>['check'] = (problem, in
   return { status: result.status };
 };
 
-/** Method "squares table" (kwadratenschema): all levels except 3 Havo. */
+/** Method "squares table" (kwadratenschema): Kader, Mavo and 2 Havo. */
 const squaresTable: TopicMethod<PythagorasProblem, MistakeCode> = {
   id: 'squares-table',
   name: (texts) => texts.pythagoras.methods['squares-table'],
@@ -25,7 +25,7 @@ const squaresTable: TopicMethod<PythagorasProblem, MistakeCode> = {
   explain: renderPythagorasExplanation,
 };
 
-/** Method "formula" rhz² + rhz² = lz², no table: 3 Havo. */
+/** Method "formula" rhz² + rhz² = lz², no table: 3, 4 and 5 Havo. */
 const formula: TopicMethod<PythagorasProblem, MistakeCode> = {
   id: 'formula',
   name: (texts) => texts.pythagoras.methods.formula,
@@ -43,13 +43,20 @@ export const pythagorasTopic: Topic<PythagorasProblem, MistakeCode> = {
   mistakeName: (code, texts) => texts.pythagoras.mistakeNames[code],
   figure: (p) => pythagorasFigure(p, `Driehoek ${p.vertices.join('')}`),
   methods: [squaresTable, formula],
+  // Not in the first years (decision of the teacher).
   defaultMethod: {
+    '1-kader': null,
     '2-kader': squaresTable.id,
-    '2-mavo': squaresTable.id,
-    '2-havo': squaresTable.id,
     '3-kader': squaresTable.id,
+    '4-kader': squaresTable.id,
+    '1-mavo': null,
+    '2-mavo': squaresTable.id,
     '3-mavo': squaresTable.id,
-    '3-havo': formula.id,
     '4-mavo': squaresTable.id,
+    '1-havo': null,
+    '2-havo': squaresTable.id,
+    '3-havo': formula.id,
+    '4-havo': formula.id,
+    '5-havo': formula.id,
   },
 };

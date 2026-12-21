@@ -8,7 +8,7 @@ import { generateGoniometry } from './generator';
 import { goniometryAnswerText, goniometryPrompt } from './text';
 import type { GonioMistakeCode, GonioProblem } from './types';
 
-/** SOL CAL TOA with the explanation steps FIRMA: 3 Mavo and 4 Mavo. */
+/** SOL CAL TOA with the explanation steps FIRMA: 3 and 4 Kader, 3 and 4 Mavo. */
 const solCalToa: TopicMethod<GonioProblem, GonioMistakeCode> = {
   id: 'sol-cal-toa',
   name: (texts) => texts.goniometry.methods['sol-cal-toa'],
@@ -17,7 +17,7 @@ const solCalToa: TopicMethod<GonioProblem, GonioMistakeCode> = {
   explain: renderGoniometryExplanation,
 };
 
-/** "Sine, cosine and tangent mixed" or "only tangent": 4 Mavo only (3 Mavo does only tangent). */
+/** "Sine, cosine and tangent mixed" or "only tangent": 4th year only (3rd year does only tangent). */
 const ratiosOption: TopicOption = {
   id: 'ratios',
   label: (t) => t.goniometry.options.ratios,
@@ -39,6 +39,8 @@ const targetOption: TopicOption = {
 };
 
 const OPTIONS: Partial<Record<LevelId, TopicOption[]>> = {
+  '3-kader': [targetOption],
+  '4-kader': [ratiosOption, targetOption],
   '3-mavo': [targetOption],
   '4-mavo': [ratiosOption, targetOption],
 };
@@ -53,14 +55,20 @@ export const goniometryTopic: Topic<GonioProblem, GonioMistakeCode> = {
   mistakeName: (code, texts) => texts.goniometry.mistakeNames[code],
   figure: goniometryFigure,
   methods: [solCalToa],
-  // Only 3 Mavo (tangent) and 4 Mavo (all three); 3 Havo follows later.
+  // 3 Kader and 3 Mavo: tangent; 4 Kader and 4 Mavo: all three. Havo follows later.
   defaultMethod: {
+    '1-kader': null,
     '2-kader': null,
+    '3-kader': solCalToa.id,
+    '4-kader': solCalToa.id,
+    '1-mavo': null,
     '2-mavo': null,
-    '2-havo': null,
-    '3-kader': null,
     '3-mavo': solCalToa.id,
-    '3-havo': null,
     '4-mavo': solCalToa.id,
+    '1-havo': null,
+    '2-havo': null,
+    '3-havo': null,
+    '4-havo': null,
+    '5-havo': null,
   },
 };
