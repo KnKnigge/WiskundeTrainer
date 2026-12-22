@@ -6,7 +6,7 @@ import { renderChainExplanation } from './explain-chain';
 import { renderClampExplanation, renderRootExplanation } from './explain-clamp';
 import { renderQuadraticExplanation } from './explain-quadratic';
 import { equationFeedback } from './feedback';
-import { CHAIN_LEVELS, generateEquation, PARTS, THIRD_YEAR_LEVELS } from './generator';
+import { CHAIN_LEVELS, generateEquation, PART_ROUND, PARTS, THIRD_YEAR_LEVELS } from './generator';
 import { clampGraph } from './graph';
 import { equationAnswerText, equationPrompt, equationText } from './text';
 import type { EqMistakeCode, EqProblem } from './types';
@@ -59,6 +59,8 @@ export const equationsTopic: Topic<EqProblem, EqMistakeCode> = {
   },
   generate: generateEquation,
   options: (level) => (isThirdYear(level) ? [partOption] : []),
+  // One part chosen: shorter rounds (decision of the teacher).
+  roundLength: (level, choices) => (isThirdYear(level) && choices.part !== undefined && choices.part !== 'all' ? PART_ROUND : null),
   prompt: equationPrompt,
   // A solution of the balance method may be negative: keyboard with a minus sign.
   keyboard: (problem) => (['balance', 'quadratic', 'clamp'].includes(problem.kind) ? 'text' : 'decimal'),
@@ -67,7 +69,7 @@ export const equationsTopic: Topic<EqProblem, EqMistakeCode> = {
     const t = texts.equations;
     if (problem.kind === 'breakEven') return { kind: 'point', labels: t.pointLabels, unreadable: t.unreadablePoint };
     // Inklemmen asks for one solution, and says so.
-    if (problem.kind === 'clamp') return null;
+    if (problem.kind === 'clamp' || problem.kind === 'root') return null;
     return { kind: 'more', button: t.addSolution, label: t.extraAnswerLabel };
   },
   answerText: equationAnswerText,

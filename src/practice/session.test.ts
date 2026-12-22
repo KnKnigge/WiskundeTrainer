@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { equationsTopic } from '../topics/equations';
 import { formatNumber } from '../core/parse-number';
 import { createRng } from '../core/random';
 import { pythagorasTopic } from '../topics/pythagoras';
@@ -94,6 +95,27 @@ describe('PracticeSession', () => {
     expect(e.good).toBe(7);
     expect(e.total).toBe(10);
     expect(e.mistakes.reduce((n, m) => n + m.count, 0)).toBe(3);
-    expect(s.exerciseNumber).toBe(11);
+    expect(s.exerciseNumber).toBe(1);
+  });
+});
+
+describe('Round length', () => {
+  const evaluationAfter = (choices: Record<string, string>) => {
+    const s = new PracticeSession(equationsTopic, pickMethod(equationsTopic, '3-mavo'), '3-mavo', createRng(3), choices);
+    let n = 0;
+    while (!s.evaluationDue) {
+      if (n > 0) s.next();
+      expect(s.exerciseNumber).toBe(++n);
+      s.reveal();
+    }
+    expect(s.evaluation().total).toBe(n);
+    s.next();
+    expect(s.exerciseNumber).toBe(1);
+    return n;
+  };
+
+  it('is 5 for one part of the equations and 10 for everything mixed', () => {
+    expect(evaluationAfter({ part: 'clamp' })).toBe(5);
+    expect(evaluationAfter({ part: 'all' })).toBe(10);
   });
 });

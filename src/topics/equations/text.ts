@@ -35,6 +35,7 @@ export function equationPrompt(p: EqProblem, texts: Texts): string[] {
     const question = p.side ? [t.clampGraph(equation.split('\u00A0=')[0]), t.clampSolve(equation), t.clampSide(t.sides[p.side])] : [t.clampSolve(equation), t.clampAny];
     return [...question, t.roundOneDecimal];
   }
+  if (p.kind === 'root') return [t.clampSolve(equationText(p).replace(/ /g, '\u00A0'))];
   if (p.kind !== 'breakEven' || !p.context) return [t.solve(equationText(p))];
   const ctx = t.contexts[p.context];
   const [fa, fb] = formulas(p);

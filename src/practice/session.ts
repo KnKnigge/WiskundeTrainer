@@ -7,11 +7,11 @@
  * - "Show answer" ends the exercise; it counts as wrong.
  * - Only the first attempt counts: an exercise is correct only when the
  *   first attempt is correct.
- * - After every 10 exercises: a short evaluation.
+ * - After every round (10 exercises, or fewer when the topic says so): a short evaluation.
  * - After 3 exercises in a row with a wrong first attempt: explanation mode.
  */
 import type { LevelId } from '../core/levels';
-import type { Rng } from '../core/random';
+import { createRng, type Rng } from '../core/random';
 import type { Topic, TopicChoices, TopicMethod } from '../core/topic';
 
 export const BLOCK_SIZE = 10;
@@ -48,6 +48,11 @@ export class PracticeSession<Problem, Code extends string = string> {
   /** Exercises in a row with a wrong first attempt. */
   wrongInARow = 0;
 
+  /** Exercises before the evaluation. */
+  readonly roundLength: number;
+  /** Own generator, so extra exercises do not disturb the spread of variants in a round. */
+  private readonly extraRng = createRng();
+
   private firstAttempt: ExerciseRecord<Code> | null = null;
 
   constructor(
@@ -57,12 +62,13 @@ export class PracticeSession<Problem, Code extends string = string> {
     private readonly rng: Rng,
     private readonly choices: TopicChoices = {},
   ) {
+    this.roundLength = topic.roundLength?.(level, choices) ?? BLOCK_SIZE;
     this.current = topic.generate(level, rng, choices);
   }
 
-  /** Number of the current exercise, starting at 1. */
+  /** Number of the current exercise within the round, starting at 1. Read it before the exercise is finished. */
   get exerciseNumber(): number {
-    return this.records.length + 1;
+    return (this.records.length % this.roundLength) + 1;
   }
 
   submit(input: string): SubmitOutcome<Code> {
@@ -93,9 +99,9 @@ export class PracticeSession<Problem, Code extends string = string> {
     this.finish();
   }
 
-  /** True when an evaluation is due (after every BLOCK_SIZE finished exercises). */
+  /** True when an evaluation is due (after every round of finished exercises). */
   get evaluationDue(): boolean {
-    return this.done && this.records.length > 0 && this.records.length % BLOCK_SIZE === 0;
+    return this.done && this.records.length > 0 && this.records.length % this.roundLength === 0;
   }
 
   /** True when the explanation mode should start. */
@@ -110,7 +116,7 @@ export class PracticeSession<Problem, Code extends string = string> {
 
   /** Evaluation of the last block of exercises. */
   evaluation(): Evaluation<Code> {
-    const block = this.records.slice(-BLOCK_SIZE);
+    const block = this.records.slice(-this.roundLength);
     const counts = new Map<Code, number>();
     for (const r of block) {
       if (r.firstMistake) counts.set(r.firstMistake, (counts.get(r.firstMistake) ?? 0) + 1);
@@ -127,7 +133,7 @@ export class PracticeSession<Problem, Code extends string = string> {
    * count and does not replace the current exercise.
    */
   extraProblem(): Problem {
-    return this.topic.generate(this.level, this.rng, this.choices);
+    return this.topic.generate(this.level, this.extraRng, this.choices);
   }
 
   /** Move on to a new exercise. */

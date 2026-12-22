@@ -2,7 +2,7 @@ import type { LevelId } from '../../core/levels';
 import type { MistakeValue } from '../../core/mistake-match';
 
 /** The four operations of an arrow chain (pijlenketting). */
-export type Op = '+' | '−' | '×' | ':';
+export type Op = '+' | '−' | '×' | '÷';
 
 /** One arrow of the chain, e.g. "× 3" or "+ 5". */
 export interface ChainStep {
@@ -12,7 +12,7 @@ export interface ChainStep {
 
 /** Fixed codes for the common mistakes (CLAUDE.md, paragraph 13). */
 export type EqMistakeCode =
-  /** Arrow chain: the order was not reversed, e.g. (20 : 3) − 5 for 3x + 5 = 20. */
+  /** Arrow chain: the order was not reversed, e.g. (20 ÷ 3) − 5 for 3x + 5 = 20. */
   | 'EQ_ORDER'
   /** Arrow chain: an operation was not reversed (+ 5 back instead of − 5, × instead of :). */
   | 'EQ_NOT_INVERTED'
@@ -24,7 +24,7 @@ export type EqMistakeCode =
   | 'EQ_SIGN'
   /** Balance: letters added instead of removed (7x + 3 = 18). */
   | 'EQ_ADDED_X'
-  /** Balance: not divided (x = 15) or divided the wrong way round (x = 3 : 15). */
+  /** Balance: not divided (x = 15) or divided the wrong way round (x = 3 ÷ 15). */
   | 'EQ_DIVIDE'
   /** Break-even point: the second coordinate given instead of the first. */
   | 'EQ_SECOND_COORD'
@@ -133,7 +133,7 @@ export interface ClampProblem {
   mistakes: EqMistake[];
 }
 
-/** 3rd year: √(x + a) = b, always with a whole solution. */
+/** 3rd year, part of "inklemmen": √(x + a) = b, always with a whole solution. */
 export interface RootProblem {
   topic: 'equations';
   kind: 'root';
@@ -146,6 +146,6 @@ export interface RootProblem {
 }
 
 /** The parts of the 3rd year a student can choose (or everything mixed). */
-export type EqPart = 'balance' | 'breakEven' | 'chain' | 'quadratic' | 'clamp' | 'root';
+export type EqPart = 'balance' | 'breakEven' | 'chain' | 'quadratic' | 'clamp';
 
 export type EqProblem = ChainProblem | BalanceProblem | QuadraticProblem | ClampProblem | RootProblem;

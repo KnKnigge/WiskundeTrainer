@@ -40,7 +40,7 @@ Op het startscherm staat daarnaast een kaart "Meer volgt". Leerlingen kiezen zel
 ## 5. De oefensessie
 
 - Eén onderwerp per sessie, een oneindige stroom opgaven.
-- Na elke 10 opgaven volgt een korte evaluatie (aantal goed, welke fouten het vaakst voorkwamen). Daarna kan de leerling doorgaan of stoppen.
+- Na elke 10 opgaven volgt een korte evaluatie (aantal goed, welke fouten het vaakst voorkwamen). Daarna kan de leerling doorgaan of stoppen. Kiest de leerling bij een onderwerp met veel onderdelen (vergelijkingen klas 3) één onderdeel, dan al **na 5 opgaven**; alle varianten van dat onderdeel komen in die 5 voorbij. Bij "Alles door elkaar" blijft het 10. Bovenaan staat "Opgave 1 van 10" (of van 5); na de evaluatie begint het weer bij 1.
 - Tijdens het oefenen **geen hulp**. De leerling vult het antwoord in en krijgt direct te zien of het goed is.
 - Na een fout mag de leerling **één keer** het antwoord herzien. Daarbij krijgt hij korte feedback (bijvoorbeeld de tip bij een herkende veelgemaakte fout). Er is **geen** knop "Laat antwoord zien" (daar leert de leerling niet van). In plaats daarvan is er een knop "Uitleg bekijken" die de uitlegmodus voor de huidige opgave start; die opgave telt dan als fout. Is ook de herkansing fout, dan ziet de leerling het goede antwoord, met een knop voor de uitleg bij die opgave en een knop "Volgende opgave".
 - Er is geen "beheerst"-begrip. De leerling bepaalt zelf wanneer het genoeg is.
@@ -202,7 +202,10 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   - **Inklemmen ax² + bx = c:** antwoord op 1 decimaal. In de uitleg een tabel met de gekozen waarde, één waarde ervoor en één erna (x = 1,6 gekozen: ook 1,5 en 1,7). Bij ongeveer 70% van de opgaven staat de grafiek van de formule in een assenstelsel, zodat de leerling kan schatten waar hij begint.
   - **Inklemmen, welke oplossing:** met grafiek vraagt de opgave om het linker of het rechter snijpunt; zonder grafiek is elke van de twee oplossingen goed. De lijn y = c staat niet in de grafiek van de opgave. Alleen inklemmen heeft een grafiek, wortelvergelijkingen niet. Kwadratische vergelijkingen worden altijd met beide oplossingen opgelost.
   - **Uitleg inklemmen** (foto uit het boek): 1. teken de lijn y = c; 2. lees de eerste coördinaat van het snijpunt af; 3. tabel met x en y, met de gekozen waarde en één ervoor en één erna; 4. kies de x waarvan de **uitkomst** het dichtst bij c ligt.
-  - **Wortelvergelijkingen:** √(x + a) = b, alleen hele getallen in de vergelijking (dus ook een heel antwoord), uitleg met **inklemmen**: een tabel, tot de uitkomst precies b is.
+  - **Deelteken bij vergelijkingen:** ÷ (niet :), in opgaven, uitleg en tips. De leerling mag ook : of / typen.
+  - **Tabel bij inklemmen:** liggend, met x boven en y onder, in de volgorde waarin de leerling de waarden kiest (niet gesorteerd).
+  - **Ronde van 5 bij inklemmen:** 3 met grafiek, 1 zonder grafiek en 1 wortelvergelijking.
+  - **Wortelvergelijkingen** horen bij het onderdeel **Inklemmen** (geen eigen keuze): √(x + a) = b, alleen hele getallen in de vergelijking (dus ook een heel antwoord), uitleg met **inklemmen**: een tabel, tot de uitkomst precies b is.
   - **Pijlenketting met haakjes:** dezelfde opgaven als in klas 1.
   - **Veelgemaakte fouten:** − uitkomst vergeten; halveren in plaats van wortel; wortel nemen vergeten; wortel in plaats van kwadraat; verkeerde tiende; alleen het hele getal gegeven; coördinaten omgewisseld; tweede coördinaat fout; niet één waarde ervoor en één erna gegeven (alleen te controleren in de uitlegmodus).
 - **Opgaven Pythagoras:** driehoeken met hoekpuntletters (bijv. driehoek PQR, ∠Q = 90°), wisselende letters en een gedraaide figuur. Getallen: een mix van ongeveer een derde mooie drietallen (heel antwoord) en de rest afronden op 1 decimaal; gegeven zijden zijn hele getallen of hebben 1 decimaal. Eerst alleen kale driehoeken, contextopgaven later.

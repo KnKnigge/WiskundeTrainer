@@ -4,11 +4,12 @@ import { nl } from '../../i18n/nl';
 import { checkEquation, readAnswer, readAnswers } from './check';
 import { chainMistakes } from './diagnose';
 import { equationFeedback } from './feedback';
-import { generateBalance, generateBreakEven, generateChain, generateClamp, generateEquation, generateQuadratic, generateRoot, PARTS } from './generator';
+import { generateBalance, generateBreakEven, generateChain, generateClamp, generateEquation, generateQuadratic, generateRoot, PART_ROUND, PARTS } from './generator';
 import { graphWindow } from './graph';
 import { apply, clampRoots, clampSolutions, clampValue, num } from './math';
 import { equationAnswerText, equationPrompt, equationText } from './text';
-import type { EqProblem } from './types';
+import { readOperation } from './explain-frame';
+import type { ChainStep, EqProblem } from './types';
 
 const COUNT = 1000;
 
@@ -85,9 +86,10 @@ for (const level of ['3-kader', '3-mavo'] as const) {
       p.kind === 'quadratic' ? `${p.answer}\n-${p.answer}` : p.kind === 'breakEven' ? `${p.answer}\n${p.secondCoordinate}` : String(p.answer);
 
     it('mixes the parts evenly, and gives only the chosen part', () => {
+      const partOf = (p: EqProblem) => (p.kind === 'root' ? 'clamp' : p.kind);
       for (const part of PARTS) {
-        expect(problems.filter((p) => p.kind === part).length).toBeGreaterThan(COUNT / PARTS.length - 2);
-        for (let i = 0; i < 20; i++) expect(generateEquation(level, rng, { part }).kind).toBe(part);
+        expect(problems.filter((p) => partOf(p) === part).length).toBeGreaterThan(COUNT / PARTS.length - 2);
+        for (let i = 0; i < 20; i++) expect(partOf(generateEquation(level, rng, { part }))).toBe(part);
       }
     });
 
@@ -148,11 +150,27 @@ describe('Equations: inklemmen and roots', () => {
     return r.mistake;
   };
 
-  it('a graph with 70%, left and right evenly', () => {
-    const rng = createRng(11);
-    const all = Array.from({ length: COUNT }, () => generateEquation('3-mavo', rng, { part: 'clamp' }));
-    const count = (side: string | null) => all.filter((p) => p.kind === 'clamp' && p.side === side).length;
-    expect([count('left'), count('right'), count(null)]).toEqual([350, 350, 300]);
+  it('every round of one part has all its variants', () => {
+    const variants: Record<string, ((p: EqProblem) => boolean)[]> = {
+      clamp: [(p) => p.kind === 'root', (p) => p.kind === 'clamp' && !p.side, (p) => p.kind === 'clamp' && p.side === 'left', (p) => p.kind === 'clamp' && p.side === 'right'],
+      quadratic: [true, false].map((whole) => (p: EqProblem) => p.kind === 'quadratic' && Number.isInteger(Math.sqrt(p.square)) === whole),
+      chain: [['+', '×'], ['−', '×'], ['+', '÷'], ['−', '÷']].map(([a, b]) => (p: EqProblem) => p.kind === 'chain' && p.brackets && p.steps[0].op === a && p.steps[1].op === b),
+      breakEven: ['bike', 'gym', 'taxi', 'party'].map((c) => (p: EqProblem) => p.kind === 'breakEven' && p.context === c),
+      balance: [(p) => p.kind === 'balance' && p.answer < 0, (p) => p.kind === 'balance' && p.c > p.a, (p) => p.kind === 'balance' && p.c < 0],
+    };
+    for (const part of PARTS) {
+      const rng = createRng(11);
+      for (let round = 0; round < 100; round++) {
+        const problems = Array.from({ length: PART_ROUND }, () => generateEquation('3-mavo', rng, { part }));
+        for (const variant of variants[part]) expect(problems.some(variant)).toBe(true);
+      }
+    }
+  });
+
+  it('writes and reads the division sign', () => {
+    const p = { ...generateChain('1-mavo', createRng(1), false), steps: [{ op: '÷', n: 4 }, { op: '+', n: 9 }] as [ChainStep, ChainStep], result: 12 };
+    expect(equationText(p)).toBe('x ÷ 4 + 9 = 12');
+    for (const typed of [': 4', '/4', '÷ 4']) expect(readOperation(typed)).toEqual({ op: '÷', n: 4, letter: '' });
   });
 
   it('inklemmen: closest outcome is the answer, and the mistakes are recognised', () => {
@@ -243,7 +261,7 @@ describe('Equations: details', () => {
   });
 
   it('recognises the examples of the teacher', () => {
-    // 3x + 5 = 20: (20 : 3) − 5 is the wrong order; 20 − 5 = 15 only the first step.
+    // 3x + 5 = 20: (20 ÷ 3) − 5 is the wrong order; 20 − 5 = 15 only the first step.
     const p = generateChain('1-mavo', createRng(1), false);
     const example: EqProblem = { ...p, steps: [{ op: '×', n: 3 }, { op: '+', n: 5 }], brackets: false, result: 20, answer: 5 };
     example.mistakes = chainMistakes(example.steps, false, 20);

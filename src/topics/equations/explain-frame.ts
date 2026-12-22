@@ -120,17 +120,17 @@ export function parts(items: Part[]): Node[] {
 }
 
 /**
- * Read an operation typed by a student: "× 3", "x3", "*3", ": 4", "/4",
+ * Read an operation typed by a student: "× 3", "x3", "*3", ": 4", "/4", "÷ 4",
  * "+ 5", "−5", "-9a", ": −6". Returns null when it cannot be read.
  */
-export function readOperation(input: string, letter = ''): { op: '+' | '−' | '×' | ':'; n: number; letter: string } | null {
+export function readOperation(input: string, letter = ''): { op: '+' | '−' | '×' | '÷'; n: number; letter: string } | null {
   const text = input.replace(/\s+/g, '').replace(/[−–]/g, '-').toLowerCase();
   const match = text.match(/^([+\-×x*:/÷])(-?\d*)([a-z]?)$/);
   if (!match) return null;
   const [, sign, digits, typedLetter] = match;
   // "x3" means times 3, unless x is the letter of the equation ("-x").
   if (sign === 'x' && letter === 'x' && !digits) return null;
-  const op = sign === '+' ? '+' : sign === '-' ? '−' : sign === ':' || sign === '/' || sign === '÷' ? ':' : '×';
+  const op = sign === '+' ? '+' : sign === '-' ? '−' : sign === ':' || sign === '/' || sign === '÷' ? '÷' : '×';
   if (digits === '' || digits === '-') {
     if (!typedLetter) return null;
     return { op, n: digits === '-' ? -1 : 1, letter: typedLetter };

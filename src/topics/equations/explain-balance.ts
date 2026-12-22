@@ -91,8 +91,8 @@ export function renderBalanceExplanation(
   function stepDivide(): void {
     currentStep = 3 + offset;
     frame.setStep(currentStep, tx.divide(letter));
-    actionRow(3, { op: ':', n: k, letter: '' }, tx.wrongDivide(term(k, letter), letter), () =>
-      fillIn((slot) => [[letter], [slot(x)]], [tx.calcHint(`${num(r)} : ${num(k)}`)], () => {
+    actionRow(3, { op: '÷', n: k, letter: '' }, tx.wrongDivide(term(k, letter), letter), () =>
+      fillIn((slot) => [[letter], [slot(x)]], [tx.calcHint(`${num(r)} ÷ ${num(k)}`)], () => {
         board.append(el('p', 'solution', tx.solution(letter, num(x))));
         stepControl();
       }),
@@ -184,7 +184,7 @@ export function balanceTools(frame: ExplainFrame, letter: string, texts: Texts) 
    * An action row: the same operation on both sides, with an arrow down.
    * When it is right, the inputs become text and `next` runs.
    */
-  function actionRow(n: number, expected: { op: '+' | '−' | ':'; n: number; letter: string }, wrongTip: string, next: () => void): void {
+  function actionRow(n: number, expected: { op: '+' | '−' | '÷'; n: number; letter: string }, wrongTip: string, next: () => void): void {
     const inputs = [actionInput(tx.left), actionInput(tx.right)];
     const [, left, , right] = gridRow(String(n), [inputs[0], '↓'], '', [inputs[1], '↓'], 'eq-action');
     frame.checkForm(() => {

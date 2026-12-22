@@ -46,7 +46,7 @@ export const nl = {
   practice: {
     back: 'Terug',
     start: 'Start',
-    exerciseNumber: (n: number) => `Opgave ${n}`,
+    exerciseNumber: (n: number, total: number) => `Opgave ${n} van ${total}`,
     answerLabel: 'Jouw antwoord',
     check: 'Controleer',
     explain: 'Uitleg bekijken',
@@ -292,7 +292,6 @@ export const nl = {
       chain: 'Pijlenketting met haakjes',
       quadratic: 'Kwadratische vergelijkingen',
       clamp: 'Inklemmen',
-      root: 'Wortelvergelijkingen',
     },
     methods: {
       'arrow-chain': 'Pijlenketting',
@@ -386,7 +385,7 @@ export const nl = {
      */
     tips: {
       order: 'Bijna! Bij het terugrekenen draai je de volgorde om: wat als laatste gebeurde, maak je als eerste ongedaan.',
-      notInverted: 'Let op: terug doe je het omgekeerde. + wordt −, × wordt : (en andersom).',
+      notInverted: 'Let op: terug doe je het omgekeerde. + wordt −, × wordt ÷ (en andersom).',
       brackets: 'Kijk naar de haakjes: wat tussen de haakjes staat, gebeurt eerst. Begin je pijlenketting daarmee.',
       firstStep: 'Goed begin! Maar je bent nog niet klaar: reken ook de tweede pijl terug.',
       sign: (number: string, undo: string) =>
@@ -394,7 +393,7 @@ export const nl = {
       addedX: (letter: string) =>
         `Let op: om de ${letter} rechts op 0 te krijgen, haal je aan beide kanten evenveel ${letter} weg. Je telt ze niet op.`,
       divide: (letter: string) =>
-        `Bijna! Kijk naar je laatste stap: deel door het getal voor de ${letter}. Bij 3${letter} = 15 is ${letter} = 15 : 3.`,
+        `Bijna! Kijk naar je laatste stap: deel door het getal voor de ${letter}. Bij 3${letter} = 15 is ${letter} = 15 ÷ 3.`,
       secondCoord: (letter: string) =>
         `Bijna! Dit is de tweede coördinaat van het omslagpunt. Gevraagd is de eerste coördinaat: de waarde van ${letter}.`,
       swapped: 'Bijna! Je hebt de coördinaten omgewisseld. De eerste coördinaat komt vooraan.',
@@ -422,10 +421,10 @@ export const nl = {
         make: 'Maak de pijlenketting: wat gebeurt er met x? Vul de pijlen in, bijvoorbeeld × 3 of + 5.',
         wrongMake: 'Kijk nog eens naar de vergelijking: wat gebeurt er eerst met x, en wat daarna?',
         wrongBrackets: 'Let op de haakjes: wat tussen de haakjes staat, gebeurt eerst.',
-        unreadableStep: 'Vul een bewerking met een getal in, bijvoorbeeld × 3 of + 5.',
+        unreadableStep: 'Vul een bewerking met een getal in, bijvoorbeeld × 3 of + 5. Voor ÷ mag je ook : of / typen.',
         reverseStart: (result: string) => `Reken terug. Begin rechts bij ${result}: welke bewerking doe je terug?`,
         reverseNext: 'Welke bewerking doe je daarna terug?',
-        wrongReverse: 'Terug doe je het omgekeerde: + wordt −, × wordt : (en andersom).',
+        wrongReverse: 'Terug doe je het omgekeerde: + wordt −, × wordt ÷ (en andersom).',
         between: 'Wat komt eruit?',
         outcomeX: (x: string) => `Wat komt eruit? Dat is ${x}.`,
         solution: 'Schrijf de oplossing op.',
@@ -448,7 +447,7 @@ export const nl = {
         divide: (letter: string) => `Waardoor deel je, zodat er 1${letter} overblijft?`,
         wrongDivide: (left: string, letter: string) => `Je hebt nog ${left}. Deel beide kanten door het getal voor de ${letter}.`,
         sameBothSides: 'Doe links en rechts precies hetzelfde.',
-        unreadableAction: 'Vul een bewerking in, bijvoorbeeld − 3x, + 5 of : 2.',
+        unreadableAction: 'Vul een bewerking in, bijvoorbeeld − 3x, + 5 of ÷ 2. Voor ÷ mag je ook : of / typen.',
         newNumbers: 'Vul de nieuwe vergelijking in.',
         calcHint: (sum: string) => `Reken het nog eens na: ${sum} = …`,
         solution: (letter: string, value: string) => `De oplossing is ${letter} = ${value}.`,
@@ -476,7 +475,7 @@ export const nl = {
         otherArrow: 'Wat gebeurt er daarna? Vul in, bijvoorbeeld × 3 of + 5.',
         rootBack: 'Hoe ga je terug van kwadrateren?',
         rootBalance: (square: string) => `Er staat nu x² = ${square}. Hoe krijg je x?`,
-        halve: ': 2',
+        halve: '÷ 2',
         rootOnly: 'alleen √',
         rootBoth: '√ en −√',
         wrongHalve: 'Het omgekeerde van kwadrateren is niet delen door 2, maar de wortel.',

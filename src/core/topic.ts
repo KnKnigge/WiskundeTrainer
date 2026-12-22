@@ -75,6 +75,8 @@ export interface Topic<Problem, Code extends string = string> {
   generate(level: LevelId, rng: Rng, choices: TopicChoices): Problem;
   /** Choices before practising at this level (none: start right away). */
   options?(level: LevelId): TopicOption[];
+  /** Exercises before the evaluation; null or missing: the usual 10. */
+  roundLength?(level: LevelId, choices: TopicChoices): number | null;
   /** Exercise text, one string per sentence/line. */
   prompt(problem: Problem, texts: Texts): string[];
   /**

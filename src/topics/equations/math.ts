@@ -21,7 +21,7 @@ export function clampSolutions(p: Parabola): [number, number] {
   return [roundTo(left, 1), roundTo(right, 1)];
 }
 
-export const INVERSE: Record<Op, Op> = { '+': '−', '−': '+', '×': ':', ':': '×' };
+export const INVERSE: Record<Op, Op> = { '+': '−', '−': '+', '×': '÷', '÷': '×' };
 
 export function apply(op: Op, n: number, value: number): number {
   switch (op) {
@@ -31,7 +31,7 @@ export function apply(op: Op, n: number, value: number): number {
       return value - n;
     case '×':
       return value * n;
-    case ':':
+    case '÷':
       return value / n;
   }
 }
@@ -64,27 +64,27 @@ export function linear(coef: number, constant: number, letter: string): string {
   return term(coef, letter) + plusConstant(constant);
 }
 
-/** An action on both sides, e.g. "− 9a", "+ 2p", "− 50", ": −6". */
-export function action(op: '+' | '−' | ':', n: number, letter = ''): string {
+/** An action on both sides, e.g. "− 9a", "+ 2p", "− 50", "÷ −6". */
+export function action(op: '+' | '−' | '÷', n: number, letter = ''): string {
   const amount = letter ? term(n, letter) : num(n);
   return `${op} ${amount}`;
 }
 
-/** The step of a chain as shown in a box: "× 3", ": 4", "+ 5". */
+/** The step of a chain as shown in a box: "× 3", "÷ 4", "+ 5". */
 export function stepText(step: ChainStep): string {
   return `${step.op} ${step.n}`;
 }
 
-/** The equation of an arrow chain, e.g. "3x + 5 = 20", "(x − 2) : 4 = 3". */
+/** The equation of an arrow chain, e.g. "3x + 5 = 20", "(x − 2) ÷ 4 = 3". */
 export function chainEquation(steps: [ChainStep, ChainStep], brackets: boolean, result: number, x: string): string {
   const [first, second] = steps;
   let left: string;
   if (!brackets) {
-    const start = first.op === '×' ? `${first.n}${x}` : `${x} : ${first.n}`;
+    const start = first.op === '×' ? `${first.n}${x}` : `${x} ÷ ${first.n}`;
     left = `${start} ${second.op} ${second.n}`;
   } else {
     const inner = `${x} ${first.op} ${first.n}`;
-    left = second.op === '×' ? `${second.n}(${inner})` : `(${inner}) : ${second.n}`;
+    left = second.op === '×' ? `${second.n}(${inner})` : `(${inner}) ÷ ${second.n}`;
   }
   return `${left} = ${result}`;
 }

@@ -82,7 +82,7 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
   renderExercise(focus);
 
   function renderExercise(focus: boolean): void {
-    counter.textContent = t.exerciseNumber(session.exerciseNumber);
+    counter.textContent = t.exerciseNumber(session.exerciseNumber, session.roundLength);
     const problem = session.current;
 
     const card = el('div', 'card');
@@ -129,7 +129,10 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
         const second = answerInput('answer-2', fields.label);
         inputs.push(second);
         const extraRow = el('div', 'answer-row extra');
-        extraRow.append(second);
+        // An invisible copy of the button keeps both fields equally wide.
+        const spacer = el('span', 'btn primary spacer', t.check);
+        spacer.setAttribute('aria-hidden', 'true');
+        extraRow.append(second, spacer);
         addButton!.replaceWith(extraRow);
         second.focus();
       });

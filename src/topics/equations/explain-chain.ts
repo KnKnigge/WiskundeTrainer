@@ -120,11 +120,11 @@ export function renderChainExplanation(
     let written: string;
     let firstSum: string;
     if (!p.brackets) {
-      firstSum = first.op === '×' ? `${first.n} × ${X}` : `${X} : ${first.n}`;
+      firstSum = first.op === '×' ? `${first.n} × ${X}` : `${X} ÷ ${first.n}`;
       written = `${firstSum} ${second.op} ${second.n} =`;
     } else {
       firstSum = `${X} ${first.op} ${first.n}`;
-      written = second.op === '×' ? `${second.n} × (${firstSum}) =` : `(${firstSum}) : ${second.n} =`;
+      written = second.op === '×' ? `${second.n} × (${firstSum}) =` : `(${firstSum}) ÷ ${second.n} =`;
     }
     const v1Input = valueInput();
     const resultInput = valueInput();

@@ -97,7 +97,7 @@ export function renderClampExplanation(p: ClampProblem, texts: Texts, container:
   function stepChoose(answer: number, values: number[]): void {
     frame.setStep(4, tx.choose(target));
     // Only the chosen value and its neighbours, like the table in the book.
-    const near = values.filter((x) => Math.abs(x - answer) < 0.15);
+    const near = values.filter((x) => Math.abs(x - answer) < 0.15).sort((a, b) => a - b);
     frame.choose(
       near.map((x) => ({ label: `x = ${num(x)}`, tip: nearlyEqual(x, answer) ? undefined : tx.wrongChoose(target) })),
       () => {
@@ -129,7 +129,7 @@ export function renderRootExplanation(p: RootProblem, texts: Texts, container: H
 }
 
 interface TableOptions {
-  /** The left side of the equation, above the column with outcomes. */
+  /** The left side of the equation, for the tips. */
   left: string;
   /** The outcome we are looking for. */
   target: number;
@@ -139,11 +139,16 @@ interface TableOptions {
   outcome(x: number): number | null;
 }
 
-/** The table of tried values, sorted by x, with "te klein" or "te groot" behind it. */
+/**
+ * The table of tried values, like in a notebook: x above, y below, in the order
+ * the student tried them, with "te klein" or "te groot" under each value.
+ */
 function tryTable(frame: ExplainFrame, texts: Texts, options: TableOptions) {
   const tx = texts.equations.explain.clamp;
+  const scroller = el('div', 'clamp-scroll');
   const table = el('table', 'clamp-table');
-  frame.board.append(table);
+  scroller.append(table);
+  frame.board.append(scroller);
   const tried: number[] = [];
 
   const outcomeText = (x: number) => num(roundTo(options.outcome(x)!, DECIMALS));
@@ -152,8 +157,11 @@ function tryTable(frame: ExplainFrame, texts: Texts, options: TableOptions) {
     if (nearlyEqual(y, options.target)) return tx.fits;
     return y < options.target ? tx.tooSmall : tx.tooBig;
   };
-  const row = (...cells: (string | Node)[]) => {
+  const row = (name: string, cells: (string | Node)[]) => {
     const tr = el('tr');
+    const head = el('th', '', name);
+    if (name) head.scope = 'row';
+    tr.append(head);
     for (const content of cells) {
       const td = el('td');
       td.append(content);
@@ -161,22 +169,25 @@ function tryTable(frame: ExplainFrame, texts: Texts, options: TableOptions) {
     }
     return tr;
   };
-  const draw = (extra?: HTMLElement) => {
-    const head = el('tr');
-    head.append(el('th', '', 'x'), el('th', '', options.left), el('th'));
-    tried.sort((a, b) => a - b);
-    table.replaceChildren(head, ...tried.map((x) => row(num(x), outcomeText(x), verdict(x))));
-    if (extra) table.append(extra);
+  /** `extra`: the column that is being filled in. */
+  const draw = (extra?: { x: string | Node; y: Node }) => {
+    table.replaceChildren(
+      row('x', [...tried.map(num), ...(extra ? [extra.x] : [])]),
+      row('y', [...tried.map(outcomeText), ...(extra ? [extra.y] : [])]),
+      row('', [...tried.map(verdict), ...(extra ? [''] : [])]),
+    );
+    // Many tries: the newest column stays in sight.
+    scroller.scrollLeft = scroller.scrollWidth;
   };
 
   return {
     has: (x: number) => tried.some((t) => nearlyEqual(t, x)),
     values: () => [...tried],
-    /** One new row. `fixed`: x is given already; `refuse`: a tip when this x is not wanted. */
+    /** One new column. `fixed`: x is given already; `refuse`: a tip when this x is not wanted. */
     ask(fixed: number | null, refuse: (x: number) => string | null, next: () => void): void {
       const xInput = numberInput(tx.xLabel, 'text');
       const yInput = numberInput(tx.yLabel, 'text');
-      draw(row(fixed === null ? xInput : num(fixed), yInput, ''));
+      draw({ x: fixed === null ? xInput : num(fixed), y: yInput });
       const wrong = (input: HTMLInputElement, tip: string) => {
         markWrong(input);
         frame.tip(tip);

@@ -6,7 +6,7 @@ import type { TopicChoices } from '../../core/topic';
 import { balanceMistakes, chainMistakes, quadraticMistakes, rootMistakes } from './diagnose';
 import { graphWindow } from './graph';
 import { apply, clampRoots, clampValue, solveChain } from './math';
-import type { BalanceProblem, ChainProblem, ChainStep, ClampProblem, ContextId, EqPart, EqProblem, QuadraticProblem, RootProblem } from './types';
+import type { BalanceProblem, ChainProblem, ChainStep, ClampProblem, ContextId, EqPart, EqProblem, Op, QuadraticProblem, RootProblem } from './types';
 
 const MAX_ATTEMPTS = 1000;
 
@@ -15,9 +15,25 @@ export const CHAIN_LEVELS: LevelId[] = ['1-kader', '1-mavo'];
 export const BALANCE_LEVELS: LevelId[] = ['2-kader', '2-mavo'];
 /** 3rd year: the student chooses a part, or everything mixed. */
 export const THIRD_YEAR_LEVELS: LevelId[] = ['3-kader', '3-mavo'];
-export const PARTS: EqPart[] = ['balance', 'breakEven', 'chain', 'quadratic', 'clamp', 'root'];
-/** Inklemmen: a graph with 7 out of 10 exercises (decision of the teacher). */
-const GRAPH_BAG = [true, true, true, true, true, true, true, false, false, false];
+export const PARTS: EqPart[] = ['balance', 'breakEven', 'chain', 'quadratic', 'clamp'];
+
+/**
+ * Exercises before the evaluation when one part is chosen (everything mixed:
+ * 10). The bags below have the same size, so all variants of a part come by in
+ * every round.
+ */
+export const PART_ROUND = 5;
+/** Inklemmen: graphs with about 70% of the a·x² + b·x exercises, and root equations. */
+const CLAMP_ROUND = ['graph', 'graph', 'graph', 'bare', 'root'] as const;
+const BALANCE_ROUND: ((p: BalanceProblem) => boolean)[] = [
+  (p) => p.answer < 0,
+  (p) => p.c > p.a,
+  (p) => p.c < 0,
+  () => true,
+  () => true,
+];
+/** Arrow chain with brackets: + or − between the brackets, × or ÷ outside. */
+const CHAIN_ROUND: [Op, Op][] = [['+', '×'], ['−', '×'], ['+', '÷'], ['−', '÷']];
 
 /** Letters of the balance method change, like in the book. */
 const LETTERS = ['x', 'a', 'p', 'x', 'n', 'b', 'x', 't'];
@@ -60,32 +76,44 @@ export function generateEquation(level: LevelId, rng: Rng, choices: TopicChoices
   }
   if (THIRD_YEAR_LEVELS.includes(level)) {
     const part = PARTS.find((p) => p === choices.part) ?? draw(rng, 'part', PARTS);
-    if (part === 'balance') return generateBalance(level, rng);
-    if (part === 'breakEven') return generateBreakEven(level, rng, draw(rng, 'context', CONTEXT_IDS), true);
+    if (part === 'balance') return until(() => generateBalance(level, rng), draw(rng, 'balance', BALANCE_ROUND));
+    if (part === 'breakEven') return generateBreakEven(level, rng, draw(rng, 'context', [...CONTEXT_IDS, rng.pick(CONTEXT_IDS)]), true);
     // The same exercises with brackets as in the 1st year.
-    if (part === 'chain') return generateChain(level, rng, true);
-    if (part === 'clamp') {
-      const graph = draw(rng, 'graph', GRAPH_BAG);
-      return generateClamp(level, rng, graph ? draw(rng, 'side', ['left', 'right'] as const) : null);
+    if (part === 'chain') {
+      const [first, second] = draw(rng, 'chain', [...CHAIN_ROUND, rng.pick(CHAIN_ROUND)]);
+      return until(() => generateChain(level, rng, true), (p) => p.steps[0].op === first && p.steps[1].op === second);
     }
-    if (part === 'root') return generateRoot(level, rng);
+    if (part === 'clamp') {
+      const variant = draw(rng, 'clamp', CLAMP_ROUND);
+      if (variant === 'root') return generateRoot(level, rng);
+      return generateClamp(level, rng, variant === 'graph' ? draw(rng, 'side', ['left', 'right'] as const) : null);
+    }
     return generateQuadratic(level, rng, draw(rng, 'whole', [true, false]));
   }
   throw new Error(`Equations are not offered at level ${level}`);
 }
 
+/** Generate until the exercise is of the wanted variant. */
+function until<P>(generate: () => P, wanted: (p: P) => boolean): P {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const p = generate();
+    if (wanted(p)) return p;
+  }
+  throw new Error('Could not generate the wanted variant');
+}
+
 /**
  * 1st year: two operations, whole positive answer, everything stays whole and
  * positive along the way. Without brackets: × or : first, then + or −. With
- * brackets: + or − first (3(x + 5) = 24, (x − 2) : 4 = 3).
+ * brackets: + or − first (3(x + 5) = 24, (x − 2) ÷ 4 = 3).
  */
 export function generateChain(level: LevelId, rng: Rng, brackets: boolean): ChainProblem {
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const timesOrDivide: ChainStep = { op: rng.pick(['×', ':'] as const), n: rng.int(2, 9) };
+    const timesOrDivide: ChainStep = { op: rng.pick(['×', '÷'] as const), n: rng.int(2, 9) };
     const plusOrMinus: ChainStep = { op: rng.pick(['+', '−'] as const), n: rng.int(1, 20) };
     const steps: [ChainStep, ChainStep] = brackets ? [plusOrMinus, timesOrDivide] : [timesOrDivide, plusOrMinus];
     // Dividing first: x is a multiple of the divisor.
-    const x = rng.int(1, 15) * (steps[0].op === ':' ? steps[0].n : 1);
+    const x = rng.int(1, 15) * (steps[0].op === '÷' ? steps[0].n : 1);
     let value = x;
     let ok = true;
     for (const s of steps) {

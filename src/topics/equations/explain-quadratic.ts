@@ -42,7 +42,7 @@ export function renderQuadraticExplanation(
   );
 }
 
-/** The buttons ": 2", "alleen √" and "√ en −√"; only the last one is right. */
+/** The buttons "÷ 2", "alleen √" and "√ en −√"; only the last one is right. */
 function chooseRoot(frame: ExplainFrame, texts: Texts, next: () => void): void {
   const tx = texts.equations.explain.quadratic;
   frame.choose(
@@ -229,8 +229,8 @@ function renderBalance(p: QuadraticProblem, texts: Texts, container: HTMLElement
   // --- 2. Divide by the number in front of x²
   function stepDivide(): void {
     frame.setStep(2, bal.divide(squared));
-    actionRow(2, { op: ':', n: p.a, letter: '' }, bal.wrongDivide(left, squared), () =>
-      fillIn((slot) => [[squared], [slot(p.square)]], [bal.calcHint(`${product} : ${p.a}`)], stepRoot),
+    actionRow(2, { op: '÷', n: p.a, letter: '' }, bal.wrongDivide(left, squared), () =>
+      fillIn((slot) => [[squared], [slot(p.square)]], [bal.calcHint(`${product} ÷ ${p.a}`)], stepRoot),
     );
   }
 
