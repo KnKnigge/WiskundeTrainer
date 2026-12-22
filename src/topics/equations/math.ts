@@ -1,6 +1,6 @@
 /** Arithmetic and notation of the equations (minus sign "−", no "+ −"). */
 import { roundTo } from '../../core/rounding';
-import type { ChainStep, ClampProblem, Op } from './types';
+import type { ChainStep, ClampProblem, DoubleProblem, Op } from './types';
 
 type Parabola = Pick<ClampProblem, 'a' | 'b' | 'c'>;
 
@@ -13,6 +13,14 @@ export function clampValue(p: Pick<Parabola, 'a' | 'b'>, x: number): number {
 export function clampRoots(p: Parabola): [number, number] {
   const d = Math.sqrt(p.b ** 2 + 4 * p.a * p.c);
   return [(-p.b - d) / (2 * p.a), (-p.b + d) / (2 * p.a)];
+}
+
+/** The outcomes of both formulas of a double table; null: root of a negative number. */
+export function doubleValues(p: Pick<DoubleProblem, 'shape' | 'a' | 'b' | 'm' | 'n'>, x: number): [number | null, number] {
+  const line = roundTo(p.m * x + p.n, 6);
+  if (p.shape === 'cubic') return [roundTo(p.a * x ** 3, 6), line];
+  if (p.shape === 'root') return [x + p.a < 0 ? null : Math.sqrt(x + p.a), line];
+  return [clampValue(p, x), line];
 }
 
 /** Both solutions to one decimal, the left one first. */
@@ -56,7 +64,7 @@ export function term(coef: number, letter: string): string {
 /** " + 50" or " − 12" after a term; nothing for 0. */
 export function plusConstant(n: number): string {
   if (n === 0) return '';
-  return n < 0 ? ` − ${-n}` : ` + ${n}`;
+  return n < 0 ? ` − ${num(-n)}` : ` + ${num(n)}`;
 }
 
 /** a·x + b written out: "3a + 50", "−2p − 12", "x". */

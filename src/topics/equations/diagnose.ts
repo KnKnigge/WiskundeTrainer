@@ -5,7 +5,7 @@
 import { matchMistake } from '../../core/mistake-match';
 import { nearlyEqual, roundTo } from '../../core/rounding';
 import { INVERSE, apply, clampRoots, solveChain } from './math';
-import type { BalanceProblem, ChainStep, ClampProblem, EqMistake, EqMistakeCode, EqProblem, QuadraticProblem } from './types';
+import type { BalanceProblem, ChainStep, ClampProblem, DoubleProblem, EqMistake, EqMistakeCode, EqProblem, QuadraticProblem } from './types';
 
 export function chainMistakes(steps: [ChainStep, ChainStep], brackets: boolean, result: number): EqMistake[] {
   const [first, second] = steps;
@@ -70,8 +70,8 @@ export function rootMistakes(a: number, b: number): EqMistake[] {
 }
 
 /** Inklemmen: the student's value compared with the asked solution (or both, without a graph). */
-export function diagnoseClamp(p: ClampProblem, value: number, typedDecimals: number): EqMistakeCode | null {
-  const roots = clampRoots(p);
+export function diagnoseClamp(p: ClampProblem | DoubleProblem, value: number, typedDecimals: number): EqMistakeCode | null {
+  const roots = p.kind === 'double' ? p.roots : clampRoots(p);
   for (const root of p.side ? [p.root] : roots) {
     if (typedDecimals === 0 && Math.abs(value - root) < 1) return 'EQ_WHOLE';
     if (typedDecimals > 1 && matchMistake([{ code: 'EQ_ROUNDING', value: root }], value, typedDecimals)) return 'EQ_ROUNDING';

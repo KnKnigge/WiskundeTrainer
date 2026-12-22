@@ -3,27 +3,28 @@ import type { Topic, TopicMethod, TopicOption } from '../../core/topic';
 import { checkEquation } from './check';
 import { renderBalanceExplanation } from './explain-balance';
 import { renderChainExplanation } from './explain-chain';
-import { renderClampExplanation, renderRootExplanation } from './explain-clamp';
+import { renderClampExplanation, renderDoubleExplanation, renderRootExplanation } from './explain-clamp';
 import { renderQuadraticExplanation } from './explain-quadratic';
 import { equationFeedback } from './feedback';
-import { CHAIN_LEVELS, generateEquation, PART_ROUND, PARTS, THIRD_YEAR_LEVELS } from './generator';
-import { clampGraph } from './graph';
-import { equationAnswerText, equationPrompt, equationText } from './text';
+import { CHAIN_LEVELS, generateEquation, PART_LEVELS, PART_ROUND, partsOf } from './generator';
+import { clampGraph, doubleGraph } from './graph';
+import { doubleFormulas, equationAnswerText, equationPrompt, equationText } from './text';
 import type { EqMistakeCode, EqProblem } from './types';
 
-/** 3rd year: practise one part, or everything mixed (default). */
-const partOption: TopicOption = {
+/** 3rd and 4th year: practise one part, or everything mixed (default). */
+const partOption = (level: LevelId): TopicOption => ({
   id: 'part',
   label: (t) => t.equations.options.part,
-  choices: (['all', ...PARTS] as const).map((id) => ({ id, label: (t) => t.equations.options[id] })),
-};
-const isThirdYear = (level: LevelId) => THIRD_YEAR_LEVELS.includes(level);
+  choices: (['all', ...partsOf(level)] as const).map((id) => ({ id, label: (t) => t.equations.options[id] })),
+});
+const hasParts = (level: LevelId) => PART_LEVELS.includes(level);
 
 /** Explanation that fits the kind of exercise. */
 const explain: TopicMethod<EqProblem, EqMistakeCode>['explain'] = (problem, texts, container, intro, onDone) => {
   if (problem.kind === 'chain') renderChainExplanation(problem, texts, container, intro, onDone);
   else if (problem.kind === 'quadratic') renderQuadraticExplanation(problem, texts, container, intro, onDone);
   else if (problem.kind === 'clamp') renderClampExplanation(problem, texts, container, intro, onDone);
+  else if (problem.kind === 'double') renderDoubleExplanation(problem, texts, container, intro, onDone);
   else if (problem.kind === 'root') renderRootExplanation(problem, texts, container, intro, onDone);
   else renderBalanceExplanation(problem, texts, container, intro, onDone);
 };
@@ -38,9 +39,9 @@ const arrowChain: TopicMethod<EqProblem, EqMistakeCode> = {
 };
 
 /**
- * 2nd and 3rd year Kader and Mavo: the balance method, also for the
+ * 2nd to 4th year Kader and Mavo: the balance method, also for the
  * break-even point. The explanation of a quadratic equation uses the arrow
- * chain (3 Kader) or lets the student choose (3 Mavo), see explain-quadratic.
+ * chain (Kader) or lets the student choose (Mavo), see explain-quadratic.
  */
 const balance: TopicMethod<EqProblem, EqMistakeCode> = {
   id: 'balance',
@@ -55,40 +56,45 @@ export const equationsTopic: Topic<EqProblem, EqMistakeCode> = {
   title: (texts) => texts.equations.title,
   summary: (texts, level) => {
     if (CHAIN_LEVELS.includes(level)) return texts.equations.summaryChain;
-    return isThirdYear(level) ? texts.equations.summaryThirdYear : texts.equations.summaryBalance;
+    return hasParts(level) ? texts.equations.summaryThirdYear : texts.equations.summaryBalance;
   },
   generate: generateEquation,
-  options: (level) => (isThirdYear(level) ? [partOption] : []),
+  options: (level) => (hasParts(level) ? [partOption(level)] : []),
   // One part chosen: shorter rounds (decision of the teacher).
-  roundLength: (level, choices) => (isThirdYear(level) && choices.part !== undefined && choices.part !== 'all' ? PART_ROUND : null),
+  roundLength: (level, choices) => (hasParts(level) && choices.part !== undefined && choices.part !== 'all' ? PART_ROUND : null),
   prompt: equationPrompt,
   // A solution of the balance method may be negative: keyboard with a minus sign.
-  keyboard: (problem) => (['balance', 'quadratic', 'clamp'].includes(problem.kind) ? 'text' : 'decimal'),
+  keyboard: (problem) => (['balance', 'quadratic', 'clamp', 'double'].includes(problem.kind) ? 'text' : 'decimal'),
   answerFields: (problem, texts) => {
-    if (!isThirdYear(problem.level)) return null;
+    if (!hasParts(problem.level)) return null;
     const t = texts.equations;
     if (problem.kind === 'breakEven') return { kind: 'point', labels: t.pointLabels, unreadable: t.unreadablePoint };
     // Inklemmen asks for one solution, and says so.
-    if (problem.kind === 'clamp' || problem.kind === 'root') return null;
+    if (problem.kind === 'clamp' || problem.kind === 'double' || problem.kind === 'root') return null;
     return { kind: 'more', button: t.addSolution, label: t.extraAnswerLabel };
   },
   answerText: equationAnswerText,
   mistakeName: (code, texts) => texts.equations.mistakeNames[code],
-  figure: (problem, texts) =>
-    problem.kind === 'clamp' && problem.side
-      ? clampGraph(problem, texts.equations.explain.clamp.graphLabel(equationText(problem).split(' = ')[0])).svg
-      : null,
+  figure: (problem, texts) => {
+    const tx = texts.equations.explain.clamp;
+    if (problem.kind === 'clamp' && problem.side) return clampGraph(problem, tx.graphLabel(equationText(problem).split(' = ')[0])).svg;
+    if (problem.kind === 'double' && problem.graph) {
+      const names = doubleFormulas(problem);
+      return doubleGraph(problem, names, tx.graphsLabel(...names)).svg;
+    }
+    return null;
+  },
   methods: [arrowChain, balance],
-  // 1st to 3rd year Kader and Mavo. 4th year and Havo follow later.
+  // Kader and Mavo. Havo follows later.
   defaultMethod: {
     '1-kader': arrowChain.id,
     '2-kader': balance.id,
     '3-kader': balance.id,
-    '4-kader': null,
+    '4-kader': balance.id,
     '1-mavo': arrowChain.id,
     '2-mavo': balance.id,
     '3-mavo': balance.id,
-    '4-mavo': null,
+    '4-mavo': balance.id,
     '1-havo': null,
     '2-havo': null,
     '3-havo': null,

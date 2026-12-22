@@ -19,7 +19,7 @@ export const RATIO_PARTS: Record<Ratio, [SideRole, SideRole]> = {
 export type GonioMistakeCode =
   /** tan instead of tan⁻¹ for an angle, or tan⁻¹ instead of tan for a side. */
   | 'GON_INVERSE_SWAP'
-  /** Division the wrong way round: tan 35° : 6 instead of 6 : tan 35°. */
+  /** Division the wrong way round: tan 35° ÷ 6 instead of 6 ÷ tan 35°. */
   | 'GON_FLIPPED_DIVISION'
   /** Multiplied instead of divided, or the other way round. */
   | 'GON_TIMES_DIVIDE'

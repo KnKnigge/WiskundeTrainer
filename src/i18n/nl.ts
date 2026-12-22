@@ -3,7 +3,7 @@
  * Dutch for NT2) can be added as separate files with the same shape.
  */
 import type { LevelId, Track } from '../core/levels';
-import type { ContextId, EqMistakeCode } from '../topics/equations/types';
+import type { ContextId, EqMistakeCode, StoryId } from '../topics/equations/types';
 import type { GonioMistakeCode } from '../topics/goniometry/types';
 import type { MistakeCode } from '../topics/pythagoras/types';
 
@@ -227,8 +227,8 @@ export const nl = {
     tips: {
       inverseAngle: (fn: string) => `Je zoekt een hoek. Dan gebruik je ${fn}⁻¹ (SHIFT ${fn}), niet ${fn}.`,
       inverseSide: (fn: string) => `Je zoekt een zijde. Dan gebruik je ${fn}, niet ${fn}⁻¹.`,
-      flippedDivision: 'Pas op met de volgorde bij delen. Denk aan 3 = 6/2: 6 : 3 = 2, niet 3 : 6.',
-      timesDivide: 'Moet je keer of gedeeld door doen? Denk aan 3 = 6/2: de 6 reken je uit met 3 × 2, de 2 met 6 : 3.',
+      flippedDivision: 'Pas op met de volgorde bij delen. Denk aan 3 = 6/2: 6 ÷ 3 = 2, niet 3 ÷ 6.',
+      timesDivide: 'Moet je keer of gedeeld door doen? Denk aan 3 = 6/2: de 6 reken je uit met 3 × 2, de 2 met 6 ÷ 3.',
       swappedOA: (vertex: string) =>
         `Kijk nog eens welke zijde de overstaande (O) en welke de aanliggende (A) is, gezien vanuit ∠${vertex}.`,
       wrongRatio: 'Kies je formule nog eens. Welke zijden heb je: O, A of L? Denk aan SOL CAL TOA.',
@@ -266,7 +266,7 @@ export const nl = {
       mnemonic: 'Ezelsbruggetje',
       unknownOnTop: 'Het onbekende staat boven de streep, net als de 6 in 3 = 6/2. De 6 reken je uit met 3 × 2.',
       unknownBelow:
-        'Het onbekende staat onder de streep, net als de 2 in 3 = 6/2. De 2 reken je uit met 6 : 3, niet 3 : 6.',
+        'Het onbekende staat onder de streep, net als de 2 in 3 = 6/2. De 2 reken je uit met 6 ÷ 3, niet 3 ÷ 6.',
       needInverse: (fn: string) => `Je zoekt een hoek. Dan gebruik je ${fn}⁻¹ (SHIFT ${fn}).`,
       sameOrder: 'Kijk naar je formule: wat staat boven de streep en wat eronder? Tik het in dezelfde volgorde in.',
       answerSide: 'Reken het uit en rond af op één decimaal.',
@@ -292,6 +292,7 @@ export const nl = {
       chain: 'Pijlenketting met haakjes',
       quadratic: 'Kwadratische vergelijkingen',
       clamp: 'Inklemmen',
+      double: 'Inklemmen met dubbele tabel',
     },
     methods: {
       'arrow-chain': 'Pijlenketting',
@@ -311,6 +312,19 @@ export const nl = {
     clampSide: (side: string) => `Geef de oplossing bij het ${side} snijpunt.`,
     clampAny: 'Geef één oplossing. Welke, dat mag je zelf kiezen.',
     sides: { left: 'linker', right: 'rechter' },
+    /** Inklemmen with two formulas (4th year). */
+    doubleGraph: 'De grafieken horen bij de formules:',
+    doubleGiven: 'Gegeven zijn de formules:',
+    doubleQuestion: 'Bereken met inklemmen de eerste coördinaat van het snijpunt.',
+    doubleSide: (side: string) => `Bereken met inklemmen de eerste coördinaat van het ${side} snijpunt.`,
+    doubleAny: 'Bereken met inklemmen de eerste coördinaat van een snijpunt. Welk snijpunt, dat mag je zelf kiezen.',
+    revenue: (formula: string) => `Opbrengst: ${formula}`,
+    costs: (formula: string) => `Kosten: ${formula}`,
+    stories: {
+      candles: { intro: 'Noor verkoopt zelfgemaakte kaarsen.', legend: 'b is het bedrag in euro en p is het aantal kaarsen.' },
+      bracelets: { intro: 'Sem verkoopt online armbandjes.', legend: 'b is het bedrag in euro en p is het aantal armbandjes.' },
+      shirts: { intro: 'Een klas verkoopt bedrukte T-shirts.', legend: 'b is het bedrag in euro en p is het aantal T-shirts.' },
+    } satisfies Record<StoryId, { intro: string; legend: string }>,
     approx: (letter: string, value: string) => `${letter}\u00A0≈\u00A0${value}`,
     eitherSolution: (first: string, second: string) => `${first} of ${second}`,
     addSolution: 'Nog een oplossing',
@@ -407,6 +421,8 @@ export const nl = {
       unknownBalance: 'Helaas, dat klopt niet. Controleer je stappen en probeer het nog een keer.',
       tenth: (target: string) =>
         `Bijna! Je zit er één tiende naast. Reken ook de waarde ervoor en de waarde erna uit. Welke uitkomst ligt het dichtst bij ${target}?`,
+      tenthBoth: (letter: string, output: string) =>
+        `Bijna! Je zit er één tiende naast. Reken ook de waarde ervoor en de waarde erna uit. Bij welke ${letter} is het verschil tussen de ${output}-waarden het kleinst?`,
       whole: 'Goed begin! Maar een heel getal is niet precies genoeg. Klem verder in tot op één decimaal.',
       otherSide: (side: string) => `Bijna! Dit is de oplossing bij het andere snijpunt. Gevraagd is het ${side} snijpunt.`,
       rootAgain: 'Pas op: het omgekeerde van de wortel is het kwadraat, niet nog een keer de wortel.',
@@ -486,19 +502,27 @@ export const nl = {
       /** Inklemmen, also used for root equations. */
       clamp: {
         graphLabel: (left: string) => `Grafiek van y = ${left}`,
+        graphsLabel: (first: string, second: string) => `Grafieken van ${first} en ${second}`,
         drawLine: (target: string) => `Teken de lijn y = ${target}. Tik in de grafiek op de goede hoogte.`,
         wrongLine: (target: string) => `Zoek ${target} op de y-as en tik op die hoogte.`,
         sides: { left: 'linker', right: 'rechter' },
         read: (side: string) => `Lees de eerste coördinaat van het ${side} snijpunt af. Schatten mag.`,
+        readOnly: 'Lees de eerste coördinaat van het snijpunt af. Schatten mag.',
         readAny: 'Kies een snijpunt en lees de eerste coördinaat af. Schatten mag.',
-        wrongRead: 'Ga vanaf het snijpunt recht naar de x-as. Welk getal lees je daar af?',
-        firstOutcome: (x: string, left: string) => `Vul x = ${x} in. Wat is de uitkomst van ${left}?`,
+        wrongRead: (letter: string) => `Ga vanaf het snijpunt recht naar de ${letter}-as. Welk getal lees je daar af?`,
+        firstOutcome: (x: string, left: string) => `Vul ${x} in. Wat is de uitkomst van ${left}?`,
+        firstBoth: (x: string) => `Vul ${x} in beide formules in. Rond zo nodig af op twee decimalen.`,
         start: (left: string) => `Kies een heel getal voor x en reken ${left} uit. Rond zo nodig af op twee decimalen.`,
-        closer: (target: string) => `De uitkomst moet ${target} zijn. Kies een nieuwe x waarmee je dichterbij komt.`,
+        closer: (target: string, letter: string) =>
+          `De uitkomst moet ${target} zijn. Kies een nieuwe ${letter} waarmee je dichterbij komt.`,
+        closerBoth: (letter: string, output: string) =>
+          `Het verschil tussen de ${output}-waarden moet zo klein mogelijk zijn. Kies een nieuwe ${letter} waarmee je dichterbij komt.`,
         neighbours: (x: string) => `Je zit er heel dichtbij! Neem ook één waarde vóór ${x} en één waarde erna.`,
         wrongNeighbour: (x: string) => `Neem de waarden die precies één tiende van ${x} af liggen.`,
         choose: (target: string) => `Bij welke x ligt de uitkomst het dichtst bij ${target}?`,
         wrongChoose: (target: string) => `Kijk naar de uitkomsten in de tabel. Hoe ver liggen ze van ${target} af?`,
+        chooseBoth: (letter: string, output: string) => `Bij welke ${letter} is het verschil tussen de ${output}-waarden het kleinst?`,
+        wrongChooseBoth: (letter: string, output: string) => `Reken bij elke ${letter} het verschil tussen de twee ${output}-waarden uit.`,
         solution: (solution: string) => `De oplossing is ${solution}.`,
         exact: (target: string, solution: string) => `De uitkomst is precies ${target}. De oplossing is ${solution}.`,
         tooSmall: 'te klein',
@@ -506,11 +530,11 @@ export const nl = {
         fits: 'klopt',
         oneDecimal: 'Kies een getal met één decimaal, bijvoorbeeld 2,4.',
         whole: 'Kies een heel getal.',
-        alreadyTried: 'Deze waarde staat al in de tabel. Kies een andere x.',
-        negativeRoot: 'Onder de wortel staat nu een negatief getal. Dat kan niet. Kies een grotere x.',
-        wrongOutcome: (x: string, left: string) => `Reken het nog eens na: vul x = ${x} in bij ${left}.`,
-        xLabel: 'Waarde van x',
-        yLabel: 'Uitkomst',
+        alreadyTried: 'Deze waarde staat al in de tabel. Kies een andere waarde.',
+        negativeRoot: (letter: string) => `Onder de wortel staat nu een negatief getal. Dat kan niet. Kies een grotere ${letter}.`,
+        wrongOutcome: (x: string, left: string) => `Reken het nog eens na: vul ${x} in bij ${left}.`,
+        valueLabel: (letter: string) => `Waarde van ${letter}`,
+        outcomeLabel: (name: string) => `Uitkomst van ${name}`,
       },
     },
   },

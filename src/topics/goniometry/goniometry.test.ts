@@ -147,7 +147,7 @@ describe('Goniometry mistakes (examples of the teacher)', () => {
     throw new Error('not found');
   }
 
-  it('tan 35° : 6 instead of 6 : tan 35° is a flipped division', () => {
+  it('tan 35° ÷ 6 instead of 6 ÷ tan 35° is a flipped division', () => {
     const p = find((q) => q.asked === 'A');
     const r = ratioDeg('tan', p.angle);
     const wrong = r / p.lengths.O;

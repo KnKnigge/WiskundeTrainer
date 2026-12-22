@@ -145,7 +145,43 @@ export interface RootProblem {
   mistakes: EqMistake[];
 }
 
-/** The parts of the 3rd year a student can choose (or everything mixed). */
-export type EqPart = 'balance' | 'breakEven' | 'chain' | 'quadratic' | 'clamp';
+/** Stories with a revenue and a costs formula (texts in nl.equations.stories). */
+export type StoryId = 'candles' | 'bracelets' | 'shirts';
 
-export type EqProblem = ChainProblem | BalanceProblem | QuadraticProblem | ClampProblem | RootProblem;
+/**
+ * 4th year: the first coordinate of the point of intersection of two formulas,
+ * by "inklemmen" with a double table (photos of the teacher). The second
+ * formula is always the line y = m·x + n. The first one, by shape:
+ * - cubic:     y = a·x³
+ * - root:      y = √(x + a)
+ * - quadratic: y = a·x² + b·x (two points of intersection)
+ * - story:     b = p × (a·p + b), revenue, and the line is the costs
+ */
+export interface DoubleProblem {
+  topic: 'equations';
+  kind: 'double';
+  level: LevelId;
+  shape: 'cubic' | 'root' | 'quadratic' | 'story';
+  /** Input and output of the formulas: x and y, or p and b in a story. */
+  letter: string;
+  output: string;
+  a: number;
+  b: number;
+  m: number;
+  n: number;
+  /** True when the exercise shows both graphs. */
+  graph: boolean;
+  /** Quadratic with a graph: which point of intersection is asked. */
+  side: 'left' | 'right' | null;
+  story: StoryId | null;
+  /** The exact first coordinates of all points of intersection, the left one first. */
+  roots: number[];
+  root: number;
+  answer: number;
+  mistakes: EqMistake[];
+}
+
+/** The parts of the 3rd and 4th year a student can choose (or everything mixed). */
+export type EqPart = 'balance' | 'breakEven' | 'chain' | 'quadratic' | 'clamp' | 'double';
+
+export type EqProblem = ChainProblem | BalanceProblem | QuadraticProblem | ClampProblem | RootProblem | DoubleProblem;

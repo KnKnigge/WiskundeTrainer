@@ -293,15 +293,15 @@ export function renderGoniometryExplanation(
         return {
           correct: `${fx} × ${known}`,
           wrong: [
-            { text: `${known} : ${fx}`, tip: tx.unknownOnTop },
-            { text: `${fx} : ${known}`, tip: tx.unknownOnTop },
+            { text: `${known} ÷ ${fx}`, tip: tx.unknownOnTop },
+            { text: `${fx} ÷ ${known}`, tip: tx.unknownOnTop },
           ],
         };
       }
       return {
-        correct: `${known} : ${fx}`,
+        correct: `${known} ÷ ${fx}`,
         wrong: [
-          { text: `${fx} : ${known}`, tip: tx.unknownBelow },
+          { text: `${fx} ÷ ${known}`, tip: tx.unknownBelow },
           { text: `${known} × ${fx}`, tip: tx.unknownBelow },
         ],
       };
@@ -309,10 +309,10 @@ export function renderGoniometryExplanation(
     const a = len(top);
     const b = len(bottom);
     return {
-      correct: `${fn}⁻¹(${a} : ${b})`,
+      correct: `${fn}⁻¹(${a} ÷ ${b})`,
       wrong: [
-        { text: `${fn}(${a} : ${b})`, tip: tx.needInverse(fn) },
-        { text: `${fn}⁻¹(${b} : ${a})`, tip: tx.sameOrder },
+        { text: `${fn}(${a} ÷ ${b})`, tip: tx.needInverse(fn) },
+        { text: `${fn}⁻¹(${b} ÷ ${a})`, tip: tx.sameOrder },
       ],
     };
   }

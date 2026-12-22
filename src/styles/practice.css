@@ -188,9 +188,15 @@ input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C24
 .clamp-scroll{overflow-x:auto;margin:0 0 .5rem;padding:3px}
 .clamp-table{border-collapse:collapse;font-size:1.05rem}
 .clamp-table :is(th,td){padding:.4rem .45rem;text-align:center}
-.clamp-table th{position:sticky;left:-3px;background:var(--surface);padding-left:.1rem;padding-right:.6rem;border-right:2px solid var(--ink)}
+.clamp-table th{position:sticky;left:-3px;background:var(--surface);padding-left:.1rem;padding-right:.6rem;box-shadow:inset -2px 0 var(--ink)}
 .clamp-table tr:first-child :is(th,td){border-bottom:2px solid var(--ink)}
-.clamp-table tr:last-child th{border-right:0}
-.clamp-table tr:last-child td{color:var(--act);font-size:.85rem;line-height:1.15;vertical-align:top}
+.clamp-table tr.verdict th{box-shadow:none}
+.clamp-table tr.verdict td{color:var(--act);font-size:.85rem;line-height:1.15;vertical-align:top}
 .clamp-table input.num{width:4.4rem;padding:.35rem .2rem}
+/* Double table (4th year): the formulas stand in front of the rows. */
+.clamp-table.double tr:not(:last-child) :is(th,td){border-bottom:2px solid var(--ink)}
+.clamp-table.double th{text-align:left;font-size:.9rem;min-width:4.6rem;max-width:8.5rem}
+.clamp-table.double input.num{width:4rem}
+.graph .curve.second{stroke:#2E9E6A}
+.graph .curve-name{font-size:13px;font-weight:700}
 .spacer{visibility:hidden}

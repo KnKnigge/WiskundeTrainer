@@ -38,15 +38,16 @@ export function equationFeedback(p: EqProblem, mistake: EqMistakeCode | null, te
     case 'EQ_ROUNDING':
       return tips.rounding;
     case 'EQ_TENTH':
+      if (p.kind === 'double') return tips.tenthBoth(p.letter, p.output);
       return tips.tenth(equationText(p).split(' = ')[1]);
     case 'EQ_WHOLE':
       return tips.whole;
     case 'EQ_OTHER_SIDE':
-      return tips.otherSide(texts.equations.sides[p.kind === 'clamp' && p.side === 'left' ? 'left' : 'right']);
+      return tips.otherSide(texts.equations.sides[(p.kind === 'clamp' || p.kind === 'double') && p.side === 'left' ? 'left' : 'right']);
     case 'EQ_ROOT_AGAIN':
       return tips.rootAgain;
     case null:
-      if (p.kind === 'clamp' || p.kind === 'root') return tips.unknownClamp;
+      if (p.kind === 'clamp' || p.kind === 'double' || p.kind === 'root') return tips.unknownClamp;
       return p.kind === 'chain' ? tips.unknownChain : tips.unknownBalance;
   }
 }

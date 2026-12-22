@@ -4,10 +4,10 @@ import { nl } from '../../i18n/nl';
 import { checkEquation, readAnswer, readAnswers } from './check';
 import { chainMistakes } from './diagnose';
 import { equationFeedback } from './feedback';
-import { generateBalance, generateBreakEven, generateChain, generateClamp, generateEquation, generateQuadratic, generateRoot, PART_ROUND, PARTS } from './generator';
-import { graphWindow } from './graph';
-import { apply, clampRoots, clampSolutions, clampValue, num } from './math';
-import { equationAnswerText, equationPrompt, equationText } from './text';
+import { generateBalance, generateBreakEven, generateChain, generateClamp, generateDouble, generateEquation, generateQuadratic, generateRoot, PART_ROUND, partsOf } from './generator';
+import { doubleWindow, graphWindow } from './graph';
+import { apply, clampRoots, clampSolutions, clampValue, doubleValues, num } from './math';
+import { doubleFormulas, equationAnswerText, equationPrompt, equationText } from './text';
 import { readOperation } from './explain-frame';
 import type { ChainStep, EqProblem } from './types';
 
@@ -18,6 +18,10 @@ function solves(p: EqProblem, x: number): boolean {
   if (p.kind === 'chain') return p.steps.reduce((v, s) => apply(s.op, s.n, v), x) === p.result;
   if (p.kind === 'quadratic') return Math.abs(Math.sqrt((p.c - p.b) / p.a) - Math.abs(x)) < 0.05;
   if (p.kind === 'clamp') return Math.abs(p.root - x) < 0.05 && Math.abs(p.a * p.root ** 2 + p.b * p.root - p.c) < 1e-6;
+  if (p.kind === 'double') {
+    const [y, line] = doubleValues(p, p.root);
+    return Math.abs(p.root - x) <= 0.05 && Math.abs(y! - line) < 1e-4;
+  }
   if (p.kind === 'root') return Math.sqrt(x + p.a) === p.b;
   return p.a * x + p.b === p.c * x + p.d;
 }
@@ -78,9 +82,10 @@ for (const level of ['1-kader', '1-mavo', '2-kader', '2-mavo'] as const) {
   });
 }
 
-for (const level of ['3-kader', '3-mavo'] as const) {
+for (const level of ['3-kader', '3-mavo', '4-kader', '4-mavo'] as const) {
   describe(`Equations ${level}`, () => {
     const rng = createRng(20261222);
+    const PARTS = partsOf(level);
     const problems = Array.from({ length: COUNT }, () => generateEquation(level, rng, { part: 'all' }));
     const right = (p: EqProblem) =>
       p.kind === 'quadratic' ? `${p.answer}\n-${p.answer}` : p.kind === 'breakEven' ? `${p.answer}\n${p.secondCoordinate}` : String(p.answer);
@@ -98,14 +103,14 @@ for (const level of ['3-kader', '3-mavo'] as const) {
         expect(solves(p, p.answer)).toBe(true);
         expect(checkEquation(p, right(p)).status).toBe('correct');
         expect(equationPrompt(p, nl).join(' ')).not.toMatch(/undefined|NaN/);
-        expect(equationText(p)).not.toMatch(/\+ −|− −|(^|[^\d])1[a-z]|NaN/);
+        expect(equationText(p)).not.toMatch(/\+ −|− −|(^|[^\d,])1[a-z]|NaN/);
       }
     });
 
     it('quadratic: two solutions, whole or clearly rounded', () => {
       const all = problems.filter((p) => p.kind === 'quadratic');
       for (const p of all) {
-        expect(p.a === 1).toBe(level === '3-kader');
+        expect(p.a === 1).toBe(level.endsWith('kader'));
         expect(p.a * p.square + p.b).toBe(p.c);
         const a = num(p.answer);
         for (const ok of [`-${a}\n${a}`, `${a} en −${a}`, `x = ${a} of x = −${a}`, `±${a}`]) {
@@ -158,10 +163,14 @@ describe('Equations: inklemmen and roots', () => {
       breakEven: ['bike', 'gym', 'taxi', 'party'].map((c) => (p: EqProblem) => p.kind === 'breakEven' && p.context === c),
       balance: [(p) => p.kind === 'balance' && p.answer < 0, (p) => p.kind === 'balance' && p.c > p.a, (p) => p.kind === 'balance' && p.c < 0],
     };
-    for (const part of PARTS) {
+    variants.double = [
+      ...['cubic', 'root', 'quadratic', 'story'].map((shape) => (p: EqProblem) => p.kind === 'double' && p.shape === shape),
+      ...[true, false].map((graph) => (p: EqProblem) => p.kind === 'double' && p.graph === graph),
+    ];
+    for (const part of partsOf('4-mavo')) {
       const rng = createRng(11);
       for (let round = 0; round < 100; round++) {
-        const problems = Array.from({ length: PART_ROUND }, () => generateEquation('3-mavo', rng, { part }));
+        const problems = Array.from({ length: PART_ROUND }, () => generateEquation('4-mavo', rng, { part }));
         for (const variant of variants[part]) expect(problems.some(variant)).toBe(true);
       }
     }
@@ -197,6 +206,40 @@ describe('Equations: inklemmen and roots', () => {
       const [left, right] = clampRoots(p);
       expect(w.xMin <= left && right <= w.xMax && w.yMax > p.c && w.yMin <= 0).toBe(true);
     }
+  });
+
+  it('double table: smallest difference is the answer, mistakes recognised, graph shows the intersections', () => {
+    const rng = createRng(14);
+    const all = Array.from({ length: COUNT }, () => generateEquation('4-kader', rng, { part: 'double' }));
+    expect(all.filter((p) => p.kind === 'double' && p.graph).length).toBe(700);
+    for (const p of all) {
+      if (p.kind !== 'double') throw new Error('wrong part');
+      const w = doubleWindow(p);
+      for (const root of p.roots) {
+        const answer = Math.sign(root) * (Math.round(Math.abs(root) * 10) / 10);
+        const difference = (x: number) => {
+          const [y, line] = doubleValues(p, Math.round(x * 10) / 10);
+          return Math.abs(Number(y!.toFixed(2)) - Number(line.toFixed(2)));
+        };
+        expect(difference(answer)).toBeLessThan(Math.min(difference(answer - 0.1), difference(answer + 0.1)));
+        const y = doubleValues(p, root)[1];
+        expect(w.xMin < root && root < w.xMax && w.yMin < y && y < w.yMax).toBe(true);
+        const asked = !p.side || root === p.root;
+        expect(mistake(p, num(answer))).toBe(asked ? 'correct' : 'EQ_OTHER_SIDE');
+        if (!asked) continue;
+        expect(mistake(p, (answer + 0.1).toFixed(1))).toBe('EQ_TENTH');
+        expect(mistake(p, (answer - 0.1).toFixed(1))).toBe('EQ_TENTH');
+        expect(mistake(p, String(Math.floor(root)))).toBe('EQ_WHOLE');
+      }
+    }
+  });
+
+  it('writes the formulas like the book', () => {
+    const p = generateDouble('4-mavo', createRng(1), 'cubic', true);
+    expect(doubleFormulas({ ...p, a: 0.5, m: 0.5, n: -2 })).toEqual(['y = 0,5x³', 'y = 0,5x − 2']);
+    expect(doubleFormulas({ ...p, shape: 'root', a: 2, m: -1, n: 3 })).toEqual(['y = √(x + 2)', 'y = 3 − x']);
+    expect(doubleFormulas({ ...p, shape: 'story', letter: 'p', output: 'b', a: 0.2, b: 0.4, m: 5, n: 20 }))
+      .toEqual(['b = p × (0,2p + 0,4)', 'b = 5p + 20']);
   });
 
   it('roots: whole numbers, and a root again is recognised', () => {

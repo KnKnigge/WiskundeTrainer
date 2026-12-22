@@ -1,6 +1,6 @@
 /**
  * Explanation mode of a quadratic equation a·x² + b = c (photos of the teacher).
- * 3 Kader: arrow chain. 3 Mavo: the student chooses the arrow chain or the
+ * 3 and 4 Kader: arrow chain. 3 and 4 Mavo: the student chooses the arrow chain or the
  * balance method each time the explanation opens.
  *
  * Arrow chain:
@@ -11,6 +11,7 @@
  * two arrows down, √ and −√, to both solutions.
  * Texts: texts.equations.explain.quadratic.
  */
+import { trackOf } from '../../core/levels';
 import type { Texts } from '../../i18n/nl';
 import { parseNumber } from '../../core/parse-number';
 import { el, markWrong, numberInput } from '../shared/explain-dom';
@@ -30,7 +31,7 @@ export function renderQuadraticExplanation(
   intro: string,
   onDone: OnDone,
 ): void {
-  if (p.level !== '3-mavo') {
+  if (trackOf(p.level) !== 'mavo') {
     renderChain(p, texts, container, intro, onDone);
     return;
   }

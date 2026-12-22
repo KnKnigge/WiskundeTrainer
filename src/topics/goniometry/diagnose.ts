@@ -38,7 +38,7 @@ export function computeMistakes(p: MistakeInput): GonioMistake[] {
   if (p.target === 'side') {
     const unknownOnTop = p.asked === top;
     const known = p.lengths[unknownOnTop ? bottom : top];
-    // The asked side is r × known (on top) or known : r (below the line).
+    // The asked side is r × known (on top) or known ÷ r (below the line).
     const solve = (r: number) => (unknownOnTop ? r * known : known / r);
     const r = ratioDeg(p.ratio, p.angle);
     raw.push(['GON_INVERSE_SWAP', solve(inverseDeg(p.ratio, p.angle))]);
