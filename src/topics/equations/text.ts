@@ -1,5 +1,5 @@
 import type { Texts } from '../../i18n/nl';
-import { chainEquation, linear, num } from './math';
+import { chainEquation, clampSolutions, linear, num, plusConstant, term } from './math';
 import type { BalanceProblem, EqProblem, QuadraticProblem } from './types';
 
 /** True when the solutions are rounded, so "≈" instead of "=". */
@@ -11,6 +11,8 @@ export function isRounded(p: QuadraticProblem): boolean {
 export function equationText(p: EqProblem): string {
   if (p.kind === 'chain') return chainEquation(p.steps, p.brackets, p.result, p.letter);
   if (p.kind === 'quadratic') return `${linear(p.a, p.b, `${p.letter}²`)} = ${num(p.c)}`;
+  if (p.kind === 'clamp') return `${term(p.a, `${p.letter}²`)} ${p.b < 0 ? '−' : '+'} ${term(Math.abs(p.b), p.letter)} = ${num(p.c)}`;
+  if (p.kind === 'root') return `√(${p.letter}${plusConstant(p.a)}) = ${num(p.b)}`;
   return `${linear(p.a, p.b, p.letter)} = ${linear(p.c, p.d, p.letter)}`;
 }
 
@@ -27,6 +29,12 @@ export function pointText(p: BalanceProblem): string {
 export function equationPrompt(p: EqProblem, texts: Texts): string[] {
   const t = texts.equations;
   if (p.kind === 'quadratic') return [t.solve(equationText(p)), t.roundIfNeeded];
+  if (p.kind === 'clamp') {
+    // Non-breaking spaces: the equation stays on one line.
+    const equation = equationText(p).replace(/ /g, '\u00A0');
+    const question = p.side ? [t.clampGraph(equation.split('\u00A0=')[0]), t.clampSolve(equation), t.clampSide(t.sides[p.side])] : [t.clampSolve(equation), t.clampAny];
+    return [...question, t.roundOneDecimal];
+  }
   if (p.kind !== 'breakEven' || !p.context) return [t.solve(equationText(p))];
   const ctx = t.contexts[p.context];
   const [fa, fb] = formulas(p);
@@ -35,6 +43,11 @@ export function equationPrompt(p: EqProblem, texts: Texts): string[] {
 
 export function equationAnswerText(p: EqProblem, texts: Texts): string {
   if (p.kind === 'quadratic') return texts.equations.twoSolutions(p.letter, isRounded(p) ? '≈' : '=', num(p.answer), num(-p.answer));
+  if (p.kind === 'clamp') {
+    const [left, right] = clampSolutions(p);
+    const one = (value: number) => texts.equations.approx(p.letter, num(value));
+    return p.side ? one(p.answer) : texts.equations.eitherSolution(one(right), one(left));
+  }
   if (p.kind === 'breakEven' && p.bothCoordinates) return pointText(p);
   const answer = texts.equations.answer(p.letter, num(p.answer));
   if (p.kind === 'breakEven' && p.context) return `${answer} ${texts.equations.contexts[p.context].unit}`;

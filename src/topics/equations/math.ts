@@ -1,5 +1,25 @@
 /** Arithmetic and notation of the equations (minus sign "−", no "+ −"). */
-import type { ChainStep, Op } from './types';
+import { roundTo } from '../../core/rounding';
+import type { ChainStep, ClampProblem, Op } from './types';
+
+type Parabola = Pick<ClampProblem, 'a' | 'b' | 'c'>;
+
+/** The outcome of a·x² + b·x, without floating-point noise. */
+export function clampValue(p: Pick<Parabola, 'a' | 'b'>, x: number): number {
+  return roundTo(p.a * x * x + p.b * x, 6);
+}
+
+/** Both exact solutions of a·x² + b·x = c (c > 0), the left one first. */
+export function clampRoots(p: Parabola): [number, number] {
+  const d = Math.sqrt(p.b ** 2 + 4 * p.a * p.c);
+  return [(-p.b - d) / (2 * p.a), (-p.b + d) / (2 * p.a)];
+}
+
+/** Both solutions to one decimal, the left one first. */
+export function clampSolutions(p: Parabola): [number, number] {
+  const [left, right] = clampRoots(p);
+  return [roundTo(left, 1), roundTo(right, 1)];
+}
 
 export const INVERSE: Record<Op, Op> = { '+': '−', '−': '+', '×': ':', ':': '×' };
 

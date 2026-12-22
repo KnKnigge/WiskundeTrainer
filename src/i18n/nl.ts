@@ -281,7 +281,7 @@ export const nl = {
     title: 'Vergelijkingen oplossen',
     summaryChain: 'Los vergelijkingen op met de pijlenketting.',
     summaryBalance: 'Los vergelijkingen op met de balansmethode.',
-    summaryThirdYear: 'Balansmethode, omslagpunt en kwadratische vergelijkingen.',
+    summaryThirdYear: 'Kies zelf wat je oefent, van balansmethode tot inklemmen.',
 
     /** Choice before practising (3rd year). */
     options: {
@@ -289,7 +289,10 @@ export const nl = {
       all: 'Alles door elkaar',
       balance: 'Balansmethode',
       breakEven: 'Omslagpunt berekenen',
+      chain: 'Pijlenketting met haakjes',
       quadratic: 'Kwadratische vergelijkingen',
+      clamp: 'Inklemmen',
+      root: 'Wortelvergelijkingen',
     },
     methods: {
       'arrow-chain': 'Pijlenketting',
@@ -302,6 +305,15 @@ export const nl = {
     twoSolutions: (letter: string, is: string, plus: string, minus: string) =>
       `${letter}\u00A0${is}\u00A0${plus} en ${letter}\u00A0${is}\u00A0${minus}`,
     roundIfNeeded: 'Rond zo nodig af op één decimaal.',
+    roundOneDecimal: 'Rond af op één decimaal.',
+    /** Inklemmen, with or without a graph. */
+    clampSolve: (equation: string) => `Los op met inklemmen: ${equation}.`,
+    clampGraph: (left: string) => `Dit is de grafiek van y = ${left}.`,
+    clampSide: (side: string) => `Geef de oplossing bij het ${side} snijpunt.`,
+    clampAny: 'Geef één oplossing. Welke, dat mag je zelf kiezen.',
+    sides: { left: 'linker', right: 'rechter' },
+    approx: (letter: string, value: string) => `${letter}\u00A0≈\u00A0${value}`,
+    eitherSolution: (first: string, second: string) => `${first} of ${second}`,
     addSolution: 'Nog een oplossing',
     extraAnswerLabel: 'Nog een oplossing',
     pointLabels: ['Eerste coördinaat', 'Tweede coördinaat'],
@@ -361,9 +373,17 @@ export const nl = {
       EQ_HALVED: 'Gehalveerd in plaats van de wortel',
       EQ_NO_ROOT: 'Wortel vergeten',
       EQ_ROUNDING: 'Niet goed afgerond',
+      EQ_TENTH: 'Eén tiende ernaast',
+      EQ_WHOLE: 'Alleen het hele getal gegeven',
+      EQ_OTHER_SIDE: 'Het andere snijpunt gegeven',
+      EQ_ROOT_AGAIN: 'Wortel in plaats van kwadraat',
     } satisfies Record<EqMistakeCode, string>,
 
-    /** Tips after a wrong answer. PROPOSALS, still to be approved by the teacher. */
+    /**
+     * Tips after a wrong answer. Those of the quadratic equations and of both
+     * coordinates are approved by the teacher; the others (1st and 2nd year,
+     * and tenth to unknownClamp) are PROPOSALS.
+     */
     tips: {
       order: 'Bijna! Bij het terugrekenen draai je de volgorde om: wat als laatste gebeurde, maak je als eerste ongedaan.',
       notInverted: 'Let op: terug doe je het omgekeerde. + wordt −, × wordt : (en andersom).',
@@ -381,11 +401,17 @@ export const nl = {
       secondWrong: (letter: string) =>
         `De eerste coördinaat klopt! Vul die in één van de formules in op de plek van ${letter}. Dan krijg je de tweede coördinaat.`,
       oneSolution: 'Bijna! Deze oplossing klopt, maar er is er nog één. Denk aan de + en de − uitkomst.',
-      halved: 'Pas op: het omgekeerde van kwadrateren is niet delen door 2, maar worteltrekken.',
+      halved: 'Pas op: het omgekeerde van kwadrateren is niet delen door 2, maar de wortel.',
       noRoot: (letter: string) => `Goed op weg! Maar dit is ${letter}². Neem nog de wortel.`,
       rounding: 'Je zit er heel dicht bij! Rond af op één decimaal.',
       unknownChain: 'Helaas, dat klopt niet. Maak de pijlenketting en reken terug.',
       unknownBalance: 'Helaas, dat klopt niet. Controleer je stappen en probeer het nog een keer.',
+      tenth: (target: string) =>
+        `Bijna! Je zit er één tiende naast. Reken ook de waarde ervoor en de waarde erna uit. Welke uitkomst ligt het dichtst bij ${target}?`,
+      whole: 'Goed begin! Maar een heel getal is niet precies genoeg. Klem verder in tot op één decimaal.',
+      otherSide: (side: string) => `Bijna! Dit is de oplossing bij het andere snijpunt. Gevraagd is het ${side} snijpunt.`,
+      rootAgain: 'Pas op: het omgekeerde van de wortel is het kwadraat, niet nog een keer de wortel.',
+      unknownClamp: 'Helaas, dat klopt niet. Maak een tabel en klem het antwoord in.',
     },
 
     /** Explanation mode. Steps approved by the teacher; texts are PROPOSALS. */
@@ -453,10 +479,39 @@ export const nl = {
         halve: ': 2',
         rootOnly: 'alleen √',
         rootBoth: '√ en −√',
-        wrongHalve: 'Het omgekeerde van kwadrateren is niet delen door 2, maar worteltrekken.',
+        wrongHalve: 'Het omgekeerde van kwadrateren is niet delen door 2, maar de wortel.',
         wrongRootOnly: 'Bijna! Een negatief getal in het kwadraat is ook positief. Er zijn dus twee oplossingen.',
         outcomes: 'Reken beide uitkomsten uit. Rond zo nodig af op één decimaal.',
         solutions: (solutions: string) => `De oplossingen zijn ${solutions}.`,
+      },
+      /** Inklemmen, also used for root equations. */
+      clamp: {
+        graphLabel: (left: string) => `Grafiek van y = ${left}`,
+        drawLine: (target: string) => `Teken de lijn y = ${target}. Tik in de grafiek op de goede hoogte.`,
+        wrongLine: (target: string) => `Zoek ${target} op de y-as en tik op die hoogte.`,
+        sides: { left: 'linker', right: 'rechter' },
+        read: (side: string) => `Lees de eerste coördinaat van het ${side} snijpunt af. Schatten mag.`,
+        readAny: 'Kies een snijpunt en lees de eerste coördinaat af. Schatten mag.',
+        wrongRead: 'Ga vanaf het snijpunt recht naar de x-as. Welk getal lees je daar af?',
+        firstOutcome: (x: string, left: string) => `Vul x = ${x} in. Wat is de uitkomst van ${left}?`,
+        start: (left: string) => `Kies een heel getal voor x en reken ${left} uit. Rond zo nodig af op twee decimalen.`,
+        closer: (target: string) => `De uitkomst moet ${target} zijn. Kies een nieuwe x waarmee je dichterbij komt.`,
+        neighbours: (x: string) => `Je zit er heel dichtbij! Neem ook één waarde vóór ${x} en één waarde erna.`,
+        wrongNeighbour: (x: string) => `Neem de waarden die precies één tiende van ${x} af liggen.`,
+        choose: (target: string) => `Bij welke x ligt de uitkomst het dichtst bij ${target}?`,
+        wrongChoose: (target: string) => `Kijk naar de uitkomsten in de tabel. Hoe ver liggen ze van ${target} af?`,
+        solution: (solution: string) => `De oplossing is ${solution}.`,
+        exact: (target: string, solution: string) => `De uitkomst is precies ${target}. De oplossing is ${solution}.`,
+        tooSmall: 'te klein',
+        tooBig: 'te groot',
+        fits: 'klopt',
+        oneDecimal: 'Kies een getal met één decimaal, bijvoorbeeld 2,4.',
+        whole: 'Kies een heel getal.',
+        alreadyTried: 'Deze waarde staat al in de tabel. Kies een andere x.',
+        negativeRoot: 'Onder de wortel staat nu een negatief getal. Dat kan niet. Kies een grotere x.',
+        wrongOutcome: (x: string, left: string) => `Reken het nog eens na: vul x = ${x} in bij ${left}.`,
+        xLabel: 'Waarde van x',
+        yLabel: 'Uitkomst',
       },
     },
   },

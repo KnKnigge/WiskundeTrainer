@@ -3,9 +3,10 @@ import { mistakesDistinct } from '../../core/mistake-match';
 import type { Rng } from '../../core/random';
 import { roundTo } from '../../core/rounding';
 import type { TopicChoices } from '../../core/topic';
-import { balanceMistakes, chainMistakes, quadraticMistakes } from './diagnose';
-import { apply, solveChain } from './math';
-import type { BalanceProblem, ChainProblem, ChainStep, ContextId, EqPart, EqProblem, QuadraticProblem } from './types';
+import { balanceMistakes, chainMistakes, quadraticMistakes, rootMistakes } from './diagnose';
+import { graphWindow } from './graph';
+import { apply, clampRoots, clampValue, solveChain } from './math';
+import type { BalanceProblem, ChainProblem, ChainStep, ClampProblem, ContextId, EqPart, EqProblem, QuadraticProblem, RootProblem } from './types';
 
 const MAX_ATTEMPTS = 1000;
 
@@ -14,7 +15,9 @@ export const CHAIN_LEVELS: LevelId[] = ['1-kader', '1-mavo'];
 export const BALANCE_LEVELS: LevelId[] = ['2-kader', '2-mavo'];
 /** 3rd year: the student chooses a part, or everything mixed. */
 export const THIRD_YEAR_LEVELS: LevelId[] = ['3-kader', '3-mavo'];
-export const PARTS: EqPart[] = ['balance', 'breakEven', 'quadratic'];
+export const PARTS: EqPart[] = ['balance', 'breakEven', 'chain', 'quadratic', 'clamp', 'root'];
+/** Inklemmen: a graph with 7 out of 10 exercises (decision of the teacher). */
+const GRAPH_BAG = [true, true, true, true, true, true, true, false, false, false];
 
 /** Letters of the balance method change, like in the book. */
 const LETTERS = ['x', 'a', 'p', 'x', 'n', 'b', 'x', 't'];
@@ -59,6 +62,13 @@ export function generateEquation(level: LevelId, rng: Rng, choices: TopicChoices
     const part = PARTS.find((p) => p === choices.part) ?? draw(rng, 'part', PARTS);
     if (part === 'balance') return generateBalance(level, rng);
     if (part === 'breakEven') return generateBreakEven(level, rng, draw(rng, 'context', CONTEXT_IDS), true);
+    // The same exercises with brackets as in the 1st year.
+    if (part === 'chain') return generateChain(level, rng, true);
+    if (part === 'clamp') {
+      const graph = draw(rng, 'graph', GRAPH_BAG);
+      return generateClamp(level, rng, graph ? draw(rng, 'side', ['left', 'right'] as const) : null);
+    }
+    if (part === 'root') return generateRoot(level, rng);
     return generateQuadratic(level, rng, draw(rng, 'whole', [true, false]));
   }
   throw new Error(`Equations are not offered at level ${level}`);
@@ -164,4 +174,46 @@ export function generateQuadratic(level: LevelId, rng: Rng, whole: boolean): Qua
     return { topic: 'equations', kind: 'quadratic', level, letter: 'x', a, b, c, square, answer, mistakes };
   }
   throw new Error('Could not generate a quadratic equation');
+}
+
+/**
+ * 3rd year: a·x² + b·x = c, to one decimal. The x with the outcome closest to
+ * c (how the student decides) is always the correctly rounded solution too.
+ */
+export function generateClamp(level: LevelId, rng: Rng, side: ClampProblem['side']): ClampProblem {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const a = rng.int(1, 4);
+    const b = rng.int(1, 9) * (rng.chance(0.35) ? -1 : 1);
+    const c = rng.int(5, 120);
+    const roots = clampRoots({ a, b, c });
+    if (!roots.every((root) => isClear({ a, b, c }, root))) continue;
+    const { xMin, xMax } = graphWindow({ a, b, c });
+    if (xMax - xMin > 14) continue;
+    const root = side === 'left' ? roots[0] : roots[1];
+    return { topic: 'equations', kind: 'clamp', level, letter: 'x', a, b, c, side, root, answer: roundTo(root, 1), mistakes: [] };
+  }
+  throw new Error('Could not generate an exercise for inklemmen');
+}
+
+/** Not whole, not exact, and the outcome at the answer is clearly the closest one. */
+function isClear(p: { a: number; b: number; c: number }, root: number): boolean {
+  const answer = roundTo(root, 1);
+  if (Math.abs(root) < 1 || Number.isInteger(answer)) return false;
+  const distance = (x: number) => Math.abs(clampValue(p, roundTo(x, 1)) - p.c);
+  const own = distance(answer);
+  return own > 0.001 && [answer - 0.1, answer + 0.1].every((x) => distance(x) > own + 0.05);
+}
+
+/** 3rd year: √(x + a) = b with whole numbers, so the solution is whole too. */
+export function generateRoot(level: LevelId, rng: Rng): RootProblem {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const a = rng.int(1, 20) * (rng.chance(0.4) ? -1 : 1);
+    const b = rng.int(2, 10);
+    const x = b * b - a;
+    if (x <= 0) continue;
+    const mistakes = rootMistakes(a, b);
+    if (!mistakesDistinct(mistakes, x, 0)) continue;
+    return { topic: 'equations', kind: 'root', level, letter: 'x', a, b, answer: x, mistakes };
+  }
+  throw new Error('Could not generate a root equation');
 }

@@ -4,8 +4,9 @@ import { nl } from '../../i18n/nl';
 import { checkEquation, readAnswer, readAnswers } from './check';
 import { chainMistakes } from './diagnose';
 import { equationFeedback } from './feedback';
-import { generateBalance, generateBreakEven, generateChain, generateEquation, generateQuadratic } from './generator';
-import { apply, num } from './math';
+import { generateBalance, generateBreakEven, generateChain, generateClamp, generateEquation, generateQuadratic, generateRoot, PARTS } from './generator';
+import { graphWindow } from './graph';
+import { apply, clampRoots, clampSolutions, clampValue, num } from './math';
 import { equationAnswerText, equationPrompt, equationText } from './text';
 import type { EqProblem } from './types';
 
@@ -15,6 +16,8 @@ const COUNT = 1000;
 function solves(p: EqProblem, x: number): boolean {
   if (p.kind === 'chain') return p.steps.reduce((v, s) => apply(s.op, s.n, v), x) === p.result;
   if (p.kind === 'quadratic') return Math.abs(Math.sqrt((p.c - p.b) / p.a) - Math.abs(x)) < 0.05;
+  if (p.kind === 'clamp') return Math.abs(p.root - x) < 0.05 && Math.abs(p.a * p.root ** 2 + p.b * p.root - p.c) < 1e-6;
+  if (p.kind === 'root') return Math.sqrt(x + p.a) === p.b;
   return p.a * x + p.b === p.c * x + p.d;
 }
 
@@ -82,8 +85,8 @@ for (const level of ['3-kader', '3-mavo'] as const) {
       p.kind === 'quadratic' ? `${p.answer}\n-${p.answer}` : p.kind === 'breakEven' ? `${p.answer}\n${p.secondCoordinate}` : String(p.answer);
 
     it('mixes the parts evenly, and gives only the chosen part', () => {
-      for (const part of ['balance', 'breakEven', 'quadratic']) {
-        expect(problems.filter((p) => p.kind === part).length).toBeGreaterThan(COUNT / 3 - 2);
+      for (const part of PARTS) {
+        expect(problems.filter((p) => p.kind === part).length).toBeGreaterThan(COUNT / PARTS.length - 2);
         for (let i = 0; i < 20; i++) expect(generateEquation(level, rng, { part }).kind).toBe(part);
       }
     });
@@ -136,6 +139,65 @@ for (const level of ['3-kader', '3-mavo'] as const) {
     });
   });
 }
+
+describe('Equations: inklemmen and roots', () => {
+  const mistake = (p: EqProblem, input: string) => {
+    const r = checkEquation(p, input);
+    if (r.status !== 'incorrect') return r.status;
+    expect(equationFeedback(p, r.mistake, nl)).toBeTruthy();
+    return r.mistake;
+  };
+
+  it('a graph with 70%, left and right evenly', () => {
+    const rng = createRng(11);
+    const all = Array.from({ length: COUNT }, () => generateEquation('3-mavo', rng, { part: 'clamp' }));
+    const count = (side: string | null) => all.filter((p) => p.kind === 'clamp' && p.side === side).length;
+    expect([count('left'), count('right'), count(null)]).toEqual([350, 350, 300]);
+  });
+
+  it('inklemmen: closest outcome is the answer, and the mistakes are recognised', () => {
+    const rng = createRng(12);
+    for (let i = 0; i < COUNT; i++) {
+      const side = ([null, 'left', 'right'] as const)[i % 3];
+      const p = generateClamp('3-kader', rng, side);
+      for (const [j, answer] of clampSolutions(p).entries()) {
+        const candidates = [-0.2, -0.1, 0, 0.1, 0.2].map((d) => Math.round((answer + d) * 10) / 10);
+        const best = candidates.reduce((m, x) => (Math.abs(clampValue(p, x) - p.c) < Math.abs(clampValue(p, m) - p.c) ? x : m));
+        expect(best).toBe(answer);
+        const asked = side === null || (side === 'left' ? 0 : 1) === j;
+        expect(mistake(p, num(answer))).toBe(asked ? 'correct' : 'EQ_OTHER_SIDE');
+        if (!asked) continue;
+        const root = clampRoots(p)[j];
+        expect(mistake(p, num(Math.floor(root)))).toBe('EQ_WHOLE');
+        expect(mistake(p, num(Math.ceil(root)))).toBe('EQ_WHOLE');
+        expect(mistake(p, (answer + 0.1).toFixed(1))).toBe('EQ_TENTH');
+        expect(mistake(p, (answer - 0.1).toFixed(1))).toBe('EQ_TENTH');
+        expect(mistake(p, root.toFixed(6))).toBe('EQ_ROUNDING');
+      }
+      // The graph shows both points of intersection and the line y = c.
+      const w = graphWindow(p);
+      const [left, right] = clampRoots(p);
+      expect(w.xMin <= left && right <= w.xMax && w.yMax > p.c && w.yMin <= 0).toBe(true);
+    }
+  });
+
+  it('roots: whole numbers, and a root again is recognised', () => {
+    const rng = createRng(13);
+    for (let i = 0; i < COUNT; i++) {
+      const p = generateRoot('3-mavo', rng);
+      expect(Number.isInteger(p.answer) && p.answer > 0).toBe(true);
+      expect(mistake(p, String(p.answer))).toBe('correct');
+      expect(mistake(p, num(Math.sqrt(p.b) - p.a))).toBe('EQ_ROOT_AGAIN');
+      expect(mistake(p, (Math.sqrt(p.b) - p.a).toFixed(2))).toBe('EQ_ROOT_AGAIN');
+    }
+  });
+
+  it('writes the exercises', () => {
+    const p = { ...generateClamp('3-mavo', createRng(1), 'left'), a: 1, b: -1, c: 50 };
+    expect(equationText(p)).toBe('x² − x = 50');
+    expect(equationText({ ...generateRoot('3-mavo', createRng(1)), a: 5, b: 4 })).toBe('√(x + 5) = 4');
+  });
+});
 
 describe('Equations: details', () => {
   it('arrow chain with brackets gives + or − priority', () => {

@@ -3,10 +3,12 @@ import type { Topic, TopicMethod, TopicOption } from '../../core/topic';
 import { checkEquation } from './check';
 import { renderBalanceExplanation } from './explain-balance';
 import { renderChainExplanation } from './explain-chain';
+import { renderClampExplanation, renderRootExplanation } from './explain-clamp';
 import { renderQuadraticExplanation } from './explain-quadratic';
 import { equationFeedback } from './feedback';
 import { CHAIN_LEVELS, generateEquation, PARTS, THIRD_YEAR_LEVELS } from './generator';
-import { equationAnswerText, equationPrompt } from './text';
+import { clampGraph } from './graph';
+import { equationAnswerText, equationPrompt, equationText } from './text';
 import type { EqMistakeCode, EqProblem } from './types';
 
 /** 3rd year: practise one part, or everything mixed (default). */
@@ -21,6 +23,8 @@ const isThirdYear = (level: LevelId) => THIRD_YEAR_LEVELS.includes(level);
 const explain: TopicMethod<EqProblem, EqMistakeCode>['explain'] = (problem, texts, container, intro, onDone) => {
   if (problem.kind === 'chain') renderChainExplanation(problem, texts, container, intro, onDone);
   else if (problem.kind === 'quadratic') renderQuadraticExplanation(problem, texts, container, intro, onDone);
+  else if (problem.kind === 'clamp') renderClampExplanation(problem, texts, container, intro, onDone);
+  else if (problem.kind === 'root') renderRootExplanation(problem, texts, container, intro, onDone);
   else renderBalanceExplanation(problem, texts, container, intro, onDone);
 };
 
@@ -57,16 +61,21 @@ export const equationsTopic: Topic<EqProblem, EqMistakeCode> = {
   options: (level) => (isThirdYear(level) ? [partOption] : []),
   prompt: equationPrompt,
   // A solution of the balance method may be negative: keyboard with a minus sign.
-  keyboard: (problem) => (problem.kind === 'balance' || problem.kind === 'quadratic' ? 'text' : 'decimal'),
+  keyboard: (problem) => (['balance', 'quadratic', 'clamp'].includes(problem.kind) ? 'text' : 'decimal'),
   answerFields: (problem, texts) => {
     if (!isThirdYear(problem.level)) return null;
     const t = texts.equations;
     if (problem.kind === 'breakEven') return { kind: 'point', labels: t.pointLabels, unreadable: t.unreadablePoint };
+    // Inklemmen asks for one solution, and says so.
+    if (problem.kind === 'clamp') return null;
     return { kind: 'more', button: t.addSolution, label: t.extraAnswerLabel };
   },
   answerText: equationAnswerText,
   mistakeName: (code, texts) => texts.equations.mistakeNames[code],
-  figure: () => null,
+  figure: (problem, texts) =>
+    problem.kind === 'clamp' && problem.side
+      ? clampGraph(problem, texts.equations.explain.clamp.graphLabel(equationText(problem).split(' = ')[0])).svg
+      : null,
   methods: [arrowChain, balance],
   // 1st to 3rd year Kader and Mavo. 4th year and Havo follow later.
   defaultMethod: {

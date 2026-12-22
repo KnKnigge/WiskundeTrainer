@@ -1,5 +1,6 @@
 import type { Texts } from '../../i18n/nl';
 import { num } from './math';
+import { equationText } from './text';
 import type { EqMistakeCode, EqProblem } from './types';
 
 /** The tip after a (recognised or unrecognised) wrong answer. */
@@ -15,7 +16,7 @@ export function equationFeedback(p: EqProblem, mistake: EqMistakeCode | null, te
     case 'EQ_FIRST_STEP':
       return tips.firstStep;
     case 'EQ_SIGN': {
-      const b = p.kind === 'chain' ? 0 : p.b;
+      const b = p.kind === 'balance' || p.kind === 'breakEven' ? p.b : 0;
       return tips.sign(num(b), b < 0 ? `+ ${-b}` : `− ${b}`);
     }
     case 'EQ_ADDED_X':
@@ -36,7 +37,16 @@ export function equationFeedback(p: EqProblem, mistake: EqMistakeCode | null, te
       return tips.noRoot(p.letter);
     case 'EQ_ROUNDING':
       return tips.rounding;
+    case 'EQ_TENTH':
+      return tips.tenth(equationText(p).split(' = ')[1]);
+    case 'EQ_WHOLE':
+      return tips.whole;
+    case 'EQ_OTHER_SIDE':
+      return tips.otherSide(texts.equations.sides[p.kind === 'clamp' && p.side === 'left' ? 'left' : 'right']);
+    case 'EQ_ROOT_AGAIN':
+      return tips.rootAgain;
     case null:
+      if (p.kind === 'clamp' || p.kind === 'root') return tips.unknownClamp;
       return p.kind === 'chain' ? tips.unknownChain : tips.unknownBalance;
   }
 }

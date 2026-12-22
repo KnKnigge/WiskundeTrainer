@@ -3,9 +3,9 @@
  * that belong to the mistakes are calculated beforehand, in order of priority.
  */
 import { matchMistake } from '../../core/mistake-match';
-import { nearlyEqual } from '../../core/rounding';
-import { INVERSE, apply, solveChain } from './math';
-import type { BalanceProblem, ChainStep, EqMistake, EqMistakeCode, EqProblem, QuadraticProblem } from './types';
+import { nearlyEqual, roundTo } from '../../core/rounding';
+import { INVERSE, apply, clampRoots, solveChain } from './math';
+import type { BalanceProblem, ChainStep, ClampProblem, EqMistake, EqMistakeCode, EqProblem, QuadraticProblem } from './types';
 
 export function chainMistakes(steps: [ChainStep, ChainStep], brackets: boolean, result: number): EqMistake[] {
   const [first, second] = steps;
@@ -59,6 +59,29 @@ export function diagnoseQuadratic(p: QuadraticProblem, values: { value: number; 
   const known = matchMistake(p.mistakes, Math.abs(first.value), first.decimals);
   if (known) return known;
   return matchMistake([{ code: 'EQ_ROUNDING', value: Math.sqrt(p.square) }], Math.abs(first.value), first.decimals);
+}
+
+/** √(x + a) = b: a root again instead of the square, with or without the number undone. */
+export function rootMistakes(a: number, b: number): EqMistake[] {
+  return [
+    { code: 'EQ_ROOT_AGAIN', value: Math.sqrt(b) - a },
+    { code: 'EQ_ROOT_AGAIN', value: Math.sqrt(b) },
+  ];
+}
+
+/** Inklemmen: the student's value compared with the asked solution (or both, without a graph). */
+export function diagnoseClamp(p: ClampProblem, value: number, typedDecimals: number): EqMistakeCode | null {
+  const roots = clampRoots(p);
+  for (const root of p.side ? [p.root] : roots) {
+    if (typedDecimals === 0 && Math.abs(value - root) < 1) return 'EQ_WHOLE';
+    if (typedDecimals > 1 && matchMistake([{ code: 'EQ_ROUNDING', value: root }], value, typedDecimals)) return 'EQ_ROUNDING';
+    if (nearlyEqual(Math.abs(value - roundTo(root, 1)), 0.1)) return 'EQ_TENTH';
+  }
+  if (p.side) {
+    const other = roots[p.side === 'left' ? 1 : 0];
+    if (Math.abs(value - other) < 0.11) return 'EQ_OTHER_SIDE';
+  }
+  return null;
 }
 
 /** Break-even point with both coordinates. */

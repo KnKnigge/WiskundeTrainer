@@ -1,7 +1,8 @@
 import { countDecimals, parseNumber } from '../../core/parse-number';
 import { nearlyEqual } from '../../core/rounding';
 import type { TopicCheckResult } from '../../core/topic';
-import { diagnose, diagnosePoint, diagnoseQuadratic } from './diagnose';
+import { diagnose, diagnoseClamp, diagnosePoint, diagnoseQuadratic } from './diagnose';
+import { clampSolutions } from './math';
 import type { EqMistakeCode, EqProblem } from './types';
 
 /** Allowed deviation from the correct answer; the teacher chose 0 (CLAUDE.md, paragraph 6). */
@@ -34,7 +35,7 @@ export function readAnswers(input: string): { value: number; decimals: number }[
 
 /** Check a typed answer. Only the final answer is checked. */
 export function checkEquation(problem: EqProblem, input: string, margin = DEFAULT_MARGIN): TopicCheckResult<EqMistakeCode> {
-  if (problem.kind !== 'chain' && problem.kind !== 'quadratic' && problem.bothCoordinates) {
+  if (problem.kind === 'breakEven' && problem.bothCoordinates) {
     const fields = input.split('\n').map(readAnswer);
     const [x, y] = fields;
     if (fields.length !== 2 || x === null || y === null) return { status: 'unreadable' };
@@ -50,6 +51,14 @@ export function checkEquation(problem: EqProblem, input: string, margin = DEFAUL
     const complete = solutions.every((s) => values.some((v) => nearlyEqual(v.value, s, margin)));
     if (complete && values.every((v) => isSolution(v.value))) return { status: 'correct' };
     return { status: 'incorrect', mistake: diagnoseQuadratic(problem, values) };
+  }
+
+  if (problem.kind === 'clamp') {
+    // With a graph one point of intersection is asked, without one either solution is right.
+    const solutions = problem.side ? [problem.answer] : clampSolutions(problem);
+    const wrong = values.find((v) => !solutions.some((s) => nearlyEqual(v.value, s, margin)));
+    if (!wrong) return { status: 'correct' };
+    return { status: 'incorrect', mistake: diagnoseClamp(problem, wrong.value, wrong.decimals) };
   }
 
   // One solution: every value the student gave has to be right.

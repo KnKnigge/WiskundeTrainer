@@ -39,7 +39,15 @@ export type EqMistakeCode =
   /** Quadratic: root not taken (x² = 25, x = 25). */
   | 'EQ_NO_ROOT'
   /** Quadratic: right, but not (correctly) rounded to one decimal. */
-  | 'EQ_ROUNDING';
+  | 'EQ_ROUNDING'
+  /** Inklemmen: one tenth too low or too high. */
+  | 'EQ_TENTH'
+  /** Inklemmen: only a whole number given. */
+  | 'EQ_WHOLE'
+  /** Inklemmen with a graph: the solution at the other point of intersection. */
+  | 'EQ_OTHER_SIDE'
+  /** Root equation: a root again instead of the square (√(x + 5) = 4, x = √4 − 5). */
+  | 'EQ_ROOT_AGAIN';
 
 export type EqMistake = MistakeValue<EqMistakeCode>;
 
@@ -103,7 +111,41 @@ export interface QuadraticProblem {
   mistakes: EqMistake[];
 }
 
-/** The parts of the 3rd year a student can choose (or everything mixed). */
-export type EqPart = 'balance' | 'breakEven' | 'quadratic';
+/**
+ * 3rd year: a·x² + b·x = c, solved by "inklemmen" to one decimal. With a graph
+ * the solution at the left or right point of intersection is asked; without
+ * one either solution is right.
+ */
+export interface ClampProblem {
+  topic: 'equations';
+  kind: 'clamp';
+  level: LevelId;
+  letter: string;
+  a: number;
+  b: number;
+  c: number;
+  /** The asked point of intersection; null: no graph, either solution. */
+  side: 'left' | 'right' | null;
+  /** The exact solution at that side (without a graph the right one). */
+  root: number;
+  /** Its value to one decimal. */
+  answer: number;
+  mistakes: EqMistake[];
+}
 
-export type EqProblem = ChainProblem | BalanceProblem | QuadraticProblem;
+/** 3rd year: √(x + a) = b, always with a whole solution. */
+export interface RootProblem {
+  topic: 'equations';
+  kind: 'root';
+  level: LevelId;
+  letter: string;
+  a: number;
+  b: number;
+  answer: number;
+  mistakes: EqMistake[];
+}
+
+/** The parts of the 3rd year a student can choose (or everything mixed). */
+export type EqPart = 'balance' | 'breakEven' | 'chain' | 'quadratic' | 'clamp' | 'root';
+
+export type EqProblem = ChainProblem | BalanceProblem | QuadraticProblem | ClampProblem | RootProblem;

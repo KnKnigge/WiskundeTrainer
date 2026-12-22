@@ -190,18 +190,20 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   Bij het omslagpunt eerst een stap: de twee formules gelijkstellen. Letters wisselen (a, p, x, …), zoals in het boek.
 - **Veelgemaakte fouten pijlenketting:** volgorde niet omgedraaid ((20 : 3) − 5); bewerking niet omgekeerd (+ 5 terug in plaats van − 5, × in plaats van :); haakjes genegeerd (3(x + 5) = 24 als 3x + 5 = 24); alleen de eerste stap (20 − 5 = 15 als antwoord). Tipteksten: voorstel van de bouwer, nog goed te keuren.
 - **Veelgemaakte fouten balansmethode/omslagpunt:** tekenfout bij overbrengen (3x = 18 + 3); x'en opgeteld (7x + 3 = 18); delen vergeten (x = 15) of omgedraaid (x = 3 : 15); bij het omslagpunt de tweede coördinaat gegeven in plaats van de eerste. Tipteksten: voorstel van de bouwer, nog goed te keuren.
-- **Vergelijkingen klas 3 (3 Kader en 3 Mavo, besluiten dec. 2026):** gebouwd zijn het keuzescherm, balansmethode, omslagpunt en kwadratisch; nog te bouwen: pijlenketting met haakjes, inklemmen en wortelvergelijkingen; nagenoeg hetzelfde voor beide niveaus.
+- **Vergelijkingen klas 3 (3 Kader en 3 Mavo, besluiten dec. 2026):** alle onderdelen zijn gebouwd; nagenoeg hetzelfde voor beide niveaus.
   - **Keuzescherm:** de leerling kiest eerst een onderdeel of alles door elkaar. Balansmethode en omslagpunt berekenen zijn twee aparte keuzes.
   - **Kwadratisch:** 3 Kader x² + a = b, 3 Mavo ax² + b = c, geen haakjes. Mix van hele antwoorden en antwoorden op 1 decimaal. Altijd de + en de − uitkomst.
   - **Methode kwadratisch:** 3 Kader pijlenketting. 3 Mavo kiest tussen pijlenketting en balansmethode **bij het openen van de uitleg**.
   - **Uitleg kwadratisch, pijlenketting** (foto uit het boek): x —kwadrateren→ … —+ 5→ 30; terugrekenen vanaf rechts, en bij kwadrateren **splitst de pijl** in √ en −√, met de twee uitkomsten onder elkaar.
   - **Uitleg kwadratisch, balansmethode:** niet zoals in het boek, maar zoals bij 2 Mavo (acties links en rechts), met als laatste een splitsing in twee pijlen: √ en −√.
-  - **Tipteksten en uitlegteksten klas 3:** voorstel van de bouwer, nog goed te keuren.
-  - **Invoer:** één vakje met een knop "Nog een oplossing", die bij elke vergelijking in klas 3 staat, zodat de app niet verraadt hoeveel oplossingen er zijn.
+  - **Tipteksten klas 3:** die van kwadratisch en het omslagpunt (beide coördinaten) zijn goedgekeurd; bij halveren: "Pas op: het omgekeerde van kwadrateren is niet delen door 2, maar de wortel." Nog goed te keuren (voorstel van de bouwer): de tips bij inklemmen en wortels, en de uitlegteksten.
+  - **Invoer:** één vakje met een knop "Nog een oplossing", die bij elke vergelijking in klas 3 staat (behalve bij inklemmen, daar vraagt de opgave om één oplossing), zodat de app niet verraadt hoeveel oplossingen er zijn.
   - **Omslagpunt:** eerste en tweede coördinaat samen in één opgave.
   - **Inklemmen ax² + bx = c:** antwoord op 1 decimaal. In de uitleg een tabel met de gekozen waarde, één waarde ervoor en één erna (x = 1,6 gekozen: ook 1,5 en 1,7). Bij ongeveer 70% van de opgaven staat de grafiek van de formule in een assenstelsel, zodat de leerling kan schatten waar hij begint.
+  - **Inklemmen, welke oplossing:** met grafiek vraagt de opgave om het linker of het rechter snijpunt; zonder grafiek is elke van de twee oplossingen goed. De lijn y = c staat niet in de grafiek van de opgave. Alleen inklemmen heeft een grafiek, wortelvergelijkingen niet. Kwadratische vergelijkingen worden altijd met beide oplossingen opgelost.
   - **Uitleg inklemmen** (foto uit het boek): 1. teken de lijn y = c; 2. lees de eerste coördinaat van het snijpunt af; 3. tabel met x en y, met de gekozen waarde en één ervoor en één erna; 4. kies de x waarvan de **uitkomst** het dichtst bij c ligt.
-  - **Wortelvergelijkingen:** √(x + a) = b, uitleg met **inklemmen**.
+  - **Wortelvergelijkingen:** √(x + a) = b, alleen hele getallen in de vergelijking (dus ook een heel antwoord), uitleg met **inklemmen**: een tabel, tot de uitkomst precies b is.
+  - **Pijlenketting met haakjes:** dezelfde opgaven als in klas 1.
   - **Veelgemaakte fouten:** − uitkomst vergeten; halveren in plaats van wortel; wortel nemen vergeten; wortel in plaats van kwadraat; verkeerde tiende; alleen het hele getal gegeven; coördinaten omgewisseld; tweede coördinaat fout; niet één waarde ervoor en één erna gegeven (alleen te controleren in de uitlegmodus).
 - **Opgaven Pythagoras:** driehoeken met hoekpuntletters (bijv. driehoek PQR, ∠Q = 90°), wisselende letters en een gedraaide figuur. Getallen: een mix van ongeveer een derde mooie drietallen (heel antwoord) en de rest afronden op 1 decimaal; gegeven zijden zijn hele getallen of hebben 1 decimaal. Eerst alleen kale driehoeken, contextopgaven later.
 - **App-naam op het toestel:** "Wiskunde Trainer" (ook de korte naam in het manifest).
@@ -215,6 +217,7 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 ## 14. Nog open
 
 - [ ] Goniometrie voor 3 Havo (docent zoekt uit wat nodig is).
-- [ ] Vergelijkingen klas 3: inklemmen (alleen de positieve oplossing?), wortelvergelijkingen (altijd heel antwoord? ook een grafiek?), pijlenketting met haakjes (zelfde opgaven als klas 1?).
+- [ ] Vergelijkingen klas 3: ook wortelvergelijkingen met een antwoord op één decimaal? Met √(x + a) = b en hele getallen kan dat niet, met bijv. √(2x + 5) = 4 wel.
+- [ ] Tips en uitlegteksten inklemmen en wortels goedkeuren.
 - [ ] Vergelijkingen klas 4.
 - [ ] Pakketnaam voor de Play Store.
