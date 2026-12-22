@@ -1,6 +1,8 @@
 import { countDecimals, parseNumber } from '../../core/parse-number';
 import { nearlyEqual } from '../../core/rounding';
 import type { TopicCheckResult } from '../../core/topic';
+import { withoutFractions } from './fractions';
+import { isLess, readInequality, solutionRelation } from './linear';
 import { diagnose, diagnoseClamp, diagnosePoint, diagnoseQuadratic } from './diagnose';
 import { clampSolutions } from './math';
 import type { EqMistakeCode, EqProblem } from './types';
@@ -52,6 +54,9 @@ export function readPoint(input: string): [string, string] | null {
   if (/[\n;|]|\sen\s/i.test(text)) parts = text.split(/[\n;|]|\sen\s/i);
   else if (/\d\s+[-−–]?\d/.test(text)) parts = text.split(/\s+/);
   else if (text.split(',').length === 2) parts = text.split(',');
+  // "(1,5,−2)": the comma before a sign separates; "(1,5,2,5)" can only be two decimals.
+  else if (text.split(/,(?=\s*[-−–])/).length === 2) parts = text.split(/,(?=\s*[-−–])/);
+  else if (/^[-−–]?\d+,\d+,\d+,\d+$/.test(text)) parts = text.match(/[-−–]?\d+,\d+/g)!;
   else parts = text.split(/,\s+|\s+,/);
   parts = parts.map((part) => part.trim());
   return parts.length === 2 && parts.every((part) => readAnswer(part) !== null) ? [parts[0], parts[1]] : null;
@@ -59,8 +64,19 @@ export function readPoint(input: string): [string, string] | null {
 
 /** Check a typed answer. Only the final answer is checked. */
 export function checkEquation(problem: EqProblem, input: string, margin = DEFAULT_MARGIN): TopicCheckResult<EqMistakeCode> {
-  if (problem.kind === 'breakEven' && problem.bothCoordinates) {
-    const point = readPoint(input);
+  if (problem.kind === 'inequality') {
+    const read = readInequality(input);
+    const text = read ? withoutFractions(read.value) : '';
+    const value = readAnswer(text);
+    if (!read || value === null) return { status: 'unreadable' };
+    if (!nearlyEqual(value, problem.answer, margin)) return { status: 'incorrect', mistake: diagnose(problem, value, countDecimals(text)) };
+    const right = solutionRelation(problem);
+    if (read.relation === right) return { status: 'correct' };
+    return { status: 'incorrect', mistake: isLess(read.relation) === isLess(right) ? 'EQ_STRICT' : 'EQ_WRONG_SIDE' };
+  }
+
+  if (problem.kind === 'intersection' || problem.kind === 'rewrite' || (problem.kind === 'breakEven' && problem.bothCoordinates)) {
+    const point = readPoint(problem.kind === 'breakEven' ? input : withoutFractions(input));
     if (!point) return { status: 'unreadable' };
     const [x, y] = point.map((part) => readAnswer(part)!);
     if (nearlyEqual(x, problem.answer, margin) && nearlyEqual(y, problem.secondCoordinate, margin)) return { status: 'correct' };

@@ -51,7 +51,7 @@ export const nl = {
     more: 'Meer volgt',
     moreHint: 'Er komen later nog meer onderwerpen bij.',
     version:
-      'Versie 0.15. Pythagoras, goniometrie en vergelijkingen (klas 1 t/m 4) kun je al oefenen, de andere onderwerpen volgen.',
+      'Versie 0.16. Pythagoras, goniometrie en vergelijkingen kun je al oefenen, de andere onderwerpen volgen.',
     chooseLevelFirst: 'Kies eerst jouw niveau',
     chooseLevelHint: 'Tik hierboven op Kader, Mavo of Havo en kies je leerjaar.',
     /** Aria label of the year list, e.g. "Leerjaar Mavo". */
@@ -306,6 +306,9 @@ export const nl = {
   },
   equations: {
     title: 'Vergelijkingen oplossen',
+    /** Havo. */
+    titleLinear: 'Lineaire vergelijkingen',
+    summaryLinear: 'Balansmethode, snijpunten, ongelijkheden en formules herleiden.',
     summary: 'Los vergelijkingen op, stap voor stap.',
     summaryChain: 'Los vergelijkingen op met de pijlenketting.',
     summaryBalance: 'Los vergelijkingen op met de balansmethode.',
@@ -321,6 +324,9 @@ export const nl = {
       quadratic: 'Kwadratische vergelijkingen',
       clamp: 'Inklemmen',
       double: 'Inklemmen met dubbele tabel',
+      intersection: 'Coördinaten van het snijpunt berekenen',
+      inequality: 'Ongelijkheden oplossen',
+      rewrite: 'Formules herleiden en snijpunt berekenen',
     },
     methods: {
       'arrow-chain': 'Pijlenketting',
@@ -355,6 +361,14 @@ export const nl = {
     eitherSolution: (first: string, second: string) => `${first} of ${second}`,
     addSolution: 'Nog een oplossing',
     extraAnswerLabel: 'Nog een oplossing',
+    /** Havo: two lines. */
+    givenFormulas: 'Gegeven zijn de formules:',
+    askIntersection: 'Bereken de coördinaten van het snijpunt van de grafieken.',
+    askRewrite: 'Druk y uit in x en bereken de coördinaten van het snijpunt van de grafieken.',
+    signLabel: 'Kies het teken',
+    signNames: { '<': 'is kleiner dan', '>': 'is groter dan', '≤': 'is kleiner dan of gelijk aan', '≥': 'is groter dan of gelijk aan' },
+    unreadableInequality: 'Kies een teken en vul een getal in, bijvoorbeeld x < 3.',
+    unreadablePointDecimal: 'Vul beide coördinaten in, bijvoorbeeld (3, 12) of (1,5 ; 4).',
     pointLabels: ['Eerste coördinaat', 'Tweede coördinaat'],
     unreadablePoint: 'Vul beide coördinaten in, bijvoorbeeld (3, 12).',
 
@@ -416,6 +430,10 @@ export const nl = {
       EQ_WHOLE: 'Alleen het hele getal gegeven',
       EQ_OTHER_SIDE: 'Het andere snijpunt gegeven',
       EQ_ROOT_AGAIN: 'Wortel in plaats van kwadraat',
+      EQ_WRONG_SIDE: 'Verkeerde kant van het snijpunt',
+      EQ_STRICT: '< en ≤ (of > en ≥) verwisseld',
+      EQ_MINUS_Y: 'De min bij −y vergeten',
+      EQ_PARTLY_DIVIDED: 'Niet alles gedeeld',
     } satisfies Record<EqMistakeCode, string>,
 
     /**
@@ -455,6 +473,14 @@ export const nl = {
       whole: 'Goed begin! Maar een heel getal is niet precies genoeg. Klem verder in tot op één decimaal.',
       otherSide: (side: string) => `Bijna! Dit is de oplossing bij het andere snijpunt. Gevraagd is het ${side} snijpunt.`,
       rootAgain: 'Pas op: het omgekeerde van de wortel is het kwadraat, niet nog een keer de wortel.',
+      /** Havo: PROPOSALS. */
+      secondCoordInequality: (letter: string) =>
+        `Let op: dit is de tweede coördinaat van het snijpunt. Voor de oplossing heb je de eerste coördinaat nodig: de waarde van ${letter}.`,
+      wrongSide: 'Het getal klopt! Maar dit is de verkeerde kant van het snijpunt. Schets de grafieken en kijk welke grafiek waar lager ligt.',
+      strict: 'Bijna! Kijk goed naar het teken in de opgave. Bij ≤ en ≥ hoort het snijpunt er ook bij, bij < en > niet.',
+      minusY: (formula: string, left: string, divisor: string) =>
+        `Let op het minteken bij ${formula}. Links blijft ${left} over. Deel daarna beide kanten door ${divisor}.`,
+      partlyDivided: 'Let op: deel álles aan de andere kant, ook het losse getal. Bij 2y = 4x + 6 is y = 2x + 3.',
       unknownClamp: 'Helaas, dat klopt niet. Maak een tabel en klem het antwoord in.',
     },
 
@@ -526,6 +552,32 @@ export const nl = {
         wrongRootOnly: 'Bijna! Een negatief getal in het kwadraat is ook positief. Er zijn dus twee oplossingen.',
         outcomes: 'Reken beide uitkomsten uit. Rond zo nodig af op één decimaal.',
         solutions: (solutions: string) => `De oplossingen zijn ${solutions}.`,
+      },
+      /** Havo: two lines (PROPOSALS, steps like the book). */
+      linear: {
+        removeLetter: (output: string, left: string) => `Druk ${output} uit in x. Hoe krijg je links de ${left} op 0?`,
+        wrongRemoveLetter: (left: string, letter: string) =>
+          `Links staat ${left}. Wat moet je doen zodat er 0${letter} overblijft? Doe rechts precies hetzelfde.`,
+        newFormula: 'Vul in wat er rechts komt te staan.',
+        formulaLabel: 'Rechterkant van de formule',
+        wrongRewrite: (right: string) => `Rechts krijg je nu ${right}. Schrijf eerst het deel met x op en daarna het losse getal.`,
+        divideAll: (divisor: string) => `Deel alles rechts door ${divisor}: het getal voor de x én het losse getal.`,
+        makeEquation: (relation: string) => `Maak van de ongelijkheid een vergelijking: schrijf = in plaats van ${relation}.`,
+        wrongMakeEquation: 'Neem links en rechts precies over uit de opgave.',
+        point: 'Schrijf de coördinaten van het snijpunt op. De tweede coördinaat is de uitkomst van je controle.',
+        pointLine: 'Het snijpunt is',
+        whichSide: (first: string, second: string, lower: boolean) =>
+          `Kijk naar de grafieken. Waar ligt de grafiek van ${first} ${lower ? 'lager' : 'hoger'} dan de grafiek van ${second}?`,
+        wrongSide: (first: string, lower: boolean) =>
+          `Volg de lijn van ${first}. Aan welke kant van het snijpunt ligt die ${lower ? 'onder' : 'boven'} de andere lijn?`,
+        leftOf: (letter: string, x: string) => `links van ${letter} = ${x}`,
+        rightOf: (letter: string, x: string) => `rechts van ${letter} = ${x}`,
+        sideLine: (side: string, first: string, second: string, lower: boolean) =>
+          `${side[0].toUpperCase()}${side.slice(1)} ligt de grafiek van ${first} ${lower ? 'lager' : 'hoger'} dan de grafiek van ${second}.`,
+        solution: (inequality: string) => `Wat is dus de oplossing van ${inequality}?`,
+        wrongStrict: (relation: string) => `Kijk naar het teken in de opgave: ${relation}. Hoort het snijpunt er wel of niet bij?`,
+        wrongDirection: (letter: string, x: string) => `Links van ${x} zijn de waarden van ${letter} kleiner dan ${x}, rechts zijn ze groter.`,
+        solutionLine: (solution: string) => `De oplossing van de ongelijkheid is ${solution}.`,
       },
       /** Inklemmen, also used for root equations. */
       clamp: {

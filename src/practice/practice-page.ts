@@ -134,7 +134,31 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
     checkButton.type = 'submit';
     const row = el('div', 'answer-row');
     row.append(input, checkButton);
-    form.append(label, row);
+    form.append(label);
+    // Inequality: choose the sign with a button (hard to find on a phone).
+    let sign = '';
+    const signButtons: HTMLButtonElement[] = [];
+    if (fields?.kind === 'compare') {
+      const signs = el('div', 'sign-row');
+      signs.setAttribute('role', 'group');
+      signs.setAttribute('aria-label', fields.label);
+      signs.append(el('span', 'sign-letter', fields.letter));
+      for (const value of fields.signs) {
+        const button = el('button', 'btn sign', value);
+        button.type = 'button';
+        button.setAttribute('aria-label', fields.names[value]);
+        button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('click', () => {
+          sign = value;
+          signButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+          input.focus();
+        });
+        signButtons.push(button);
+        signs.append(button);
+      }
+      form.append(signs);
+    }
+    form.append(row);
     // "Nog een oplossing": always offered, so it does not give away how many there are.
     let addButton: HTMLButtonElement | null = null;
     if (fields?.kind === 'more') {
@@ -183,6 +207,7 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
     const finish = (offerExplanation: boolean) => {
       inputs.forEach((i) => (i.disabled = true));
       if (addButton) addButton.hidden = true;
+      signButtons.forEach((b) => (b.disabled = true));
       checkButton.disabled = true;
       explainButton.hidden = !offerExplanation;
       explainButton.textContent = t.explainThis;
@@ -193,10 +218,12 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       if (session.done) return;
-      const outcome = session.submit(inputs.map((i) => i.value).join('\n'));
+      const typed = inputs.map((i) => i.value).join('\n');
+      // A sign typed in the field itself ("x < 8") is fine too.
+      const outcome = session.submit(fields?.kind === 'compare' && !/[<>≤≥]/.test(typed) ? `${fields.letter} ${sign} ${typed}` : typed);
       switch (outcome.kind) {
         case 'unreadable':
-          show('tip', fields?.kind === 'point' ? fields.unreadable : t.unreadable);
+          show('tip', fields && 'unreadable' in fields ? fields.unreadable : t.unreadable);
           input.focus();
           break;
         case 'correct':

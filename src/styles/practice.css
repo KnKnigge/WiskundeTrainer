@@ -211,11 +211,24 @@ input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C24
 .formula-line input.num.long{width:5.4rem;padding:.35rem .3rem}
 .eq-board input.num.op{padding:.35rem .2rem}
 
+/* Inequality: buttons for the sign. */
+.sign-row{display:flex;align-items:center;gap:.4rem;margin:0 0 .5rem}
+.sign-letter{font-size:1.3rem;font-weight:700;min-width:1.2rem;text-align:center}
+.btn.sign{min-width:48px;padding:.3rem .5rem;font-size:1.3rem;justify-content:center}
+.btn.sign[aria-pressed="true"]{background:var(--hl);color:var(--onhl)}
+
+/* Two lines (Havo): a field for a whole formula, and room above a new formula. */
+.eq-board.balance input.num.formula{width:6.6rem;padding:.35rem .3rem}
+.eq-board.balance .eq-new{margin-top:.6rem}
+.eq-board.balance.decimals input.num:not(.op):not(.formula){width:4rem;padding:.35rem .2rem}
+
 /* The narrowest phones (320 px). */
 @media (max-width:340px){
   .eq-board.balance{column-gap:.2rem;font-size:1rem}
   .eq-board.balance .eq-nr{min-width:.6rem}
   .eq-board.balance input.num:not(.op){width:2.5rem;padding:.35rem 0;font-size:1rem}
+  .eq-board.balance.decimals input.num:not(.op):not(.formula){width:3.4rem}
+  .eq-board.balance input.num.formula:not(.op){width:5.9rem}
   .eq-board.balance .split-outcomes input.num:not(.op){width:3.2rem}
   .eq-board.balance input.num.op{width:3.8rem;font-size:1rem}
   .eq-board.chain-grid .chain-op input.num{width:3.1rem;padding:.35rem .1rem;font-size:1rem}

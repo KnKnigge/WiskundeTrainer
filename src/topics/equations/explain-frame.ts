@@ -2,6 +2,7 @@
 import type { Texts } from '../../i18n/nl';
 import { el } from '../shared/explain-dom';
 import { createExplainScreen, type ExplainScreen } from '../shared/explain-screen';
+import { withoutFractions } from './fractions';
 import { equationPrompt } from './text';
 import type { EqProblem } from './types';
 
@@ -54,11 +55,11 @@ export function parts(items: Part[]): Node[] {
 
 /**
  * Read an operation typed by a student: "× 3", "x3", "*3", ": 4", "/4", "÷ 4",
- * "+ 5", "−5", "-9a", ": −6". Returns null when it cannot be read.
+ * "+ 5", "−5", "-9a", ": −6", "− ½x", "÷ 1,5". Returns null when it cannot be read.
  */
 export function readOperation(input: string, letter = ''): { op: '+' | '−' | '×' | '÷'; n: number; letter: string } | null {
-  const text = input.replace(/\s+/g, '').replace(/[−–]/g, '-').toLowerCase();
-  const match = text.match(/^([+\-×x*:/÷])(-?\d*)([a-z]?)$/);
+  const text = withoutFractions(input).replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/,/g, '.').toLowerCase();
+  const match = text.match(/^([+\-×x*:/÷])(-?\d*(?:\.\d+)?)([a-z]?)$/);
   if (!match) return null;
   const [, sign, digits, typedLetter] = match;
   // "x3" means times 3, unless x is the letter of the equation ("-x").

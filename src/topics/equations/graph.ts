@@ -7,7 +7,7 @@
  */
 import { roundTo } from '../../core/rounding';
 import { clampRoots, doubleValues, num } from './math';
-import type { ClampProblem, DoubleProblem } from './types';
+import type { ClampProblem, DoubleProblem, LinearProblem } from './types';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const WIDTH = 330;
@@ -216,4 +216,23 @@ export function doubleGraph(p: DoubleProblem, names: [string, string], ariaLabel
     name,
   }));
   return coordinateSystem(doubleWindow(p), curves, [p.letter, p.output], ariaLabel);
+}
+
+/** Both lines of an inequality around their point of intersection, with the y-axis in view. */
+export function linesGraph(p: LinearProblem, names: [string, string], ariaLabel: string): CoordinateSystem {
+  const lines = [(x: number) => p.a * x + p.b, (x: number) => p.c * x + p.d];
+  const xMin = Math.floor(Math.min(-2, p.answer - 3));
+  const xMax = Math.ceil(Math.max(2, p.answer + 3));
+  // The point, the axes and where the lines start; steep lines leave the window.
+  const heights = [0, p.secondCoordinate, p.b, p.d, ...lines.flatMap((y) => [y(p.answer - 2), y(p.answer + 2)])];
+  const low = Math.min(...heights);
+  const high = Math.max(...heights);
+  const yStep = Math.max(1, niceStep(high - low, 8));
+  const window: GraphWindow = {
+    xMin, xMax, xStep: 1, yStep,
+    yMin: Math.floor((low - 0.5) / yStep) * yStep,
+    yMax: Math.ceil((high + 0.5) / yStep) * yStep,
+  };
+  const curves = names.map((name, i): Curve => ({ className: i === 0 ? 'curve' : 'curve second', value: lines[i], name }));
+  return coordinateSystem(window, curves, [p.letter, p.output], ariaLabel);
 }

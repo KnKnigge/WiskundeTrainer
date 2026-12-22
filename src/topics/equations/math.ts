@@ -54,27 +54,30 @@ export function num(n: number): string {
   return (n < 0 ? `−${-n}` : String(n)).replace('.', ',');
 }
 
+/** How numbers are written: 1,5 (num) or 1½ (fractionNum). */
+export type NumberStyle = (n: number) => string;
+
 /** A term with a letter: 3a, a, −a, −2p. */
-export function term(coef: number, letter: string): string {
+export function term(coef: number, letter: string, style: NumberStyle = num): string {
   if (coef === 1) return letter;
   if (coef === -1) return `−${letter}`;
-  return `${num(coef)}${letter}`;
+  return `${style(coef)}${letter}`;
 }
 
 /** " + 50" or " − 12" after a term; nothing for 0. */
-export function plusConstant(n: number): string {
+export function plusConstant(n: number, style: NumberStyle = num): string {
   if (n === 0) return '';
-  return n < 0 ? ` − ${num(-n)}` : ` + ${num(n)}`;
+  return n < 0 ? ` − ${style(-n)}` : ` + ${style(n)}`;
 }
 
 /** a·x + b written out: "3a + 50", "−2p − 12", "x". */
-export function linear(coef: number, constant: number, letter: string): string {
-  return term(coef, letter) + plusConstant(constant);
+export function linear(coef: number, constant: number, letter: string, style: NumberStyle = num): string {
+  return term(coef, letter, style) + plusConstant(constant, style);
 }
 
 /** An action on both sides, e.g. "− 9a", "+ 2p", "− 50", "÷ −6". */
-export function action(op: '+' | '−' | '÷', n: number, letter = ''): string {
-  const amount = letter ? term(n, letter) : num(n);
+export function action(op: '+' | '−' | '÷', n: number, letter = '', style: NumberStyle = num): string {
+  const amount = letter ? term(n, letter, style) : style(n);
   return `${op} ${amount}`;
 }
 

@@ -56,10 +56,12 @@ export interface TopicOption {
 /**
  * Extra answer fields. The page joins the values with a new line for `check`.
  * - "more": one field and a button that adds a second one ("Nog een oplossing");
+ * - "compare": buttons with the signs of an inequality and one field; joined as "x < 8";
  * - "point": one field for a whole point, "(2, 32)", with its own hint when it cannot be read.
  */
 export type AnswerFields =
   | { kind: 'more'; button: string; label: string }
+  | { kind: 'compare'; letter: string; signs: string[]; label: string; names: Record<string, string>; unreadable: string }
   | { kind: 'point'; unreadable: string };
 
 /** The student's choices: option id -> choice id. */

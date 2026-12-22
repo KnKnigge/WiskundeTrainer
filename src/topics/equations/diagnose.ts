@@ -85,7 +85,7 @@ export function diagnoseClamp(p: ClampProblem | DoubleProblem, value: number, ty
 }
 
 /** Break-even point with both coordinates. */
-export function diagnosePoint(p: BalanceProblem, x: number, y: number, typedDecimals: number): EqMistakeCode | null {
+export function diagnosePoint(p: Pick<BalanceProblem, 'answer' | 'secondCoordinate' | 'mistakes'>, x: number, y: number, typedDecimals: number): EqMistakeCode | null {
   if (nearlyEqual(x, p.secondCoordinate) && nearlyEqual(y, p.answer)) return 'EQ_SWAPPED';
   if (nearlyEqual(x, p.answer)) return 'EQ_SECOND_WRONG';
   return matchMistake(p.mistakes, x, typedDecimals);

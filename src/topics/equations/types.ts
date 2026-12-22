@@ -47,7 +47,15 @@ export type EqMistakeCode =
   /** Inklemmen with a graph: the solution at the other point of intersection. */
   | 'EQ_OTHER_SIDE'
   /** Root equation: a root again instead of the square (√(x + 5) = 4, x = √4 − 5). */
-  | 'EQ_ROOT_AGAIN';
+  | 'EQ_ROOT_AGAIN'
+  /** Inequality: the number is right, but the wrong side of the point (x > 8 for x < 8). */
+  | 'EQ_WRONG_SIDE'
+  /** Inequality: < and ≤ (or > and ≥) mixed up. */
+  | 'EQ_STRICT'
+  /** Rewriting: the minus of −y forgotten (5x − y = 10 as y = −5x + 10). */
+  | 'EQ_MINUS_Y'
+  /** Rewriting: only the letters divided (5y = 3x − 17 as y = 0,6x − 17). */
+  | 'EQ_PARTLY_DIVIDED';
 
 export type EqMistake = MistakeValue<EqMistakeCode>;
 
@@ -180,7 +188,44 @@ export interface DoubleProblem {
   mistakes: EqMistake[];
 }
 
-/** The parts of the 3rd and 4th year a student can choose (or everything mixed). */
-export type EqPart = 'balance' | 'breakEven' | 'chain' | 'quadratic' | 'clamp' | 'double';
+/** The signs of an inequality. */
+export type Relation = '<' | '>' | '≤' | '≥';
 
-export type EqProblem = ChainProblem | BalanceProblem | QuadraticProblem | ClampProblem | RootProblem | DoubleProblem;
+/** A formula that has to be rewritten: p·x + q·y = r. */
+export interface LineSource {
+  p: number;
+  q: number;
+  r: number;
+}
+
+/**
+ * Havo: two lines y = a·x + b and y = c·x + d. Asked is the point of
+ * intersection (also after rewriting the formulas), or the solution of the
+ * inequality a·x + b < c·x + d.
+ */
+export interface LinearProblem {
+  topic: 'equations';
+  kind: 'intersection' | 'rewrite' | 'inequality';
+  level: LevelId;
+  letter: string;
+  output: string;
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  /** The point of intersection. */
+  answer: number;
+  secondCoordinate: number;
+  /** Inequality only. */
+  relation: Relation | null;
+  /** Rewriting only: the formulas as given; null: already "y = ...". */
+  sources: [LineSource | null, LineSource | null] | null;
+  /** Numbers are written as ½ and 1¾ instead of 0,5 and 1,75. */
+  fractions: boolean;
+  mistakes: EqMistake[];
+}
+
+/** The parts of the 3rd and 4th year (Kader, Mavo) and of Havo a student can choose (or everything mixed). */
+export type EqPart = 'balance' | 'breakEven' | 'chain' | 'quadratic' | 'clamp' | 'double' | 'intersection' | 'rewrite' | 'inequality';
+
+export type EqProblem = ChainProblem | BalanceProblem | QuadraticProblem | ClampProblem | RootProblem | DoubleProblem | LinearProblem;

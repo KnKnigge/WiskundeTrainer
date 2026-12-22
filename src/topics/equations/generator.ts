@@ -6,6 +6,7 @@ import { roundTo } from '../../core/rounding';
 import type { TopicChoices } from '../../core/topic';
 import { balanceMistakes, chainMistakes, quadraticMistakes, rootMistakes } from './diagnose';
 import { graphWindow } from './graph';
+import { generateLines, generateRewrite } from './linear';
 import { apply, clampRoots, clampValue, doubleValues, solveChain } from './math';
 import type { BalanceProblem, ChainProblem, ChainStep, ClampProblem, ContextId, DoubleProblem, EqPart, EqProblem, Op, QuadraticProblem, RootProblem, StoryId } from './types';
 
@@ -14,11 +15,14 @@ const MAX_ATTEMPTS = 1000;
 /** 1st year: arrow chain; 2nd year: balance method and break-even point. */
 export const CHAIN_LEVELS: LevelId[] = ['1-kader', '1-mavo'];
 export const BALANCE_LEVELS: LevelId[] = ['2-kader', '2-mavo'];
-/** 3rd and 4th year: the student chooses a part, or everything mixed. */
-export const PART_LEVELS: LevelId[] = ['3-kader', '3-mavo', '4-kader', '4-mavo'];
+/** 3rd and 4th year, and Havo: the student chooses a part, or everything mixed. */
+export const PART_LEVELS: LevelId[] = ['3-kader', '3-mavo', '4-kader', '4-mavo', '2-havo', '3-havo'];
 const THIRD_YEAR_PARTS: EqPart[] = ['balance', 'breakEven', 'chain', 'quadratic', 'clamp'];
+/** Havo, 2nd and 3rd year: linear equations only. */
+const HAVO_PARTS: EqPart[] = ['balance', 'intersection', 'inequality', 'rewrite'];
 /** The parts of a level: the 4th year has the double table as well. */
-export const partsOf = (level: LevelId): EqPart[] => (yearOf(level) === 4 ? [...THIRD_YEAR_PARTS, 'double'] : THIRD_YEAR_PARTS);
+export const partsOf = (level: LevelId): EqPart[] =>
+  trackOf(level) === 'havo' ? HAVO_PARTS : yearOf(level) === 4 ? [...THIRD_YEAR_PARTS, 'double'] : THIRD_YEAR_PARTS;
 
 /**
  * Exercises before the evaluation when one part is chosen (everything mixed:
@@ -67,6 +71,8 @@ export function generateEquation(level: LevelId, rng: Rng, choices: TopicChoices
     const parts = partsOf(level);
     const part = parts.find((p) => p === choices.part) ?? draw(rng, 'part', parts);
     if (part === 'balance') return until(() => generateBalance(level, rng), draw(rng, 'balance', BALANCE_ROUND));
+    if (part === 'intersection' || part === 'inequality') return generateLines(level, rng, part);
+    if (part === 'rewrite') return generateRewrite(level, rng);
     if (part === 'breakEven') return generateBreakEven(level, rng, draw(rng, 'context', [...CONTEXT_IDS, rng.pick(CONTEXT_IDS)]), true);
     // The same exercises with brackets as in the 1st year.
     if (part === 'chain') {

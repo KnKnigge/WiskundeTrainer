@@ -131,7 +131,7 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 - **Naam van de app:** Wiskunde Trainer.
 - **Pakketnaam** (Play Store): later beslissen, pas bij de Android-versie.
 - **Niveaus:** **Kader 1 t/m 4, Mavo 1 t/m 4, Havo 1 t/m 5** (bijv. "3 Mavo"). Op het startscherm drie knoppen **Kader, Mavo, Havo**; een tik opent in de pagina zelf (geen pop-up van de telefoon) een menuutje met knoppen per leerjaar in dezelfde stijl. De knop van het gekozen niveau is geel en toont het niveau. Een nieuwe leerling heeft **nog geen niveau**: bij Onderwerpen staat dan alleen "Kies eerst jouw niveau"; na de keuze verschijnen de onderwerpen van dat niveau. Eerst alleen 3 Mavo; de rest toegevoegd op verzoek van de docent (dec. 2026).
-- **Onderwerp per niveau:** een onderwerp kan bij een niveau ontbreken; de kaart is dan niet zichtbaar op het startscherm. 1 Havo heeft voorlopig geen onderwerpen (alleen "Meer volgt"). Pythagoras: vanaf de 2e klas. Goniometrie: alleen 3/4 Kader en 3/4 Mavo; in de 3e klas heet het onderwerp **Tangens** ("Bereken zijden en hoeken met TOA."). Vergelijkingen oplossen: 1 en 2 Kader en Mavo te oefenen (eerste module van de 1e klas); ook 3/4 Kader en 3/4 Mavo; bij Havo vanaf de 2e klas staat het als "Binnenkort". Ontbinden in factoren: alleen Havo vanaf de 2e klas (Kader en Mavo hebben het niet nodig).
+- **Onderwerp per niveau:** een onderwerp kan bij een niveau ontbreken; de kaart is dan niet zichtbaar op het startscherm. 1 Havo heeft voorlopig geen onderwerpen (alleen "Meer volgt"). Pythagoras: vanaf de 2e klas. Goniometrie: alleen 3/4 Kader en 3/4 Mavo; in de 3e klas heet het onderwerp **Tangens** ("Bereken zijden en hoeken met TOA."). Vergelijkingen oplossen: 1 en 2 Kader en Mavo te oefenen (eerste module van de 1e klas); ook 3/4 Kader en 3/4 Mavo; 2 en 3 Havo als **Lineaire vergelijkingen** (zie hieronder); bij 4 en 5 Havo staat het als "Binnenkort". Ontbinden in factoren: alleen Havo vanaf de 2e klas (Kader en Mavo hebben het niet nodig).
 - **Methode Pythagoras (2, 3 en 4 Kader, 2, 3 en 4 Mavo, 2 Havo):** het kwadratenschema (tabel met de drie zijden, hun kwadraten en een optel- of aftreksom). Deze niveaus krijgen precies dezelfde opgaven en uitleg.
 - **Methode Pythagoras (3, 4 en 5 Havo):** de formule **rhz² + rhz² = lz²**, geen schema. Notatie met kleine letters rhz en lz, getallen invullen in de formule (8² + 6² = lz²). Opgaven iets moeilijker: vaker zijden met een decimaal (de helft), grotere getallen (rhz tot 40, lz tot 50), minder mooie drietallen (een vijfde).
 - **Veelgemaakte fouten Pythagoras en de tip die de leerling krijgt** (teksten van de docent, staan in `src/i18n/nl.ts`):
@@ -187,7 +187,7 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   - 3 Kader: balansmethode, eerste en tweede coördinaat omslagpunt, enkele vergelijking met pijlenketting + haakjes, enkele kwadratische vergelijking met pijlenketting, inklemmen ax² + bx = c, wortelvergelijkingen.
   - 3 Mavo: als 3 Kader, maar kwadratische vergelijking met pijlenketting óf balansmethode.
   - 4 Kader / 4 Mavo: als 3 Kader / 3 Mavo, plus inklemmen met dubbele tabel.
-  - Havo: nog niet bepaald.
+  - 2 Havo en 3 Havo: **Lineaire vergelijkingen** (zie hieronder). 4 en 5 Havo: nog niet bepaald.
 - **Uitlegmodus pijlenketting** (vorm zoals in het boek, foto's van de docent dec. 2026): de bewerkingen staan in een invulveld **boven lange pijlen**. 1. maak de pijlenketting (x —× 5→ … —+ 15→ 80); 2. reken terug, **vanaf rechts en vakje voor vakje**: eerst de pijl terug (− 15), dan de tussenuitkomst (65), dan de volgende pijl (: 5), dan het antwoord op de plek van x (13); daarna "De oplossing van de vergelijking is x = …"; 3. controle: het antwoord invullen in de vergelijking (13 × 5 + 15 = 65 + 15 = 80, klopt). De omgekeerde ketting heeft dus ook maar twee pijlen.
 - **Uitlegmodus balansmethode, uitlijning:** de acties staan dicht bij het =-teken (links rechts uitgelijnd, rechts links uitgelijnd), net als de vergelijking.
 - **Uitlegmodus balansmethode** (vorm zoals in het boek, foto's van de docent dec. 2026): de vergelijking, daaronder per stap dezelfde actie links en rechts (in het boek rood) en de nieuwe vergelijking. De acties zijn invulvelden met een pijl naar beneden; de getallen die veranderen in de nieuwe vergelijking ook.
@@ -222,6 +222,13 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   - **Regels zoals bij inklemmen klas 3:** ronde van 5 met alle soorten.
   - **Uitleg:** 1. schat het snijpunt in de grafiek; 2. tabel met x en de uitkomst van beide formules, met één waarde ervoor en één erna; 3. kies de x waarbij het verschil tussen de y-waarden het kleinst is.
   - **Teksten en verhaaltjes:** voorstel van de bouwer, nog goed te keuren.
+- **Lineaire vergelijkingen (2 en 3 Havo, besluiten 22 dec. 2026):** het onderwerp heet bij Havo "Lineaire vergelijkingen". 2 en 3 Havo zijn identiek. Keuzescherm zoals bij 3 Mavo (alles door elkaar, of één onderdeel in rondes van 5). Alleen kale formules, geen verhaaltjes.
+  - **Balansmethode:** hetzelfde als bij 2 Mavo.
+  - **Coördinaten van het snijpunt berekenen:** twee formules y = ax + b; antwoord in één veld, bijv. (8, 18) of (1,5 ; −2,5).
+  - **Ongelijkheden oplossen** (foto van de docent, 2x + 2 < x + 10): met <, >, ≤ en ≥. De leerling kiest het teken met knoppen en vult het getal in. De grafiek staat alleen in de uitleg. Stappen: vergelijking maken, balansmethode, controle, coördinaten van het snijpunt, grafiek (aan welke kant van het snijpunt ligt de eerste grafiek lager of hoger), oplossing.
+  - **Formules herleiden en snijpunt berekenen** (foto van de docent, 5x − y = 10 en −3x + 5y = −17; 3x + y = 28 en y = 18 − x): eerst y uitdrukken in x met de balansmethode, daarna het snijpunt.
+  - **Getallen:** meestal hele coördinaten, soms precies één decimaal; afronden is nooit nodig. Per ronde van 5 één opgave met makkelijke breuken (½x, bij snijpunt en ongelijkheden ook ¼ en ¾), ook in het antwoord. De leerling mag 1½ typen als 1,5, 3/2 of 1 1/2.
+  - **Veelgemaakte fouten:** ongelijkheden: teken verkeerd om, ≤ en < verwisseld, y-coördinaat gebruikt, rekenfouten van de balansmethode. Snijpunt en herleiden: coördinaten omgewisseld, tweede coördinaat fout, min bij −y vergeten, niet alles gedeeld, rekenfouten van de balansmethode. Tip- en uitlegteksten: voorstel van de bouwer, nog goed te keuren.
 - **Opgaven Pythagoras:** driehoeken met hoekpuntletters (bijv. driehoek PQR, ∠Q = 90°), wisselende letters en een gedraaide figuur. Getallen: een mix van ongeveer een derde mooie drietallen (heel antwoord) en de rest afronden op 1 decimaal; gegeven zijden zijn hele getallen of hebben 1 decimaal. Eerst alleen kale driehoeken, contextopgaven later.
 - **App-naam op het toestel:** "Wiskunde Trainer" (ook de korte naam in het manifest).
 - **Startscherm:** geen figuur van een onderwerp bovenaan (de leerling kiest het onderwerp nog). Alleen kop en introtekst, met een gele markeerstreep als accent.
@@ -237,4 +244,6 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 - [ ] Vergelijkingen klas 3: ook wortelvergelijkingen met een antwoord op één decimaal? Met √(x + a) = b en hele getallen kan dat niet, met bijv. √(2x + 5) = 4 wel.
 - [ ] Tips en uitlegteksten inklemmen en wortels goedkeuren.
 - [ ] Teksten en verhaaltjes van inklemmen met dubbele tabel (klas 4) goedkeuren.
+- [ ] Teksten van Lineaire vergelijkingen (2 en 3 Havo) goedkeuren.
+- [ ] Vergelijkingen voor 4 en 5 Havo.
 - [ ] Pakketnaam voor de Play Store.

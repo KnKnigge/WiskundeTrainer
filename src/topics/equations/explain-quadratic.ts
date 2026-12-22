@@ -223,14 +223,14 @@ function renderBalance(p: QuadraticProblem, texts: Texts, container: HTMLElement
   frame.setStep(1, bal.numberLeft);
   const op = p.b > 0 ? '−' : '+';
   const n = Math.abs(p.b);
-  actionRow(1, { op, n, letter: '' }, bal.wrongNumberLeft(num(p.b)), () =>
+  actionRow('1', { op, n, letter: '' }, bal.wrongNumberLeft(num(p.b)), () =>
     fillIn((slot) => [[left], [slot(product)]], [bal.calcHint(`${num(p.c)} ${op} ${n}`)], stepDivide),
   );
 
   // --- 2. Divide by the number in front of x²
   function stepDivide(): void {
     frame.setStep(2, bal.divide(squared));
-    actionRow(2, { op: '÷', n: p.a, letter: '' }, bal.wrongDivide(left, squared), () =>
+    actionRow('2', { op: '÷', n: p.a, letter: '' }, bal.wrongDivide(left, squared), () =>
       fillIn((slot) => [[squared], [slot(p.square)]], [bal.calcHint(`${product} ÷ ${p.a}`)], stepRoot),
     );
   }
