@@ -190,6 +190,15 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   Bij het omslagpunt eerst een stap: de twee formules gelijkstellen. Letters wisselen (a, p, x, …), zoals in het boek.
 - **Veelgemaakte fouten pijlenketting:** volgorde niet omgedraaid ((20 : 3) − 5); bewerking niet omgekeerd (+ 5 terug in plaats van − 5, × in plaats van :); haakjes genegeerd (3(x + 5) = 24 als 3x + 5 = 24); alleen de eerste stap (20 − 5 = 15 als antwoord). Tipteksten: voorstel van de bouwer, nog goed te keuren.
 - **Veelgemaakte fouten balansmethode/omslagpunt:** tekenfout bij overbrengen (3x = 18 + 3); x'en opgeteld (7x + 3 = 18); delen vergeten (x = 15) of omgedraaid (x = 3 : 15); bij het omslagpunt de tweede coördinaat gegeven in plaats van de eerste. Tipteksten: voorstel van de bouwer, nog goed te keuren.
+- **Vergelijkingen klas 3 (3 Kader en 3 Mavo, besluiten dec. 2026, nog te bouwen):** nagenoeg hetzelfde voor beide niveaus.
+  - **Keuzescherm:** de leerling kiest eerst een onderdeel of alles door elkaar. Balansmethode en omslagpunt berekenen zijn twee aparte keuzes.
+  - **Kwadratisch:** 3 Kader x² + a = b, 3 Mavo ax² + b = c, geen haakjes. Mix van hele antwoorden en antwoorden op 1 decimaal. Altijd de + en de − uitkomst.
+  - **Methode kwadratisch:** 3 Kader pijlenketting. 3 Mavo kiest tussen pijlenketting en balansmethode **bij het openen van de uitleg**.
+  - **Invoer:** één vakje met een knop "Nog een oplossing", die bij elke vergelijking in klas 3 staat, zodat de app niet verraadt hoeveel oplossingen er zijn.
+  - **Omslagpunt:** eerste en tweede coördinaat samen in één opgave.
+  - **Inklemmen ax² + bx = c:** antwoord op 1 decimaal. In de uitleg een tabel met de gekozen waarde, één waarde ervoor en één erna (x = 1,6 gekozen: ook 1,5 en 1,7). Bij ongeveer 70% van de opgaven staat de grafiek van de formule in een assenstelsel, zodat de leerling kan schatten waar hij begint.
+  - **Wortelvergelijkingen:** √(x + a) = b, uitleg met **inklemmen**.
+  - **Veelgemaakte fouten:** − uitkomst vergeten; halveren in plaats van wortel; wortel nemen vergeten; wortel in plaats van kwadraat; verkeerde tiende; alleen het hele getal gegeven; coördinaten omgewisseld; tweede coördinaat fout; niet één waarde ervoor en één erna gegeven (alleen te controleren in de uitlegmodus).
 - **Opgaven Pythagoras:** driehoeken met hoekpuntletters (bijv. driehoek PQR, ∠Q = 90°), wisselende letters en een gedraaide figuur. Getallen: een mix van ongeveer een derde mooie drietallen (heel antwoord) en de rest afronden op 1 decimaal; gegeven zijden zijn hele getallen of hebben 1 decimaal. Eerst alleen kale driehoeken, contextopgaven later.
 - **App-naam op het toestel:** "Wiskunde Trainer" (ook de korte naam in het manifest).
 - **Startscherm:** geen figuur van een onderwerp bovenaan (de leerling kiest het onderwerp nog). Alleen kop en introtekst, met een gele markeerstreep als accent.
