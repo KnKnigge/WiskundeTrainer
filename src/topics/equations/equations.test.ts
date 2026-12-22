@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '../../core/random';
 import { nl } from '../../i18n/nl';
-import { checkEquation, readAnswer, readAnswers } from './check';
+import { checkEquation, readAnswer, readAnswers, readPoint } from './check';
 import { chainMistakes } from './diagnose';
 import { equationFeedback } from './feedback';
 import { generateBalance, generateBreakEven, generateChain, generateClamp, generateDouble, generateEquation, generateQuadratic, generateRoot, PART_ROUND, partsOf } from './generator';
@@ -136,7 +136,12 @@ for (const level of ['3-kader', '3-mavo', '4-kader', '4-mavo'] as const) {
         const code = (input: string) => checkEquation(p, input);
         expect(code(`${p.secondCoordinate}\n${p.answer}`)).toEqual({ status: 'incorrect', mistake: 'EQ_SWAPPED' });
         expect(code(`${p.answer}\n${p.secondCoordinate + 1}`)).toEqual({ status: 'incorrect', mistake: 'EQ_SECOND_WRONG' });
-        expect(code(`${p.answer}\n`)).toEqual({ status: 'unreadable' });
+        const [x, y] = [p.answer, p.secondCoordinate];
+        for (const ok of [`(${x},${y})`, `(${x} , ${y})`, `( ${x}, ${y} )`, `(${x} ,${y})`, `${x},${y}`, `(${x};${y})`, `(${x} ${y})`, `${x} en ${y}`, ` (${x},${y}`]) {
+          expect(code(ok), ok).toEqual({ status: 'correct' });
+        }
+        expect(code(`(${y},${x})`)).toEqual({ status: 'incorrect', mistake: 'EQ_SWAPPED' });
+        for (const bad of ['', '()', String(x), `(${x},)`, `(${x},${y},1)`]) expect(code(bad), bad).toEqual({ status: 'unreadable' });
         for (const m of p.mistakes) {
           const r = code(`${m.value}\n${p.secondCoordinate}`);
           expect(r.status).toBe('incorrect');
@@ -291,6 +296,15 @@ describe('Equations: details', () => {
     const p = generateBalance('3-mavo', createRng(5));
     expect(checkEquation(p, `${p.answer}\n${-p.answer}`).status).toBe('incorrect');
     expect(readAnswers('5 en iets')).toBeNull();
+  });
+
+  it('reads a point, also with decimals', () => {
+    expect(readPoint('(2,5 ; 32)')).toEqual(['2,5', '32']);
+    expect(readPoint('(2,5, 32)')).toEqual(['2,5', '32']);
+    expect(readPoint('(2.5,32)')).toEqual(['2.5', '32']);
+    expect(readPoint('(−2,−32)')).toEqual(['−2', '−32']);
+    expect(readPoint('t = 2, K = 32')).toEqual(['t = 2', 'K = 32']);
+    expect(readPoint('(2,x)')).toBeNull();
   });
 
   it('reads answers with a real minus sign', () => {

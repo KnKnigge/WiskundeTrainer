@@ -106,19 +106,12 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
       return field;
     };
     const fields = topic.answerFields?.(problem, nl) ?? null;
-    const input = answerInput('answer', fields?.kind === 'point' ? fields.labels[0] : '');
+    const input = answerInput('answer');
     const inputs = [input];
     const checkButton = el('button', 'btn primary', t.check);
     checkButton.type = 'submit';
     const row = el('div', 'answer-row');
-    if (fields?.kind === 'point') {
-      const second = answerInput('answer-2', fields.labels[1]);
-      inputs.push(second);
-      row.classList.add('point');
-      row.append(el('span', '', '('), input, el('span', '', ','), second, el('span', '', ')'), checkButton);
-    } else {
-      row.append(input, checkButton);
-    }
+    row.append(input, checkButton);
     form.append(label, row);
     // "Nog een oplossing": always offered, so it does not give away how many there are.
     let addButton: HTMLButtonElement | null = null;

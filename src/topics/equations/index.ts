@@ -64,11 +64,12 @@ export const equationsTopic: Topic<EqProblem, EqMistakeCode> = {
   roundLength: (level, choices) => (hasParts(level) && choices.part !== undefined && choices.part !== 'all' ? PART_ROUND : null),
   prompt: equationPrompt,
   // A solution of the balance method may be negative: keyboard with a minus sign.
-  keyboard: (problem) => (['balance', 'quadratic', 'clamp', 'double'].includes(problem.kind) ? 'text' : 'decimal'),
+  // A point has brackets and a comma.
+  keyboard: (problem) => ((problem.kind === 'breakEven' && problem.bothCoordinates) || ['balance', 'quadratic', 'clamp', 'double'].includes(problem.kind) ? 'text' : 'decimal'),
   answerFields: (problem, texts) => {
     if (!hasParts(problem.level)) return null;
     const t = texts.equations;
-    if (problem.kind === 'breakEven') return { kind: 'point', labels: t.pointLabels, unreadable: t.unreadablePoint };
+    if (problem.kind === 'breakEven') return { kind: 'point', unreadable: t.unreadablePoint };
     // Inklemmen asks for one solution, and says so.
     if (problem.kind === 'clamp' || problem.kind === 'double' || problem.kind === 'root') return null;
     return { kind: 'more', button: t.addSolution, label: t.extraAnswerLabel };

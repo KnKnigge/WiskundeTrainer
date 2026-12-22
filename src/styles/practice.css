@@ -139,11 +139,9 @@ input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C24
 .chain-grid .chain-wide.formula-line,.chain-grid .control .formula-line{font-size:1.05rem}
 .nowrap{white-space:nowrap;display:inline-flex;align-items:center;gap:.3rem}
 
-/* Extra answer fields: "Nog een oplossing" and the point ( [ ] , [ ] ). */
+/* Extra answer field: "Nog een oplossing". */
 .add-answer{margin-top:.5rem;font-weight:600}
 .answer-row.extra{margin-top:.5rem}
-.answer-row.point{align-items:center;flex-wrap:wrap;font-size:1.3rem;font-weight:700}
-.answer-row.point input{flex:0 1 5.5rem;width:5.5rem;text-align:center}
 .eq-choice{flex-wrap:wrap}
 .eq-board{margin-bottom:.75rem}
 

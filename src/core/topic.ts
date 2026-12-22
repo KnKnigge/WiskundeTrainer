@@ -56,11 +56,11 @@ export interface TopicOption {
 /**
  * Extra answer fields. The page joins the values with a new line for `check`.
  * - "more": one field and a button that adds a second one ("Nog een oplossing");
- * - "point": two fields, "( [ ] , [ ] )".
+ * - "point": one field for a whole point, "(2, 32)", with its own hint when it cannot be read.
  */
 export type AnswerFields =
   | { kind: 'more'; button: string; label: string }
-  | { kind: 'point'; labels: readonly [string, string]; unreadable: string };
+  | { kind: 'point'; unreadable: string };
 
 /** The student's choices: option id -> choice id. */
 export type TopicChoices = Record<string, string>;

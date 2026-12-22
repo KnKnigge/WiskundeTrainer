@@ -328,7 +328,7 @@ export const nl = {
     addSolution: 'Nog een oplossing',
     extraAnswerLabel: 'Nog een oplossing',
     pointLabels: ['Eerste coördinaat', 'Tweede coördinaat'],
-    unreadablePoint: 'Vul beide coördinaten in.',
+    unreadablePoint: 'Vul beide coördinaten in, bijvoorbeeld (3, 12).',
 
     /** Break-even stories: two formulas, the first coordinate is asked. */
     contexts: {

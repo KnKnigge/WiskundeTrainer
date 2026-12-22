@@ -33,14 +33,31 @@ export function readAnswers(input: string): { value: number; decimals: number }[
   return result.length > 0 ? result : null;
 }
 
+/**
+ * The two coordinates of a point in one field: "(2,32)", "(2 , 32)", "2, 32",
+ * "(2; 32)", "2 en 32". With one comma it separates the coordinates; a decimal
+ * comma works too when the separator is clear: "(2,5 ; 32)", "(2,5, 32)".
+ * Null when there are not exactly two numbers.
+ */
+export function readPoint(input: string): [string, string] | null {
+  const text = input.trim().replace(/^[([]\s*|\s*[)\]]$/g, '');
+  let parts: string[];
+  if (/[\n;|]|\sen\s/i.test(text)) parts = text.split(/[\n;|]|\sen\s/i);
+  else if (/\d\s+[-−–]?\d/.test(text)) parts = text.split(/\s+/);
+  else if (text.split(',').length === 2) parts = text.split(',');
+  else parts = text.split(/,\s+|\s+,/);
+  parts = parts.map((part) => part.trim());
+  return parts.length === 2 && parts.every((part) => readAnswer(part) !== null) ? [parts[0], parts[1]] : null;
+}
+
 /** Check a typed answer. Only the final answer is checked. */
 export function checkEquation(problem: EqProblem, input: string, margin = DEFAULT_MARGIN): TopicCheckResult<EqMistakeCode> {
   if (problem.kind === 'breakEven' && problem.bothCoordinates) {
-    const fields = input.split('\n').map(readAnswer);
-    const [x, y] = fields;
-    if (fields.length !== 2 || x === null || y === null) return { status: 'unreadable' };
+    const point = readPoint(input);
+    if (!point) return { status: 'unreadable' };
+    const [x, y] = point.map((part) => readAnswer(part)!);
     if (nearlyEqual(x, problem.answer, margin) && nearlyEqual(y, problem.secondCoordinate, margin)) return { status: 'correct' };
-    return { status: 'incorrect', mistake: diagnosePoint(problem, x, y, countDecimals(input.split('\n')[0])) };
+    return { status: 'incorrect', mistake: diagnosePoint(problem, x, y, countDecimals(point[0])) };
   }
 
   const values = readAnswers(input);
