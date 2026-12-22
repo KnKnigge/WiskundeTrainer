@@ -2,7 +2,7 @@ import type { LevelId } from '../../core/levels';
 import type { Rng } from '../../core/random';
 import { distanceToRoundingBoundary, isExactAt, nearlyEqual, roundTo } from '../../core/rounding';
 import { computeMistakes } from './diagnose';
-import { makeFigure, sideName, VERTEX_SETS } from '../shared/triangle';
+import { makeFigure, randomSide, sideName, VERTEX_SETS } from '../shared/triangle';
 import type { GivenSide, PythagorasProblem } from './types';
 
 /** Settings per level. Add a new level by adding an entry here. */
@@ -126,11 +126,11 @@ function randomLengths(rng: Rng, s: LevelSettings, askedIsHypotenuse: boolean): 
   const askedLeg: 0 | 1 = rng.chance(0.5) ? 0 : 1;
 
   if (askedIsHypotenuse) {
-    legs = [randomSide(rng, s, s.legRange), randomSide(rng, s, s.legRange)];
+    legs = [randomSide(rng, s.decimalSideShare, s.legRange), randomSide(rng, s.decimalSideShare, s.legRange)];
     hypotenuse = Math.hypot(legs[0], legs[1]);
   } else {
-    hypotenuse = randomSide(rng, s, s.hypotenuseRange);
-    const knownLeg = randomSide(rng, s, s.legRange);
+    hypotenuse = randomSide(rng, s.decimalSideShare, s.hypotenuseRange);
+    const knownLeg = randomSide(rng, s.decimalSideShare, s.legRange);
     if (knownLeg >= hypotenuse) return null;
     const unknownLeg = Math.sqrt(hypotenuse * hypotenuse - knownLeg * knownLeg);
     legs = askedLeg === 0 ? [unknownLeg, knownLeg] : [knownLeg, unknownLeg];
@@ -142,18 +142,6 @@ function randomLengths(rng: Rng, s: LevelSettings, askedIsHypotenuse: boolean): 
   const asked = askedIsHypotenuse ? hypotenuse : legs[askedLeg];
   if (isExactAt(asked, DECIMALS)) return null; // must actually need rounding
   return { legs, hypotenuse, askedIsHypotenuse, askedLeg };
-}
-
-/** A side length: a whole number, or a number with one decimal. */
-function randomSide(rng: Rng, s: LevelSettings, [min, max]: [number, number]): number {
-  if (rng.chance(s.decimalSideShare)) {
-    // One decimal, and not ending in ,0 (that would just be a whole number).
-    let tenths: number;
-    do tenths = rng.int(min * 10, max * 10);
-    while (tenths % 10 === 0);
-    return tenths / 10;
-  }
-  return rng.int(min, max);
 }
 
 function buildProblem(level: LevelId, rng: Rng, lengths: Lengths): PythagorasProblem | null {

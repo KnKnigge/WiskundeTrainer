@@ -9,7 +9,7 @@ import { doubleWindow, graphWindow } from './graph';
 import { apply, clampRoots, clampSolutions, clampValue, doubleValues, num } from './math';
 import { doubleFormulas, equationAnswerText, equationPrompt, equationText } from './text';
 import { readOperation } from './explain-frame';
-import type { ChainStep, EqProblem } from './types';
+import type { BalanceProblem, ChainStep, EqProblem } from './types';
 
 const COUNT = 1000;
 
@@ -296,6 +296,20 @@ describe('Equations: details', () => {
     const p = generateBalance('3-mavo', createRng(5));
     expect(checkEquation(p, `${p.answer}\n${-p.answer}`).status).toBe('incorrect');
     expect(readAnswers('5 en iets')).toBeNull();
+  });
+
+  it('reads two solutions in one field, but no sums or fractions', () => {
+    for (const text of ['8,4, −8,4', '8,4,-8,4', '8,4 -8,4', '8,4 / -8,4', '8,4 & -8,4', 'x=8,4, x=-8,4', '±8,4']) {
+      expect(readAnswers(text)?.map((v) => v.value), text).toEqual([8.4, -8.4]);
+    }
+    expect(readAnswers('6, 5')?.map((v) => v.value)).toEqual([6.5]);
+    for (const text of ['5 - 3', '1/2', '3 + 5']) expect(readAnswers(text), text).toBeNull();
+  });
+
+  it('a negative letter on the right gets its own tip: add, do not take away', () => {
+    const p = { ...generateEquation('2-mavo', createRng(1)), kind: 'balance', letter: 'p', a: 4, b: 25, c: -5, d: -20 } as BalanceProblem;
+    expect(equationFeedback(p, 'EQ_ADDED_X', nl)).toBe('Let op: rechts staat −5p. Dat krijg je op 0 door aan beide kanten 5p op te tellen.');
+    expect(equationFeedback({ ...p, c: 5 }, 'EQ_ADDED_X', nl)).toContain('Je telt ze niet op');
   });
 
   it('reads a point, also with decimals', () => {

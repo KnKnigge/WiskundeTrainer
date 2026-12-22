@@ -4,7 +4,7 @@
 import '@fontsource-variable/bricolage-grotesque';
 import './styles/base.css';
 import { LEVELS, TRACKS, trackOf, yearOf, type LevelId } from './core/levels';
-import { loadLevel, saveLevel } from './core/storage';
+import { levelFromAddress, loadLevel, saveLevel } from './core/storage';
 import { isAvailable } from './core/topic';
 import { nl } from './i18n/nl';
 import { TOPICS } from './topics/registry';
@@ -70,7 +70,10 @@ document.addEventListener('click', (event) => {
   if (!(event.target as Element).closest('.level-pick')) closeMenus();
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeMenus();
+  if (event.key !== 'Escape') return;
+  // Back to the button of the menu that was open.
+  picks.find((p) => !p.menu.hidden)?.button.focus();
+  closeMenus();
 });
 
 // Topic cards are hidden at levels where the topic is not offered: playable
@@ -97,6 +100,8 @@ function setLevel(level: LevelId | null): void {
   topicLinks.forEach((link) => {
     const topic = TOPICS[link.dataset.topicId!];
     link.hidden = !level || !topic || !isAvailable(topic, level);
+    // The level goes along in the address, for browsers that block local storage.
+    if (level) link.search = new URLSearchParams({ onderwerp: link.dataset.topicId!, niveau: level }).toString();
     if (!link.hidden && topic.summary) {
       link.querySelector('.txt strong')!.textContent = topic.title(nl, level!);
       link.querySelector('.txt > span')!.textContent = topic.summary(nl, level!);
@@ -112,7 +117,7 @@ function setLevel(level: LevelId | null): void {
   });
 }
 
-setLevel(loadLevel());
+setLevel(loadLevel() ?? levelFromAddress(location.search));
 
 // Topics that are not playable yet (buttons) show a short message;
 // playable topics are links to the practice screen.

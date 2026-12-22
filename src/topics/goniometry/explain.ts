@@ -11,6 +11,7 @@ import { countDecimals, formatNumber, parseNumber } from '../../core/parse-numbe
 import { nearlyEqual } from '../../core/rounding';
 import type { Texts } from '../../i18n/nl';
 import { el, markWrong, numberInput } from '../shared/explain-dom';
+import { createExplainScreen } from '../shared/explain-screen';
 import { makeSidesTappable, markAngle, markSide, setAngleLabel, setSideLabel } from '../shared/triangle-figure';
 import { diagnose } from './diagnose';
 import { gonioSideLabel, goniometryFigure, roleOf } from './figure';
@@ -31,6 +32,7 @@ export function renderGoniometryExplanation(
   onDone: (buttonText: string) => HTMLButtonElement,
 ): void {
   const tx = texts.goniometry.explain;
+  const { roles } = texts.goniometry;
   const [top, bottom] = RATIO_PARTS[p.ratio];
   const fn = p.ratio;
   const vertex = p.angleAt;
@@ -41,7 +43,6 @@ export function renderGoniometryExplanation(
   const calc = calculations();
 
   // --- Screen ------------------------------------------------------------
-  const card = el('div', 'card explain');
   const firma = el('div', 'firma');
   const firmaSteps = tx.firma.map(({ letter, word }) => {
     const item = el('span', 'firma-step');
@@ -50,48 +51,12 @@ export function renderGoniometryExplanation(
     return item;
   });
   const figure = goniometryFigure(p);
-  const prompt = el('p', 'prompt');
-  for (const line of goniometryPrompt(p, texts)) prompt.append(el('span', '', line));
-  const stepLabel = el('p', 'step-label');
-  const instruction = el('p', 'instruction');
-  const board = el('div', 'board');
+  const screen = createExplainScreen({ texts, container, intro, prompt: goniometryPrompt(p, texts), top: [firma, figure], onDone });
+  const { board, work, tip, clearFeedback, checkForm } = screen;
   board.hidden = true;
-  const work = el('div', 'work');
-  const feedback = el('div', 'feedback');
-  feedback.setAttribute('role', 'status');
-  card.append(el('p', 'intro', intro), firma, figure, prompt, stepLabel, instruction, board, work, feedback);
-  container.replaceChildren(card);
-
-  const clearFeedback = () => {
-    feedback.className = 'feedback';
-    feedback.textContent = '';
-  };
-  const tip = (text: string) => {
-    feedback.className = 'feedback tip';
-    feedback.textContent = text;
-  };
   const setStep = (n: number, text: string) => {
-    stepLabel.textContent = tx.step(n, TOTAL_STEPS, tx.firma[n - 1].word);
-    instruction.textContent = text;
+    screen.setStep(n, tx.step(n, TOTAL_STEPS, tx.firma[n - 1].word), text);
     firmaSteps.forEach((s, i) => s.classList.toggle('active', i === n - 1));
-    work.replaceChildren();
-    clearFeedback();
-  };
-  /** Wrap the work area in a form with a "Controleer" button; board inputs submit it too. */
-  const checkForm = (onCheck: () => void) => {
-    const form = el('form', 'check-form');
-    form.noValidate = true;
-    form.id = `check-${Math.random().toString(36).slice(2)}`;
-    form.append(...Array.from(work.childNodes));
-    const button = el('button', 'btn primary', tx.check);
-    button.type = 'submit';
-    form.append(button);
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      onCheck();
-    });
-    work.replaceChildren(form);
-    board.querySelectorAll('input').forEach((i) => i.setAttribute('form', form.id));
   };
 
   stepFormula();
@@ -120,11 +85,11 @@ export function renderGoniometryExplanation(
       done.add(side);
       markSide(figure, side, `role-${expected}`);
       const label = gonioSideLabel(p, side);
-      setSideLabel(figure, side, label ? `${expected}\n${label}` : expected);
+      setSideLabel(figure, side, label ? `${roles[expected]}\n${label}` : roles[expected]);
       clearFeedback();
       index++;
       if (index < needed.length) {
-        instruction.textContent = tapText(needed[index]);
+        screen.ask(tapText(needed[index]));
         return;
       }
       removeTaps();
@@ -138,17 +103,17 @@ export function renderGoniometryExplanation(
   }
 
   function chooseFormula(used: SideRole[]): void {
-    instruction.textContent = tx.chooseFormula;
+    screen.ask(tx.chooseFormula);
     const row = el('div', 'choice formulas');
     for (const ratio of RATIOS) {
       const [a, b] = RATIO_PARTS[ratio];
       const button = el('button', 'btn');
       button.type = 'button';
-      button.append(`${ratio} =`, frac(a, b));
-      button.setAttribute('aria-label', `${ratio} = ${a} / ${b}`);
+      button.append(`${ratio} =`, frac(roles[a], roles[b]));
+      button.setAttribute('aria-label', `${ratio} = ${roles[a]} / ${roles[b]}`);
       button.addEventListener('click', () => {
         if (ratio !== p.ratio) {
-          tip(tx.wrongFormula(used[0], used[1]));
+          tip(tx.wrongFormula(roles[used[0]], roles[used[1]]));
           return;
         }
         showFormula();
@@ -160,10 +125,10 @@ export function renderGoniometryExplanation(
     (row.firstElementChild as HTMLElement).focus();
   }
 
-  /** "tan ∠A = O / A" */
+  /** "tan ∠A = o / a" */
   function showFormula(): void {
     board.hidden = false;
-    board.append(line([`${fn} ∠${vertex}`, '=', frac(top, bottom)]));
+    board.append(line([`${fn} ∠${vertex}`, '=', frac(roles[top], roles[bottom])]));
   }
 
   // --- Step 2: Invullen ---------------------------------------------------
@@ -173,7 +138,7 @@ export function renderGoniometryExplanation(
     const inputs = new Map<SideRole, HTMLInputElement>();
     const slot = (role: SideRole): Part => {
       if (role === p.asked) return p.sides[role];
-      const input = numberInput(tx.lengthOf(role));
+      const input = numberInput(tx.lengthOf(roles[role]));
       inputs.set(role, input);
       return input;
     };
@@ -181,8 +146,6 @@ export function renderGoniometryExplanation(
     const filled = line([...left, '=', frac(slot(top), slot(bottom))]);
     board.append(filled);
     checkForm(() => {
-      inputs.forEach((input) => input.classList.remove('wrong'));
-      angleInput?.classList.remove('wrong');
       if (angleInput) {
         const value = parseNumber(angleInput.value);
         if (value === null || !nearlyEqual(value, p.angle, 1e-6)) {
@@ -198,7 +161,7 @@ export function renderGoniometryExplanation(
       if (wrong.length > 0) {
         wrong.forEach(([, input]) => input.classList.add('wrong'));
         wrong[0][1].select();
-        tip(tx.wrongNumbers(top, bottom));
+        tip(tx.wrongNumbers(roles[top], roles[bottom]));
         return;
       }
       const shown = (role: SideRole) => (role === p.asked ? p.sides[role] : len(role));
@@ -258,7 +221,7 @@ export function renderGoniometryExplanation(
         answerLine.remove();
         calcLine.replaceChildren(...parts([lhs, '=', calc.correct, sign, answer]));
         calcLine.classList.add('filled');
-        if (p.asked) setSideLabel(figure, p.sides[p.asked], `${p.asked}\n${answer}`);
+        if (p.asked) setSideLabel(figure, p.sides[p.asked], `${roles[p.asked]}\n${answer}`);
         else setAngleLabel(figure, answer);
         finish();
         return;
@@ -273,15 +236,8 @@ export function renderGoniometryExplanation(
   }
 
   function finish(): void {
-    work.replaceChildren();
-    stepLabel.textContent = '';
-    instruction.textContent = '';
     firmaSteps.forEach((s) => s.classList.remove('active'));
-    feedback.className = 'feedback good';
-    feedback.textContent = texts.practice.explanationDone;
-    const next = onDone(texts.practice.next);
-    card.append(next);
-    next.focus();
+    screen.finish();
   }
 
   /** What to type on the calculator: the right one and two common mistakes, each with its hint. */

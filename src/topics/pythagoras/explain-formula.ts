@@ -27,7 +27,7 @@ export function renderPythagorasFormulaExplanation(
 ): void {
   const tx = texts.pythagoras.formulaExplain;
   const model = explainModel(problem);
-  const screen = createExplainScreen(problem, texts, tx, container, intro);
+  const screen = createExplainScreen(problem, texts, tx, container, intro, onDone);
   const { board, setStep, tip, checkForm } = screen;
   const [leg1, leg2, hyp] = model.rows;
   const name = (row: TableRow) => roleName(tx, row.role);
@@ -86,9 +86,11 @@ export function renderPythagorasFormulaExplanation(
     const squareInputs = model.rows.map((row) =>
       row.square === null ? null : numberInput(tx.squareOf(formatNumber(row.length!))),
     );
+    squareInputs.forEach((input) => input?.classList.add('long'));
     const slot = (i: number): Part => squareInputs[i] ?? `${name(model.rows[i])}²`;
     const squares = line([slot(0), '+', slot(1), '=', slot(2)]);
     const result = numberInput(tx.sumResult);
+    result.classList.add('long');
     const solve = line([`${askedName}²`, '=', result]);
     board.append(squares, solve);
     checkForm(() => {
@@ -133,7 +135,7 @@ export function renderPythagorasFormulaExplanation(
         const answer = formatNumber(problem.answer);
         root.replaceChildren(text(askedName, '=', `√${fmt(model.result)}`, sign, `${answer} ${problem.unit}`));
         root.classList.add('filled');
-        screen.finish(`${askedName}\n${answer} ${problem.unit}`, onDone);
+        screen.finish(`${askedName}\n${answer} ${problem.unit}`);
         return;
       }
       markWrong(input);

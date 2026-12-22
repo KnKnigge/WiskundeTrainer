@@ -1,8 +1,9 @@
+import { draw } from '../../core/bag';
 import type { LevelId } from '../../core/levels';
 import type { Rng } from '../../core/random';
 import { distanceToRoundingBoundary, isExactAt, roundTo } from '../../core/rounding';
 import type { TopicChoices } from '../../core/topic';
-import { makeFigure, sideName, VERTEX_SETS } from '../shared/triangle';
+import { makeFigure, randomSide, sideName, VERTEX_SETS } from '../shared/triangle';
 import { computeMistakes, mistakesDistinct } from './diagnose';
 import { inverseDeg, ratioDeg } from './math';
 import { RATIO_PARTS, type GonioProblem, type Ratio, type RatioSet, type SideRole, type Target } from './types';
@@ -34,27 +35,10 @@ export function readChoices(level: LevelId, choices: TopicChoices): { ratioSet: 
 }
 
 /**
- * "Bags" for an even spread: with "angles and sides mixed" every four
- * exercises hold two angles and two sides; with all three ratios every three
- * exercises hold one sine, one cosine and one tangent. One set of bags per
- * random generator (every practice session has its own).
+ * Even spread: with "angles and sides mixed" every four exercises hold two
+ * angles and two sides; with all three ratios every three exercises hold one
+ * sine, one cosine and one tangent.
  */
-const bags = new WeakMap<Rng, Map<string, string[]>>();
-function draw<T extends string>(rng: Rng, key: string, items: readonly T[]): T {
-  let perRng = bags.get(rng);
-  if (!perRng) bags.set(rng, (perRng = new Map()));
-  let bag = perRng.get(key);
-  if (!bag || bag.length === 0) {
-    bag = [...items];
-    for (let i = bag.length - 1; i > 0; i--) {
-      const j = rng.int(0, i);
-      [bag[i], bag[j]] = [bag[j], bag[i]];
-    }
-    perRng.set(key, bag);
-  }
-  return bag.pop() as T;
-}
-
 export function generateGoniometry(level: LevelId, rng: Rng, choices: TopicChoices = {}): GonioProblem {
   const { ratioSet, target: choice } = readChoices(level, choices);
   const target: Target = choice === 'both' ? draw(rng, 'target', ['angle', 'angle', 'side', 'side'] as const) : choice;
@@ -73,7 +57,7 @@ function sideProblem(level: LevelId, rng: Rng, ratioSet: RatioSet, ratio: Ratio)
   const [top, bottom] = RATIO_PARTS[ratio];
   const asked: SideRole = rng.chance(0.5) ? top : bottom;
   const known: SideRole = asked === top ? bottom : top;
-  const knownLength = randomSide(rng, known === 'L' ? SETTINGS.hypotenuseRange : SETTINGS.legRange);
+  const knownLength = randomSide(rng, SETTINGS.decimalSideShare, known === 'L' ? SETTINGS.hypotenuseRange : SETTINGS.legRange);
   const lengths = allLengths(angle, known, knownLength);
 
   const exact = lengths[asked];
@@ -85,8 +69,8 @@ function sideProblem(level: LevelId, rng: Rng, ratioSet: RatioSet, ratio: Ratio)
 /** Given: two sides. Asked: the angle, in whole degrees. */
 function angleProblem(level: LevelId, rng: Rng, ratioSet: RatioSet, ratio: Ratio): GonioProblem | null {
   const [top, bottom] = RATIO_PARTS[ratio];
-  const bottomLength = randomSide(rng, bottom === 'L' ? SETTINGS.hypotenuseRange : SETTINGS.legRange);
-  const topLength = randomSide(rng, SETTINGS.legRange);
+  const bottomLength = randomSide(rng, SETTINGS.decimalSideShare, bottom === 'L' ? SETTINGS.hypotenuseRange : SETTINGS.legRange);
+  const topLength = randomSide(rng, SETTINGS.decimalSideShare, SETTINGS.legRange);
   if (bottom === 'L' && topLength >= bottomLength) return null;
   const angle = inverseDeg(ratio, topLength / bottomLength);
   if (!(angle >= SETTINGS.angleRange[0] && angle <= SETTINGS.angleRange[1])) return null;
@@ -154,13 +138,3 @@ function finish(level: LevelId, rng: Rng, d: Draft): GonioProblem | null {
   };
 }
 
-/** A side length: a whole number, or a number with one decimal. */
-function randomSide(rng: Rng, [min, max]: [number, number]): number {
-  if (rng.chance(SETTINGS.decimalSideShare)) {
-    let tenths: number;
-    do tenths = rng.int(min * 10, max * 10);
-    while (tenths % 10 === 0);
-    return tenths / 10;
-  }
-  return rng.int(min, max);
-}

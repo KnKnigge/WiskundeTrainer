@@ -1,7 +1,7 @@
 /**
  * Shared parts of the Pythagoras explanation modes (squares table and
- * formula): the screen layout, step 1 (tap the sides), step 2 (which side
- * is unknown?), the "Controleer" form and the end of the explanation.
+ * formula): the screen with the figure, step 1 (tap the sides), step 2 (which side
+ * is unknown?) and the end of the explanation.
  * Each method fills the "board" (table or formula lines) and adds its own
  * steps 3 to 5.
  */
@@ -14,6 +14,7 @@ import { makeSidesTappable, markSide, pythagorasFigure, setSideLabel, sideLength
 import { pythagorasPrompt } from './text';
 import type { PythagorasProblem } from './types';
 import { el } from '../shared/explain-dom';
+import { createExplainScreen as createScreen, type ExplainScreen as SharedScreen } from '../shared/explain-screen';
 
 export { el, markWrong, numberInput } from '../shared/explain-dom';
 
@@ -30,22 +31,13 @@ export interface CommonExplainTexts {
   wrongWhich: string;
   rhz: string;
   lz: string;
-  check: string;
 }
 
-export interface ExplainScreen {
-  card: HTMLDivElement;
+export interface ExplainScreen extends Omit<SharedScreen, 'setStep' | 'finish'> {
   figure: SVGSVGElement;
-  /** The area for the table or the formula lines. */
-  board: HTMLDivElement;
-  work: HTMLDivElement;
   setStep(n: number, text: string): void;
-  tip(text: string): void;
-  clearFeedback(): void;
-  /** Wrap the work area in a form with a "Controleer" button; inputs in the board submit it too. */
-  checkForm(onCheck: () => void): void;
-  /** Show the length of the asked side in the figure and the closing message with the next button. */
-  finish(answerLabel: string, onDone: (buttonText: string) => HTMLButtonElement): void;
+  /** Show the length of the asked side in the figure and end the explanation. */
+  finish(answerLabel: string): void;
 }
 
 export function createExplainScreen(
@@ -54,67 +46,19 @@ export function createExplainScreen(
   tx: CommonExplainTexts,
   container: HTMLElement,
   intro: string,
+  onDone: (buttonText: string) => HTMLButtonElement,
 ): ExplainScreen {
-  const card = el('div', 'card explain');
   const figure = pythagorasFigure(problem, `Driehoek ${problem.vertices.join('')}`);
-  const prompt = el('p', 'prompt');
-  for (const line of pythagorasPrompt(problem, texts)) prompt.append(el('span', '', line));
-  const stepLabel = el('p', 'step-label');
-  const instruction = el('p', 'instruction');
-  const board = el('div', 'board');
-  board.hidden = true;
-  const work = el('div', 'work');
-  const feedback = el('div', 'feedback');
-  feedback.setAttribute('role', 'status');
-  card.append(el('p', 'intro', intro), figure, prompt, stepLabel, instruction, board, work, feedback);
-  container.replaceChildren(card);
-
-  const clearFeedback = () => {
-    feedback.className = 'feedback';
-    feedback.textContent = '';
-  };
-
+  const screen = createScreen({ texts, container, intro, prompt: pythagorasPrompt(problem, texts), top: [figure], onDone });
+  // The table or formula appears in step 3.
+  screen.board.hidden = true;
   return {
-    card,
+    ...screen,
     figure,
-    board,
-    work,
-    setStep(n, text) {
-      stepLabel.textContent = tx.step(n, TOTAL_STEPS);
-      instruction.textContent = text;
-      work.replaceChildren();
-      clearFeedback();
-    },
-    tip(text) {
-      feedback.className = 'feedback tip';
-      feedback.textContent = text;
-    },
-    clearFeedback,
-    checkForm(onCheck) {
-      const form = el('form', 'check-form');
-      form.noValidate = true;
-      form.append(...Array.from(work.childNodes));
-      const button = el('button', 'btn primary', tx.check);
-      button.type = 'submit';
-      form.append(button);
-      form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        onCheck();
-      });
-      work.replaceChildren(form);
-      form.id = `check-${Math.random().toString(36).slice(2)}`;
-      board.querySelectorAll('input').forEach((i) => i.setAttribute('form', form.id));
-    },
-    finish(answerLabel, onDone) {
+    setStep: (n, text) => screen.setStep(n, tx.step(n, TOTAL_STEPS), text),
+    finish(answerLabel) {
       setSideLabel(figure, problem.asked, answerLabel);
-      work.replaceChildren();
-      stepLabel.textContent = '';
-      instruction.textContent = '';
-      feedback.className = 'feedback good';
-      feedback.textContent = texts.practice.explanationDone;
-      const next = onDone(texts.practice.next);
-      card.append(next);
-      next.focus();
+      screen.finish();
     },
   };
 }
@@ -130,7 +74,6 @@ export function stepTapSides(
   const hypotenuse = model.rows[2].side;
   const roles = new Map<string, Role>();
   screen.setStep(1, tx.tapRhz);
-  const instruction = screen.card.querySelector('.instruction')!;
   const removeTaps = makeSidesTappable(screen.figure, (side) => tx.sideLabel(side), (side) => {
     const phase: Role = roles.size < 2 ? 'RHZ' : 'LZ';
     const isLz = side === hypotenuse;
@@ -143,7 +86,7 @@ export function stepTapSides(
     markSide(screen.figure, side, phase === 'RHZ' ? 'rhz' : 'lz');
     setSideLabel(screen.figure, side, `${roleName(tx, phase)}\n${sideLengthLabel(problem, side)}`);
     screen.clearFeedback();
-    if (roles.size === 2) instruction.textContent = tx.tapLz;
+    if (roles.size === 2) screen.ask(tx.tapLz);
     if (roles.size === 3) {
       removeTaps();
       onComplete();

@@ -1,4 +1,5 @@
 import { formatNumber } from '../../core/parse-number';
+import { nearlyEqual } from '../../core/rounding';
 import type { Texts } from '../../i18n/nl';
 import type { GonioProblem } from './types';
 
@@ -20,9 +21,10 @@ export function goniometryPrompt(p: GonioProblem, texts: Texts): string[] {
   return lines;
 }
 
-/** The correct answer as shown to the student: "AC = 7,3 cm" or "∠A = 37°". */
+/** The correct answer as shown to the student: "AC ≈ 7,3 cm" or "∠A ≈ 37°". */
 export function goniometryAnswerText(p: GonioProblem): string {
+  const sign = nearlyEqual(p.exactAnswer, p.answer) ? '=' : '≈';
   return p.asked
-    ? `${p.sides[p.asked]} = ${formatNumber(p.answer)} ${p.unit}`
-    : `∠${p.angleAt} = ${formatNumber(p.answer, 0)}°`;
+    ? `${p.sides[p.asked]} ${sign} ${formatNumber(p.answer)} ${p.unit}`
+    : `∠${p.angleAt} ${sign} ${formatNumber(p.answer, 0)}°`;
 }

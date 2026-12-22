@@ -7,7 +7,7 @@ import '../styles/base.css';
 import '../styles/practice.css';
 import type { LevelId } from '../core/levels';
 import { createRng } from '../core/random';
-import { loadChoices, loadLevel, loadMethod, saveChoices } from '../core/storage';
+import { levelFromAddress, loadChoices, loadLevel, saveChoices } from '../core/storage';
 import { completeChoices, isAvailable, pickMethod, type Topic, type TopicChoices } from '../core/topic';
 import { nl } from '../i18n/nl';
 import { TOPICS } from '../topics/registry';
@@ -20,7 +20,10 @@ const t = nl.practice;
 
 const topicId = new URLSearchParams(location.search).get('onderwerp') ?? '';
 const topic = TOPICS[topicId];
-const startLevel = loadLevel();
+const storedLevel = loadLevel();
+const startLevel = storedLevel ?? levelFromAddress(location.search);
+/** Back to the start screen; the level goes along when it could not be stored. */
+const home = storedLevel || !startLevel ? './' : `./?niveau=${startLevel}`;
 if (!topic || !startLevel || !isAvailable(topic, startLevel)) {
   location.replace('./');
 } else {
@@ -31,7 +34,9 @@ if (!topic || !startLevel || !isAvailable(topic, startLevel)) {
 function setup<P, C extends string>(topic: Topic<P, C>, startLevel: LevelId): void {
   const title = topic.title(nl, startLevel);
   document.getElementById('title')!.textContent = title;
-  document.getElementById('back')!.textContent = t.back;
+  const back = document.getElementById('back') as HTMLAnchorElement;
+  back.textContent = t.back;
+  back.href = home;
   document.title = `${title} · ${nl.appName}`;
 
   const options = topic.options?.(startLevel) ?? [];
@@ -40,6 +45,21 @@ function setup<P, C extends string>(topic: Topic<P, C>, startLevel: LevelId): vo
     start(topic, startLevel, choices, false);
     return;
   }
+
+  // While practising, "Terug" (and the back button of the browser) first goes
+  // to this screen, so another part can be chosen.
+  let practising = false;
+  back.addEventListener('click', (event) => {
+    if (!practising) return;
+    event.preventDefault();
+    history.back();
+  });
+  window.addEventListener('popstate', () => {
+    practising = false;
+    document.getElementById('counter')!.textContent = '';
+    document.getElementById('view')!.replaceChildren(card);
+    window.scrollTo({ top: 0 });
+  });
 
   const card = el('div', 'card setup');
   for (const option of options) {
@@ -67,14 +87,16 @@ function setup<P, C extends string>(topic: Topic<P, C>, startLevel: LevelId): vo
   go.type = 'button';
   go.addEventListener('click', () => {
     saveChoices(topic.id, startLevel, choices);
-    start(topic, startLevel, choices, true);
+    practising = true;
+    history.pushState(null, '');
+    start(topic, startLevel, { ...choices }, true);
   });
   card.append(go);
   document.getElementById('view')!.replaceChildren(card);
 }
 
 function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices: TopicChoices, focus: boolean): void {
-  const method = pickMethod(topic, level, loadMethod(topic.id, level));
+  const method = pickMethod(topic, level);
   const session = new PracticeSession(topic, method, level, createRng(), choices);
   const view = document.getElementById('view')!;
   const counter = document.getElementById('counter')!;
@@ -185,6 +207,10 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
           show('tip', method.feedback(problem, outcome.mistake, nl), t.tryAgain);
           input.select();
           break;
+        case 'same':
+          // The tip stays; the student has to change the answer.
+          input.select();
+          break;
         case 'wrong-final':
           show('tip', method.feedback(problem, outcome.mistake, nl), t.wrongAgain(answer()));
           finish(true);
@@ -246,7 +272,7 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
     const go = el('button', 'btn primary', ev.continue);
     go.type = 'button';
     const stop = el('a', 'btn', ev.stop);
-    stop.href = './';
+    stop.href = home;
     actions.append(go, stop);
     card.append(actions);
     view.replaceChildren(card);

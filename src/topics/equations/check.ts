@@ -10,18 +10,25 @@ export const DEFAULT_MARGIN = 0;
 
 /** Accept "x = 5", "5 = x", "5", "−4" and "4 uur". */
 export function readAnswer(input: string): number | null {
-  const swapped = input.trim().replace(/^([−–-]?\s*[\d.,]+)\s*=\s*[a-z]$/i, '$1');
+  const swapped = input.trim().replace(/^([−–-]?\s*[\d.,]+)\s*[=≈]\s*[a-z]$/i, '$1');
   return parseNumber(swapped);
 }
 
 /**
+ * Between two solutions: a new line, ";", "&", "en" or "of"; a comma or "/" only
+ * before a sign or a letter ("8,4, −8,4", not "8,4"); a space only before a
+ * sign with its number attached ("5 −5", but not the sum "5 − 3").
+ */
+const SEPARATOR = /[\n;&]|\s(?:en|of)\s|[,/]\s*(?=[-−–+±]|[a-z]\s*=)|(?<=\d)\s+(?=[-−–+]\d)/i;
+
+/**
  * All solutions a student gave. The practice screen joins its answer fields
- * with a new line; "5 en −5", "5 of −5", "5; −5" and "±5" in one field are
- * fine too. Null when a part cannot be read.
+ * with a new line; "5 en −5", "5 of −5", "5; −5", "5, −5", "5 −5" and "±5" in
+ * one field are fine too. Null when a part cannot be read.
  */
 export function readAnswers(input: string): { value: number; decimals: number }[] | null {
   const result: { value: number; decimals: number }[] = [];
-  for (const part of input.split(/[\n;]|\s(?:en|of)\s/i)) {
+  for (const part of input.split(SEPARATOR)) {
     if (!part.trim()) continue;
     const both = part.includes('±');
     const value = readAnswer(part.replace('±', ''));

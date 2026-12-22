@@ -158,7 +158,9 @@ export function setSideLabel(svg: SVGSVGElement, side: string, content: string):
   const isQuestion = content === '?';
   // Estimate the half size of the text and project it on the normal.
   const halfW = Math.max(...lines.map((l) => l.length)) * (isQuestion ? 6 : 4.4);
-  const halfH = isQuestion ? 10 : lines.length * 8.5;
+  // The name of a side in goniometry (o, a or l) is larger, so "l" does not look like a dash.
+  const isRole = (line: string) => /^[a-z]$/.test(line);
+  const halfH = isQuestion ? 10 : lines.length * 8.5 + lines.filter(isRole).length * 4;
   let offset = 6 + Math.abs(nx) * halfW + Math.abs(ny) * halfH;
   // At a short side the label can run into the vertex letters: move it
   // further out until it is clear of them.
@@ -176,7 +178,7 @@ export function setSideLabel(svg: SVGSVGElement, side: string, content: string):
   const x = (mx + nx * offset).toFixed(1);
   label.setAttribute('x', x);
   label.setAttribute('y', (my + ny * offset).toFixed(1));
-  label.setAttribute('class', content.includes('?') ? 'ask' : 'len');
+  label.setAttribute('class', content.includes('?') ? 'ask' : isRole(content) ? 'len role' : 'len');
   if (lines.length === 1) {
     label.textContent = content;
     return;
@@ -186,6 +188,7 @@ export function setSideLabel(svg: SVGSVGElement, side: string, content: string):
     const tspan = document.createElementNS(SVG_NS, 'tspan');
     tspan.setAttribute('x', x);
     tspan.setAttribute('dy', i === 0 ? `${-(lines.length - 1) * 0.6}em` : '1.2em');
+    if (isRole(line)) tspan.setAttribute('class', 'role');
     tspan.textContent = line;
     label.append(tspan);
   });

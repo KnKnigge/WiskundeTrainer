@@ -1,12 +1,11 @@
 import type { Topic, TopicMethod } from '../../core/topic';
-import { formatNumber } from '../../core/parse-number';
 import { checkPythagoras } from './check';
 import { renderPythagorasExplanation } from './explain';
 import { renderPythagorasFormulaExplanation } from './explain-formula';
 import { pythagorasFeedback } from './feedback';
 import { pythagorasFigure } from './figure';
 import { generatePythagoras } from './generator';
-import { pythagorasPrompt } from './text';
+import { pythagorasAnswerText, pythagorasPrompt } from './text';
 import type { MistakeCode, PythagorasProblem } from './types';
 
 /** Both methods recognise the same mistakes from the final answer. */
@@ -39,7 +38,7 @@ export const pythagorasTopic: Topic<PythagorasProblem, MistakeCode> = {
   title: (texts) => texts.pythagoras.title,
   generate: generatePythagoras,
   prompt: pythagorasPrompt,
-  answerText: (p) => `${p.asked} = ${formatNumber(p.answer)} ${p.unit}`,
+  answerText: pythagorasAnswerText,
   mistakeName: (code, texts) => texts.pythagoras.mistakeNames[code],
   figure: (p) => pythagorasFigure(p, `Driehoek ${p.vertices.join('')}`),
   methods: [squaresTable, formula],

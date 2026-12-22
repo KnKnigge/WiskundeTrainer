@@ -20,7 +20,7 @@ Het eerste doel over een paar maanden: een gratis testversie die de eigen leerli
 De leerling kiest zelf een **niveau** en, waar er meer zijn, een **methode**. Dit zijn twee aparte keuzes.
 
 - Niveaus staan in de app uitgeschreven met leerjaar, bijvoorbeeld: **3 Basis, 3 Kader, 3 Mavo, 3 Havo**. Later komen er meer.
-- Per onderwerp heeft elk niveau een standaardmethode. De leerling kan een andere methode kiezen.
+- Per onderwerp heeft elk niveau een standaardmethode. Later kan de leerling een andere methode kiezen; nu heeft elk niveau per onderwerp één methode en is er nog geen keuze (behalve bij kwadratische vergelijkingen in klas 3 en 4 Mavo, bij het openen van de uitleg).
 - Voorbeeld bij haakjes wegwerken: 3 GT-leerlingen zien de vermenigvuldigingstabel, bij H2/3 zien ze de papegaaienbek.
 - Elke methode heeft zijn eigen uitleg en eigen foutherkenning.
 - Begin per onderwerp met één methode. Bouw de structuur wel zo dat er later makkelijk een tweede bij kan.
@@ -87,7 +87,7 @@ De uitlegmodus is een eigen scherm met een interactieve figuur. De exacte stappe
 - **Sfeer:** rustig en overzichtelijk. Weinig elementen per scherm.
 - **Startscherm:** er bestaat al een prototype (huidige `index.html`). Ontwerprichting: ruitjespapier-achtergrond, donkerblauwe inkt, gele markeerstift als accent voor het geselecteerde, lettertype Bricolage Grotesque met een systeemfont als reserve. Licht en donker thema via `prefers-color-scheme`.
 - **Telefoon eerst:** ontwerp voor een smal scherm; knoppen minimaal 44 px hoog. Het moet ook goed werken op laptop en Chromebook.
-- Formules worden netjes weergegeven met KaTeX.
+- Formules worden netjes weergegeven met eigen HTML en CSS (breuken, wortels, kwadraten); KaTeX bleek niet nodig.
 - Toegankelijkheid (dyslexie, kleurenblindheid) is nu niet nodig, maar gebruik normaal contrast en semantische HTML.
 
 ## 10. Technische keuzes
@@ -98,7 +98,7 @@ De uitlegmodus is een eigen scherm met een interactieve figuur. De exacte stappe
 - Lettertype Bricolage Grotesque zit in de app zelf (npm-pakket `@fontsource-variable/bricolage-grotesque`), niet via Google Fonts: geen gegevens naar buiten en werkt offline.
 - Installeerbaar op het beginscherm (PWA) met werking zonder internet. Zonder extra pakketten: `public/manifest.webmanifest`, het icoon (gemaakt met `node scripts/make-icons.mjs`) en een service worker (`src/pwa/`) die bij elke build de lijst met bestanden en een nieuw versienummer krijgt. Na een nieuwe versie online krijgt de leerling die automatisch bij de volgende keer openen. De service worker controleert of elk bestand echt klopt (Cloudflare stuurt voor een ontbrekend bestand de startpagina), houdt de vorige versie nog even vast, en als een script toch niet laadt, ruimt `src/pwa/recover.js` de bewaarde bestanden op en laadt de pagina één keer opnieuw (het niveau en de keuzes blijven staan). Een nieuwe pagina moet ook in `OFFLINE_PAGES` in `vite.config.ts`.
 - Later, pas na akkoord van de docent: verpakken als Android-app met Capacitor voor de Play Store. Alle bestanden zitten dan in de app zelf.
-- Code, bestandsnamen en commentaar in het Engels. **Alle teksten die de leerling ziet staan in aparte taalbestanden** (nu `nl`), zodat later Engels of een eenvoudiger Nederlands voor NT2-leerlingen kan worden toegevoegd zonder de code aan te passen.
+- Code, bestandsnamen en commentaar in het Engels. **Alle teksten die de leerling ziet staan in aparte taalbestanden** (nu `nl`; in de HTML-pagina's staan verwijzingen zoals `{{home.lead}}`, die `vite.config.ts` invult), zodat later Engels of een eenvoudiger Nederlands voor NT2-leerlingen kan worden toegevoegd zonder de code aan te passen.
 
 ### Structuur per onderwerp
 
@@ -140,7 +140,7 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   - Niet gekwadrateerd: "Let op: je telt niet de zijden op, maar de kwadraten. Vul de kolom kwadraat in je schema in." (bij een rhz: "je haalt niet de zijden van elkaar af")
   - Kwadraat als ×2: "Pas op: 6² is niet 6 × 2, maar 6 × 6. Reken je kwadraten nog eens na." (met een getal uit de opgave)
   - Niet of verkeerd afgerond (bijv. 6,48 of 6 of afgekapt 6,4 terwijl het 6,5 is): "Je zit er heel dicht bij! Rond af op één decimaal."
-  - Niet herkende fout: "Helaas, dat klopt niet. Controleer je schema en probeer het nog een keer."
+  - Niet herkende fout: "Helaas, dat klopt niet. Controleer je schema."
   - Kleine min grote is niet te herkennen aan het eindantwoord en heeft geen eigen tip.
 - **Uitlegmodus Pythagoras:** de 5 stappen uit paragraaf 8 kloppen.
 - **Vorm van het kwadratenschema:** een tabel met twee kolommen, "zijde" en "kwadraat". Geen zijdenamen (dus niet "AB = 8"), maar de rollen: de bovenste twee rijen zijn **RHZ**, de onderste is **LZ** (bijv. RHZ = 8, RHZ = 6, LZ = ?). De volgorde is altijd RHZ, RHZ, LZ, ook als een rhz gezocht wordt; de onbekende rhz kan op beide RHZ-plekken staan. LZ gezocht: in de kolom kwadraat 64 en 36, met een plusteken achter het tweede kwadraat en een streep eronder; onder de streep de som 100. Daaronder LZ = √100 = 10. In de uitlegmodus vult de leerling dit schema stap voor stap in (eerst leeg met puntjes, daarna ingevuld). RHZ gezocht (voorbeeld van de docent): RHZ = 3 met kwadraat 9, RHZ = ... met een lege plek en een plusteken, streep, LZ = 7 met kwadraat 49. Naast het schema de aftreksom 49 − 9 = 40; de uitkomst 40 gaat naar de lege plek in het schema. Daaronder RHZ = √40 ≈ 6,3.
@@ -154,8 +154,16 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   Intro bij automatisch starten: "Dit was lastig. Laten wij er samen één doen. Stap voor stap." Intro via de knop: "We lossen deze opgave samen stap voor stap op."
   Klaar: "Goed gedaan! Nu een nieuwe opgave."
 - **Telling:** alleen de **eerste poging** telt. Een opgave is goed als de eerste poging goed is; goed bij de herkansing of antwoord bekeken telt als fout, zowel in de evaluatie na 10 opgaven als voor de uitlegmodus.
+- **Besluiten na de audit (22 dec. 2026):**
+  - **Zijden bij goniometrie met kleine letters:** o, a en l (figuur, formules, vragen en tips), zodat ze verschillen van de hoekpunten A en L. Driehoeken ABC en KLM blijven: leerlingen moeten het met die hoekpunten kunnen. Alleen het ezelsbruggetje SOL CAL TOA blijft in hoofdletters.
+  - **Hulp in de uitlegmodus:** na 2 fouten in dezelfde stap verschijnt "Lees nog een keer de uitleg in jouw boek of vraag de docent om hulp. Maak eventueel een screenshot." met de knop "Uitleg overslaan". De leerling kan blijven proberen. Een leeg veld telt niet als fout; bij een volgende stap verdwijnt de hulp weer.
+  - **Hetzelfde foute antwoord nog een keer** (dubbelklik, twee keer Enter) kost de herkansing niet.
+  - **Afgeronde antwoorden** krijgen overal ≈ (PR ≈ 6,5 cm), hele of precieze antwoorden =.
+  - **Terug** tijdens het oefenen gaat eerst naar het keuzescherm, als het onderwerp dat heeft.
+  - **Tip balansmethode bij een min-letter rechts:** "Let op: rechts staat −5p. Dat krijg je op 0 door aan beide kanten 5p op te tellen."
+  - "en probeer het nog een keer" staat niet meer in de tips; na de eerste fout staat er al "Je mag het nog één keer proberen."
 - **Marge:** geen (zie paragraaf 6). **Opnieuw proberen:** één keer, met korte feedback (zie paragraaf 5).
-- **Tips formulemethode (3 Havo)** (goedgekeurd, staan in `nl.pythagoras.formulaTips`): opgeteld i.p.v. afgehaald: "Zorg ervoor dat je formule klopt: rhz² + rhz² = lz². Jij zoekt een rhz, niet de lz." · wortel vergeten: "Je formule klopt! Maar dit is het kwadraat van de zijde. Neem nog de wortel." · niet gekwadrateerd: "Let op: in de formule staan de kwadraten, niet de zijden." · kwadraat als ×2 en afronden: zelfde als bij het schema · niet herkend: "Helaas, dat klopt niet. Controleer je formule en probeer het nog een keer."
+- **Tips formulemethode (3 Havo)** (goedgekeurd, staan in `nl.pythagoras.formulaTips`): opgeteld i.p.v. afgehaald: "Zorg ervoor dat je formule klopt: rhz² + rhz² = lz². Jij zoekt een rhz, niet de lz." · wortel vergeten: "Je formule klopt! Maar dit is het kwadraat van de zijde. Neem nog de wortel." · niet gekwadrateerd: "Let op: in de formule staan de kwadraten, niet de zijden." · kwadraat als ×2 en afronden: zelfde als bij het schema · niet herkend: "Helaas, dat klopt niet. Controleer je formule."
 - **Uitlegmodus formulemethode (3 Havo)** (stappen goedgekeurd, teksten in `nl.pythagoras.formulaExplain`):
   1. en 2. zoals bij het schema, maar met rhz/lz in kleine letters.
   3. "Vul de getallen in de formule in.": [ ]² + [ ]² = lz² (bij een rhz gezocht bijv. rhz² + [ ]² = [ ]²). Fout: "Kijk nog eens in de figuur: welke getallen horen bij de rhz en welke bij de lz?"
@@ -168,7 +176,7 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 - **Goniometrie: ezelsbruggetje 3 = 6/2** (als breuk) om te zien of je keer of gedeeld door doet: staat het onbekende op de plek van de 6, dan 3 × 2; op de plek van de 2, dan 6 ÷ 3. Veelgemaakte fout: tan 35° = 6/a en dan tan 35° ÷ 6 in plaats van 6 ÷ tan 35° (want 6 ÷ 3 = 2, niet 3 ÷ 6).
 - **Goniometrie: veelgemaakte fouten** die herkend worden: tan en tan⁻¹ verwisseld; breuk omgedraaid (tan 35° ÷ 6) of keer en gedeeld door verwisseld; O en A verwisseld (bij een hoek: 90° min de goede hoek); verkeerde formule (sin/cos/tan, alleen bij 'alle drie'); rekenmachine op radialen; niet goed afgerond. De tipteksten zijn goedgekeurd door de docent (`nl.goniometry.tips`).
 - **Uitlegmodus goniometrie: FIRMA** (F = Formule, I = Invullen, RM = RekenMachine, A = Antwoord), voor 3/4 Kader en 3/4 Mavo. Vier stappen:
-  1. Formule kiezen: bij sin, cos en tan door elkaar tikt de leerling in de figuur **alle drie** de zijden aan (O, A, L gezien vanuit de hoek), zodat de app de formule niet verraadt; daarna kiest hij de formule met knoppen sin = O/L, cos = A/L, tan = O/A. Bij alleen tangens tikt hij O en A aan en verschijnt tan = O/A vanzelf.
+  1. Formule kiezen: bij sin, cos en tan door elkaar tikt de leerling in de figuur **alle drie** de zijden aan (o, a, l gezien vanuit de hoek), zodat de app de formule niet verraadt; daarna kiest hij de formule met knoppen sin = o/l, cos = a/l, tan = o/a. Bij alleen tangens tikt hij o en a aan en verschijnt tan = o/a vanzelf.
   2. Invullen: de getallen in de formule (als breuk) invullen.
   3. RekenMachine: kiezen uit drie knoppen wat je intikt (de goede bewerking en twee veelgemaakte fouten), bij een zijde met 3 = 6/2 ernaast. Bij een fout uitleg met 3 = 6/2 (bij een hoek: tan⁻¹ gebruiken, en boven/onder de streep in dezelfde volgorde intikken).
   4. Antwoord: uitrekenen en afronden (hoek op hele graden, zijde op 1 decimaal).

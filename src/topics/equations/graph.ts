@@ -5,6 +5,7 @@
  * line y = c and reads the point of intersection.
  * 4th year (double table): the graphs of both formulas, with their names below.
  */
+import { roundTo } from '../../core/rounding';
 import { clampRoots, doubleValues, num } from './math';
 import type { ClampProblem, DoubleProblem } from './types';
 
@@ -71,8 +72,11 @@ export function doubleWindow(p: DoubleProblem): GraphWindow {
 export interface CoordinateSystem {
   svg: SVGSVGElement;
   window: GraphWindow;
-  /** The y value at a tap or click. */
-  valueAt(event: MouseEvent): number;
+  /**
+   * Let the student draw a horizontal line: with a tap, or with the arrow keys
+   * and Enter. `onHeight` returns true when the height is right.
+   */
+  chooseHeight(ariaLabel: string, onHeight: (y: number) => boolean): void;
   /** Mark a point of intersection, with a dashed line to the x-axis. */
   markPoint(x: number, y: number): void;
   /** Draw the horizontal line y = c; its name goes right or left of the y-axis. */
@@ -152,9 +156,40 @@ function coordinateSystem(w: GraphWindow, curves: Curve[], names: [string, strin
   return {
     svg,
     window: w,
-    valueAt(event) {
-      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
-      return w.yMax - ((point.y - PAD.top) / (HEIGHT - PAD.top - PAD.bottom)) * (w.yMax - w.yMin);
+    chooseHeight(label, onHeight) {
+      const valueAt = (event: MouseEvent) => {
+        const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+        return w.yMax - ((point.y - PAD.top) / (HEIGHT - PAD.top - PAD.bottom)) * (w.yMax - w.yMin);
+      };
+      let height = 0;
+      let preview: Element | null = null;
+      const attributes = { tabindex: '0', role: 'slider', 'aria-label': label, 'aria-orientation': 'vertical', 'aria-valuemin': String(w.yMin), 'aria-valuemax': String(w.yMax), 'aria-valuenow': '0' };
+      const check = (y: number) => {
+        if (!onHeight(y)) return;
+        svg.removeEventListener('click', onClick);
+        svg.removeEventListener('keydown', onKey);
+        svg.classList.remove('tappable');
+        preview?.remove();
+        for (const name of Object.keys(attributes)) svg.removeAttribute(name);
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', ariaLabel);
+      };
+      const onClick = (event: MouseEvent) => check(valueAt(event));
+      const onKey = (event: KeyboardEvent) => {
+        const direction = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+        if (direction) {
+          height = Math.min(w.yMax, Math.max(w.yMin, height + (direction * w.yStep) / 5));
+          preview?.remove();
+          preview = line('level preview', w.xMin, height, w.xMax, height);
+          svg.setAttribute('aria-valuenow', num(roundTo(height, 1)));
+        } else if (event.key === 'Enter' || event.key === ' ') check(height);
+        else return;
+        event.preventDefault();
+      };
+      svg.classList.add('tappable');
+      for (const [name, value] of Object.entries(attributes)) svg.setAttribute(name, value);
+      svg.addEventListener('click', onClick);
+      svg.addEventListener('keydown', onKey);
     },
     drawLevel(c, nameOnTheRight) {
       line('level', w.xMin, c, w.xMax, c);

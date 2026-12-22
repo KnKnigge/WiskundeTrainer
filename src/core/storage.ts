@@ -3,6 +3,15 @@
  */
 import { LEVELS, type LevelId } from './levels';
 
+/**
+ * The level in the address ("?niveau=3-mavo"): used when the browser blocks
+ * local storage, for example on a strictly managed school device.
+ */
+export function levelFromAddress(search: string): LevelId | null {
+  const value = new URLSearchParams(search).get('niveau');
+  return value && (LEVELS as readonly string[]).includes(value) ? (value as LevelId) : null;
+}
+
 const LEVEL_KEY = 'wiskunde-niveau';
 
 /** The level the student chose, or null when there is none yet (new student). */
@@ -40,25 +49,6 @@ export function loadChoices(topicId: string, level: LevelId): Record<string, str
 export function saveChoices(topicId: string, level: LevelId, choices: Record<string, string>): void {
   try {
     localStorage.setItem(choicesKey(topicId, level), JSON.stringify(choices));
-  } catch {
-    // ignore
-  }
-}
-
-const methodKey = (topicId: string, level: LevelId) => `wiskunde-methode:${topicId}:${level}`;
-
-/** The method the student chose for a topic and level, or null (use the default). */
-export function loadMethod(topicId: string, level: LevelId): string | null {
-  try {
-    return localStorage.getItem(methodKey(topicId, level));
-  } catch {
-    return null;
-  }
-}
-
-export function saveMethod(topicId: string, level: LevelId, methodId: string): void {
-  try {
-    localStorage.setItem(methodKey(topicId, level), methodId);
   } catch {
     // ignore
   }

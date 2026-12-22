@@ -16,7 +16,8 @@ export interface Rng {
   pick<T>(items: readonly T[]): T;
 }
 
-export function createRng(seed: number = Date.now()): Rng {
+/** Without a seed every generator is different, also when two are made in the same millisecond. */
+export function createRng(seed: number = Math.floor(Math.random() * 2 ** 32)): Rng {
   let state = seed >>> 0;
 
   const next = (): number => {

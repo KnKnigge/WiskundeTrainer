@@ -10,6 +10,14 @@ import type { MistakeCode } from '../topics/pythagoras/types';
 export const nl = {
   appName: 'Wiskunde Trainer',
 
+  /** Name and description of the pages (browser tab, search engines); filled in by vite.config.ts. */
+  pages: {
+    homeDescription:
+      'Wiskunde Trainer: oefen zelfstandig met wiskunde, met steeds nieuwe opgaven en gerichte tips bij veelgemaakte fouten.',
+    practiceTitle: 'Oefenen · Wiskunde Trainer',
+    practiceDescription: 'Oefen met steeds nieuwe opgaven en krijg een gerichte tip bij veelgemaakte fouten.',
+  },
+
   levels: {
     '1-kader': '1 Kader',
     '2-kader': '2 Kader',
@@ -34,6 +42,16 @@ export const nl = {
   } satisfies Record<Track, string>,
 
   home: {
+    headline: 'Oefen tot je het',
+    headlineMark: 'snapt',
+    lead: 'Kies een onderwerp. Je krijgt steeds nieuwe opgaven, en bij veelgemaakte fouten een gerichte tip.',
+    level: 'Niveau',
+    topics: 'Onderwerpen',
+    soon: 'Binnenkort',
+    more: 'Meer volgt',
+    moreHint: 'Er komen later nog meer onderwerpen bij.',
+    version:
+      'Versie 0.15. Pythagoras, goniometrie en vergelijkingen (klas 1 t/m 4) kun je al oefenen, de andere onderwerpen volgen.',
     chooseLevelFirst: 'Kies eerst jouw niveau',
     chooseLevelHint: 'Tik hierboven op Kader, Mavo of Havo en kies je leerjaar.',
     /** Aria label of the year list, e.g. "Leerjaar Mavo". */
@@ -60,6 +78,9 @@ export const nl = {
     explanationTitle: 'Uitleg',
     explanationIntro: 'We lossen deze opgave samen stap voor stap op.',
     explanationAuto: 'Dit was lastig. Laten wij er samen één doen. Stap voor stap.',
+    /** Shown after two mistakes in the same step of the explanation (text of the teacher). */
+    explanationHelp: 'Lees nog een keer de uitleg in jouw boek of vraag de docent om hulp. Maak eventueel een screenshot.',
+    explanationSkip: 'Uitleg overslaan',
     explanationDone: 'Goed gedaan! Nu een nieuwe opgave.',
     evaluation: {
       title: 'Even tussendoor',
@@ -75,6 +96,7 @@ export const nl = {
 
   pythagoras: {
     title: 'Stelling van Pythagoras',
+    summary: 'Bereken de ontbrekende zijde van een rechthoekige driehoek.',
     /** Names of the methods (CLAUDE.md, paragraph 3). */
     methods: {
       'squares-table': 'Kwadratenschema',
@@ -94,10 +116,10 @@ export const nl = {
 
     /** Short names of the common mistakes, for the evaluation after 10 exercises. */
     mistakeNames: {
-      PYT_ADDED_INSTEAD_OF_SUBTRACTED: 'Opgeteld in plaats van afgetrokken',
+      PYT_ADDED_INSTEAD_OF_SUBTRACTED: 'Kwadraten opgeteld in plaats van afgehaald',
       PYT_FORGOT_ROOT: 'Wortel vergeten',
       PYT_NOT_SQUARED: 'Niet gekwadrateerd',
-      PYT_SQUARE_AS_DOUBLE: 'Kwadraat als ×2 gerekend',
+      PYT_SQUARE_AS_DOUBLE: 'Kwadraat als × 2 gerekend',
       PYT_ROUNDING: 'Niet goed afgerond',
     } satisfies Record<MistakeCode, string>,
 
@@ -113,7 +135,7 @@ export const nl = {
       squareAsDouble: (n: string) =>
         `Pas op: ${n}² is niet ${n} × 2, maar ${n} × ${n}. Reken je kwadraten nog eens na.`,
       rounding: 'Je zit er heel dicht bij! Rond af op één decimaal.',
-      unknown: 'Helaas, dat klopt niet. Controleer je schema en probeer het nog een keer.',
+      unknown: 'Helaas, dat klopt niet. Controleer je schema.',
     },
 
     /** Tips for the formula method (3 Havo), approved by the teacher. */
@@ -126,7 +148,7 @@ export const nl = {
       squareAsDouble: (n: string) =>
         `Pas op: ${n}² is niet ${n} × 2, maar ${n} × ${n}. Reken je kwadraten nog eens na.`,
       rounding: 'Je zit er heel dicht bij! Rond af op één decimaal.',
-      unknown: 'Helaas, dat klopt niet. Controleer je formule en probeer het nog een keer.',
+      unknown: 'Helaas, dat klopt niet. Controleer je formule.',
     },
 
     /** Explanation mode of the formula method (3 Havo). */
@@ -153,7 +175,6 @@ export const nl = {
       rootAndRound: 'Neem de wortel en rond af op één decimaal.',
       rootHint: (n: string, sign: string) => `Reken het nog eens na: √${n} ${sign} …`,
       askedSide: (role: string) => `Lengte van de ${role}`,
-      check: 'Controleer',
     },
 
     /** Explanation mode (texts approved by the teacher, see CLAUDE.md). */
@@ -181,7 +202,6 @@ export const nl = {
       /** Hint after a wrong side length, e.g. "√40 ≈ …". */
       rootHint: (n: string, sign: string) => `Reken het nog eens na: √${n} ${sign} …`,
       askedSide: (role: string) => `Lengte van de ${role}`,
-      check: 'Controleer',
     },
   },
   goniometry: {
@@ -217,7 +237,7 @@ export const nl = {
       GON_INVERSE_SWAP: 'Wel of geen ⁻¹ (bijv. tan⁻¹) verwisseld',
       GON_FLIPPED_DIVISION: 'Deling omgedraaid',
       GON_TIMES_DIVIDE: 'Keer en gedeeld door verwisseld',
-      GON_SWAPPED_OA: 'O en A verwisseld',
+      GON_SWAPPED_OA: 'o en a verwisseld',
       GON_WRONG_RATIO: 'Verkeerde formule gekozen',
       GON_RADIANS: 'Rekenmachine op radialen',
       GON_ROUNDING: 'Niet goed afgerond',
@@ -230,13 +250,16 @@ export const nl = {
       flippedDivision: 'Pas op met de volgorde bij delen. Denk aan 3 = 6/2: 6 ÷ 3 = 2, niet 3 ÷ 6.',
       timesDivide: 'Moet je keer of gedeeld door doen? Denk aan 3 = 6/2: de 6 reken je uit met 3 × 2, de 2 met 6 ÷ 3.',
       swappedOA: (vertex: string) =>
-        `Kijk nog eens welke zijde de overstaande (O) en welke de aanliggende (A) is, gezien vanuit ∠${vertex}.`,
-      wrongRatio: 'Kies je formule nog eens. Welke zijden heb je: O, A of L? Denk aan SOL CAL TOA.',
+        `Kijk nog eens welke zijde de overstaande (o) en welke de aanliggende (a) is, gezien vanuit ∠${vertex}.`,
+      wrongRatio: 'Kies je formule nog eens. Welke zijden heb je: o, a of l? Denk aan SOL CAL TOA.',
       radians: 'Staat je rekenmachine wel op graden? Je ziet dan een D of DEG bovenin het scherm.',
       roundingSide: 'Je zit er heel dicht bij! Rond af op één decimaal.',
       roundingAngle: 'Je zit er heel dicht bij! Rond af op hele graden.',
-      unknown: 'Helaas, dat klopt niet. Controleer je formule en probeer het nog een keer.',
+      unknown: 'Helaas, dat klopt niet. Controleer je formule.',
     },
+
+    /** Names of the sides: small letters, so they differ from the vertices A and L (decision of the teacher). */
+    roles: { O: 'o', A: 'a', L: 'l' },
 
     /** Explanation mode FIRMA (approved by the teacher). */
     explain: {
@@ -247,9 +270,9 @@ export const nl = {
         { letter: 'A', word: 'Antwoord' },
       ],
       step: (n: number, total: number, word: string) => `Stap ${n} van ${total}: ${word}`,
-      tapO: (vertex: string) => `Tik de overstaande zijde (O) van ∠${vertex} aan.`,
-      tapA: (vertex: string) => `Tik de aanliggende zijde (A) van ∠${vertex} aan.`,
-      tapL: 'Tik de langste zijde (L) aan.',
+      tapO: (vertex: string) => `Tik de overstaande zijde (o) van ∠${vertex} aan.`,
+      tapA: (vertex: string) => `Tik de aanliggende zijde (a) van ∠${vertex} aan.`,
+      tapL: 'Tik de langste zijde (l) aan.',
       wrongO: (vertex: string) => `Die niet. De overstaande zijde ligt tegenover ∠${vertex}.`,
       wrongA: (vertex: string) =>
         `Die niet. De aanliggende zijde ligt tegen ∠${vertex} aan, maar is niet de langste zijde.`,
@@ -274,11 +297,16 @@ export const nl = {
       calcHint: (calc: string) => `Reken het nog eens na: ${calc} ≈ …`,
       askedSide: (side: string) => `Lengte van ${side}`,
       askedAngle: (vertex: string) => `Grootte van ∠${vertex}`,
-      check: 'Controleer',
     },
+  },
+  /** Not playable yet. */
+  factoring: {
+    title: 'Ontbinden in factoren',
+    summary: 'Schrijf een som of kwadraat als product.',
   },
   equations: {
     title: 'Vergelijkingen oplossen',
+    summary: 'Los vergelijkingen op, stap voor stap.',
     summaryChain: 'Los vergelijkingen op met de pijlenketting.',
     summaryBalance: 'Los vergelijkingen op met de balansmethode.',
     summaryThirdYear: 'Kies zelf wat je oefent, van balansmethode tot inklemmen.',
@@ -375,7 +403,7 @@ export const nl = {
       EQ_BRACKETS: 'Haakjes niet gebruikt',
       EQ_FIRST_STEP: 'Maar één stap teruggerekend',
       EQ_SIGN: 'Tekenfout bij het getal',
-      EQ_ADDED_X: 'Letters opgeteld in plaats van weggehaald',
+      EQ_ADDED_X: 'Letters verkeerd weggewerkt',
       EQ_DIVIDE: 'Niet of verkeerd gedeeld',
       EQ_SECOND_COORD: 'Tweede coördinaat gegeven',
       EQ_SWAPPED: 'Coördinaten omgewisseld',
@@ -404,6 +432,9 @@ export const nl = {
         `Let op het teken. Het losse getal links is ${number}. Dat krijg je op 0 met ${undo}, links én rechts.`,
       addedX: (letter: string) =>
         `Let op: om de ${letter} rechts op 0 te krijgen, haal je aan beide kanten evenveel ${letter} weg. Je telt ze niet op.`,
+      /** The letters on the right are negative, e.g. "−5p": then you do add. */
+      addedNegative: (right: string, amount: string) =>
+        `Let op: rechts staat ${right}. Dat krijg je op 0 door aan beide kanten ${amount} op te tellen.`,
       divide: (letter: string) =>
         `Bijna! Kijk naar je laatste stap: deel door het getal voor de ${letter}. Bij 3${letter} = 15 is ${letter} = 15 ÷ 3.`,
       secondCoord: (letter: string) =>
@@ -416,7 +447,7 @@ export const nl = {
       noRoot: (letter: string) => `Goed op weg! Maar dit is ${letter}². Neem nog de wortel.`,
       rounding: 'Je zit er heel dicht bij! Rond af op één decimaal.',
       unknownChain: 'Helaas, dat klopt niet. Maak de pijlenketting en reken terug.',
-      unknownBalance: 'Helaas, dat klopt niet. Controleer je stappen en probeer het nog een keer.',
+      unknownBalance: 'Helaas, dat klopt niet. Controleer je stappen.',
       tenth: (target: string) =>
         `Bijna! Je zit er één tiende naast. Reken ook de waarde ervoor en de waarde erna uit. Welke uitkomst ligt het dichtst bij ${target}?`,
       tenthBoth: (letter: string, output: string) =>
@@ -430,7 +461,6 @@ export const nl = {
     /** Explanation mode. Steps approved by the teacher; texts are PROPOSALS. */
     explain: {
       step: (n: number, total: number) => `Stap ${n} van ${total}`,
-      check: 'Controleer',
       chain: {
         make: 'Maak de pijlenketting: wat gebeurt er met x? Vul de pijlen in, bijvoorbeeld × 3 of + 5.',
         wrongMake: 'Kijk nog eens naar de vergelijking: wat gebeurt er eerst met x, en wat daarna?',
@@ -444,7 +474,7 @@ export const nl = {
         solution: 'Schrijf de oplossing op.',
         solutionLine: 'De oplossing van de vergelijking is',
         control: (x: string, value: string) => `Controle: vul ${x} = ${value} in de vergelijking in.`,
-        fits: 'Klopt',
+        fits: 'klopt',
         calcHint: (sum: string) => `Reken het nog eens na: ${sum} = …`,
         stepLabel: (n: number) => `Bewerking ${n}`,
         numberLabel: 'Getal',

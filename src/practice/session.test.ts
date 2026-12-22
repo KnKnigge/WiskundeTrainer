@@ -38,8 +38,29 @@ describe('PracticeSession', () => {
   it('a second wrong answer ends the exercise', () => {
     const s = newSession();
     s.submit(wrong(s));
-    expect(s.submit(wrong(s)).kind).toBe('wrong-final');
+    expect(s.submit('9999').kind).toBe('wrong-final');
     expect(s.done).toBe(true);
+  });
+
+  it('the same wrong answer again (double click) does not use up the second attempt', () => {
+    const s = newSession();
+    const answer = wrong(s);
+    s.submit(answer);
+    expect(s.submit(` ${answer} `)).toEqual({ kind: 'same' });
+    expect(s.done).toBe(false);
+    expect(s.submit(correct(s))).toEqual({ kind: 'correct', onRetry: true });
+    // The memory belongs to one exercise only.
+    s.next();
+    expect(s.submit('9999').kind).toBe('retry');
+  });
+
+  it('the extra explanation exercise is not the first exercise again', () => {
+    let same = 0;
+    for (let i = 0; i < 50; i++) {
+      const s = new PracticeSession(pythagorasTopic, pickMethod(pythagorasTopic, '3-mavo'), '3-mavo', createRng());
+      if (JSON.stringify(s.current) === JSON.stringify(s.extraProblem())) same++;
+    }
+    expect(same).toBe(0);
   });
 
   it('remembers the recognised mistake of the first attempt', () => {

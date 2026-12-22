@@ -1,3 +1,4 @@
+import { draw } from '../../core/bag';
 import { trackOf, yearOf, type LevelId } from '../../core/levels';
 import { mistakesDistinct } from '../../core/mistake-match';
 import type { Rng } from '../../core/random';
@@ -54,23 +55,6 @@ const CONTEXTS: Record<ContextId, { input: string; output: string; slope: [numbe
   party: { input: 'p', output: 'K', slope: [8, 20], start: [20, 300], answer: [10, 40] },
 };
 const CONTEXT_IDS = Object.keys(CONTEXTS) as ContextId[];
-
-/** "Bags" for an even spread, one set per random generator (see goniometry). */
-const bags = new WeakMap<Rng, Map<string, unknown[]>>();
-function draw<T>(rng: Rng, key: string, items: readonly T[]): T {
-  let perRng = bags.get(rng);
-  if (!perRng) bags.set(rng, (perRng = new Map()));
-  let bag = perRng.get(key) as T[] | undefined;
-  if (!bag || bag.length === 0) {
-    bag = [...items];
-    for (let i = bag.length - 1; i > 0; i--) {
-      const j = rng.int(0, i);
-      [bag[i], bag[j]] = [bag[j], bag[i]];
-    }
-    perRng.set(key, bag);
-  }
-  return bag.pop() as T;
-}
 
 export function generateEquation(level: LevelId, rng: Rng, choices: TopicChoices = {}): EqProblem {
   if (CHAIN_LEVELS.includes(level)) return generateChain(level, rng, draw(rng, 'brackets', [false, false, true]));

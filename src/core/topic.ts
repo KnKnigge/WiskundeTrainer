@@ -5,8 +5,8 @@
  * Levels and methods are two separate choices (CLAUDE.md, paragraph 3):
  * - the level decides which exercises are generated (`generate`);
  * - the method decides the tips and the explanation mode (`TopicMethod`).
- * Every level has a default method per topic; later the student may pick
- * another one (stored with saveMethod).
+ * Every level has a default method per topic. The student cannot pick another
+ * one yet; `pickMethod` is ready for it.
  *
  * A topic can be missing at a level (default method null): its card is then
  * hidden on the start screen. A topic can also offer choices that change the

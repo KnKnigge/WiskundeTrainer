@@ -24,7 +24,7 @@ export function renderPythagorasExplanation(
 ): void {
   const tx = texts.pythagoras.explain;
   const model = explainModel(problem);
-  const screen = createExplainScreen(problem, texts, tx, container, intro);
+  const screen = createExplainScreen(problem, texts, tx, container, intro, onDone);
   const { board, setStep, tip, checkForm } = screen;
 
   // --- The squares table --------------------------------------------------
@@ -125,7 +125,7 @@ export function renderPythagorasExplanation(
         cell.textContent = `${model.askedRole} = ${answer}`;
         cell.classList.add('filled');
         rootLine.textContent = `${model.askedRole} = √${fmt(model.result)} ${sign} ${answer} ${problem.unit}`;
-        screen.finish(`${model.askedRole}\n${answer} ${problem.unit}`, onDone);
+        screen.finish(`${model.askedRole}\n${answer} ${problem.unit}`);
         return;
       }
       markWrong(input);

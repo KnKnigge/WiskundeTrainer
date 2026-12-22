@@ -1,5 +1,5 @@
 import type { Texts } from '../../i18n/nl';
-import { num } from './math';
+import { num, term } from './math';
 import { equationText } from './text';
 import type { EqMistakeCode, EqProblem } from './types';
 
@@ -20,6 +20,7 @@ export function equationFeedback(p: EqProblem, mistake: EqMistakeCode | null, te
       return tips.sign(num(b), b < 0 ? `+ ${-b}` : `− ${b}`);
     }
     case 'EQ_ADDED_X':
+      if ((p.kind === 'balance' || p.kind === 'breakEven') && p.c < 0) return tips.addedNegative(term(p.c, p.letter), term(-p.c, p.letter));
       return tips.addedX(p.letter);
     case 'EQ_DIVIDE':
       return tips.divide(p.letter);

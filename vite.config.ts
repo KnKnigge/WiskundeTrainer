@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vitest/config';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { nl } from './src/i18n/nl';
 
 const root = import.meta.dirname;
 
@@ -51,6 +52,22 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** Fills in the texts of the pages from the language file: "{{home.lead}}" -> nl.home.lead. */
+function pageTexts(): Plugin {
+  return {
+    name: 'wiskunde-page-texts',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) =>
+        html.replace(/\{\{([\w.]+)\}\}/g, (_match, path: string) => {
+          const text = path.split('.').reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], nl);
+          if (typeof text !== 'string') throw new Error(`Text ${path} is missing in the language file`);
+          return text;
+        }),
+    },
+  };
+}
+
 /** Puts src/pwa/recover.js inline at the top of the student pages. */
 function recovery(): Plugin {
   return {
@@ -72,7 +89,7 @@ function recovery(): Plugin {
 // Multi-page build: the start screen, the practice screen and a preview
 // page for the teacher to inspect generated exercises.
 export default defineConfig({
-  plugins: [recovery(), serviceWorker()],
+  plugins: [pageTexts(), recovery(), serviceWorker()],
   build: {
     rolldownOptions: {
       input: {

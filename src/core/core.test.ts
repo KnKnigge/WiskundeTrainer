@@ -54,11 +54,16 @@ describe('parseNumber', () => {
     ['37 graden', 37],
     ['∠A = 37', 37],
     ['∠A=37°', 37],
+    ['= 5', 5],
+    ['≈ 6,5', 6.5],
+    ['x ≈ −3,6', -3.6],
+    ['+5', 5],
+    ['x = +5', 5],
   ])('reads %j as %d', (input, expected) => {
     expect(parseNumber(input)).toBe(expected);
   });
 
-  it.each(['', 'abc', '6,5,1', '6..5', '=6'])('rejects %j', (input) => {
+  it.each(['', 'abc', '6,5,1', '6..5', '=', '+', '3 + 5', '5 - 3'])('rejects %j', (input) => {
     expect(parseNumber(input)).toBeNull();
   });
 });

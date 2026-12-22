@@ -41,22 +41,19 @@ export function renderClampExplanation(p: ClampProblem, texts: Texts, container:
 
   // --- 1. Draw the line y = c
   frame.setStep(1, tx.drawLine(target));
-  graph.svg.classList.add('tappable');
   const tolerance = (graph.window.yMax - graph.window.yMin) * 0.07;
-  const onTap = (event: MouseEvent) => {
-    if (Math.abs(graph.valueAt(event) - p.c) > tolerance) {
+  graph.chooseHeight(tx.drawLine(target), (y) => {
+    if (Math.abs(y - p.c) > tolerance) {
       frame.tip(tx.wrongLine(target));
-      return;
+      return false;
     }
-    graph.svg.removeEventListener('click', onTap);
-    graph.svg.classList.remove('tappable');
     graph.drawLevel(p.c, p.b <= 0);
     // Without a graph in the exercise either solution is fine.
     if (p.side) graph.markPoint(p.root, p.c);
     const options = p.side ? [p.answer] : clampSolutions(p);
     stepRead(frame, texts, 2, p.letter, p.side ? tx.read(tx.sides[p.side]) : tx.readAny, options, 1, stepTable);
-  };
-  graph.svg.addEventListener('click', onTap);
+    return true;
+  });
 
   // --- 3. The table, and 4. the choice
   function stepTable(answer: number, start: number): void {

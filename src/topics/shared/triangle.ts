@@ -64,3 +64,15 @@ export function makeFigure(
   });
   return { points, rotationDeg, mirrored };
 }
+
+/** A side length: a whole number, or (the given share) a number with one decimal. */
+export function randomSide(rng: Rng, decimalShare: number, [min, max]: [number, number]): number {
+  if (rng.chance(decimalShare)) {
+    // One decimal, and not ending in ,0 (that would just be a whole number).
+    let tenths: number;
+    do tenths = rng.int(min * 10, max * 10);
+    while (tenths % 10 === 0);
+    return tenths / 10;
+  }
+  return rng.int(min, max);
+}

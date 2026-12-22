@@ -4,7 +4,7 @@
  * Rules (CLAUDE.md, paragraphs 5 and 13):
  * - One topic, an endless stream of exercises.
  * - After a wrong answer the student may try once more, with a tip.
- * - "Show answer" ends the exercise; it counts as wrong.
+ * - Opening the explanation ends the exercise; it counts as wrong.
  * - Only the first attempt counts: an exercise is correct only when the
  *   first attempt is correct.
  * - After every round (10 exercises, or fewer when the topic says so): a short evaluation.
@@ -28,6 +28,8 @@ export type SubmitOutcome<Code extends string = string> =
   | { kind: 'correct'; onRetry: boolean }
   /** Wrong first attempt: show the tip, the student may try once more. */
   | { kind: 'retry'; mistake: Code | null }
+  /** The same wrong answer once more (a double click): does not use up the second attempt. */
+  | { kind: 'same' }
   /** Wrong second attempt: the exercise is over, show the answer. */
   | { kind: 'wrong-final'; mistake: Code | null };
 
@@ -54,6 +56,7 @@ export class PracticeSession<Problem, Code extends string = string> {
   private readonly extraRng = createRng();
 
   private firstAttempt: ExerciseRecord<Code> | null = null;
+  private firstInput = '';
 
   constructor(
     private readonly topic: Topic<Problem, Code>,
@@ -73,6 +76,7 @@ export class PracticeSession<Problem, Code extends string = string> {
 
   submit(input: string): SubmitOutcome<Code> {
     if (this.done) throw new Error('Exercise is already finished');
+    if (this.attempt === 2 && input.trim() === this.firstInput) return { kind: 'same' };
     const result = this.method.check(this.current, input);
     if (result.status === 'unreadable') return { kind: 'unreadable' };
 
@@ -85,6 +89,7 @@ export class PracticeSession<Problem, Code extends string = string> {
 
     if (this.attempt === 1) {
       this.firstAttempt = { firstAttemptCorrect: false, firstMistake: result.mistake };
+      this.firstInput = input.trim();
       this.attempt = 2;
       return { kind: 'retry', mistake: result.mistake };
     }

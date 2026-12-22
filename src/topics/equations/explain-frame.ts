@@ -1,25 +1,16 @@
-/** The frame of an equations explanation: step label, question, board, work area and feedback. */
+/** The frame of an equations explanation: the shared screen, plus choices between buttons. */
 import type { Texts } from '../../i18n/nl';
 import { el } from '../shared/explain-dom';
+import { createExplainScreen, type ExplainScreen } from '../shared/explain-screen';
 import { equationPrompt } from './text';
 import type { EqProblem } from './types';
 
 export type Part = string | Node;
 
-export interface ExplainFrame {
-  card: HTMLElement;
-  /** The written work, growing line by line. */
-  board: HTMLElement;
+export interface ExplainFrame extends Omit<ExplainScreen, 'setStep' | 'work'> {
   setStep(n: number, instruction: string): void;
-  /** A new question within the same step. */
-  ask(instruction: string): void;
-  tip(text: string): void;
-  clearFeedback(): void;
-  /** A "Controleer" button; Enter in any input on the board checks too. */
-  checkForm(onCheck: () => void): void;
   /** Buttons to choose from; a wrong choice shows its tip, the right one runs `next`. */
   choose(options: { label: string; tip?: string }[], next: (index: number) => void): void;
-  finish(): void;
 }
 
 export function explainFrame(
@@ -31,57 +22,10 @@ export function explainFrame(
   onDone: (buttonText: string) => HTMLButtonElement,
 ): ExplainFrame {
   const tx = texts.equations.explain;
-  const card = el('div', 'card explain');
-  const prompt = el('p', 'prompt');
-  for (const line of equationPrompt(p, texts)) prompt.append(el('span', '', line));
-  const stepLabel = el('p', 'step-label');
-  const instruction = el('p', 'instruction');
-  const board = el('div', 'board eq-board');
-  const work = el('div', 'work');
-  const feedback = el('div', 'feedback');
-  feedback.setAttribute('role', 'status');
-  card.append(el('p', 'intro', intro), prompt, stepLabel, instruction, board, work, feedback);
-  container.replaceChildren(card);
-
-  const clearFeedback = () => {
-    feedback.className = 'feedback';
-    feedback.textContent = '';
-  };
+  const screen = createExplainScreen({ texts, container, intro, prompt: equationPrompt(p, texts), boardClass: 'eq-board', onDone });
   return {
-    card,
-    board,
-    setStep(n, text) {
-      stepLabel.textContent = tx.step(n, totalSteps);
-      instruction.textContent = text;
-      work.replaceChildren();
-      clearFeedback();
-    },
-    ask(text) {
-      instruction.textContent = text;
-      work.replaceChildren();
-      clearFeedback();
-    },
-    tip(text) {
-      feedback.className = 'feedback tip';
-      feedback.textContent = text;
-    },
-    clearFeedback,
-    checkForm(onCheck) {
-      const form = el('form', 'check-form');
-      form.noValidate = true;
-      form.id = `check-${Math.random().toString(36).slice(2)}`;
-      const button = el('button', 'btn primary', tx.check);
-      button.type = 'submit';
-      form.append(button);
-      form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        board.querySelectorAll('input').forEach((i) => i.classList.remove('wrong'));
-        onCheck();
-      });
-      work.replaceChildren(form);
-      board.querySelectorAll('input').forEach((i) => i.setAttribute('form', form.id));
-      board.querySelector('input')?.focus();
-    },
+    ...screen,
+    setStep: (n, text) => screen.setStep(n, tx.step(n, totalSteps), text),
     choose(options, next) {
       const group = el('div', 'choice eq-choice');
       options.forEach((option, index) => {
@@ -93,23 +37,12 @@ export function explainFrame(
             return;
           }
           button.disabled = true;
-          feedback.className = 'feedback tip';
-          feedback.textContent = option.tip;
+          screen.tip(option.tip);
         });
         group.append(button);
       });
-      work.replaceChildren(group);
+      screen.work.replaceChildren(group);
       group.querySelector('button')?.focus();
-    },
-    finish() {
-      work.replaceChildren();
-      stepLabel.textContent = '';
-      instruction.textContent = '';
-      feedback.className = 'feedback good';
-      feedback.textContent = texts.practice.explanationDone;
-      const next = onDone(texts.practice.next);
-      card.append(next);
-      next.focus();
     },
   };
 }
