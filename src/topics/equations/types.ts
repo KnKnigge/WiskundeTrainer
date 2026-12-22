@@ -150,7 +150,8 @@ export type StoryId = 'candles' | 'bracelets' | 'shirts';
 
 /**
  * 4th year: the first coordinate of the point of intersection of two formulas,
- * by "inklemmen" with a double table (photos of the teacher). The second
+ * by "inklemmen" with a double table (photos of the teacher). The exercise
+ * always shows both graphs. The second
  * formula is always the line y = m·x + n. The first one, by shape:
  * - cubic:     y = a·x³
  * - root:      y = √(x + a)
@@ -169,9 +170,7 @@ export interface DoubleProblem {
   b: number;
   m: number;
   n: number;
-  /** True when the exercise shows both graphs. */
-  graph: boolean;
-  /** Quadratic with a graph: which point of intersection is asked. */
+  /** Quadratic: which point of intersection is asked. */
   side: 'left' | 'right' | null;
   story: StoryId | null;
   /** The exact first coordinates of all points of intersection, the left one first. */

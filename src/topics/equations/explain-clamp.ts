@@ -83,16 +83,13 @@ export function renderDoubleExplanation(p: DoubleProblem, texts: Texts, containe
   const names = doubleFormulas(p);
   const graph = doubleGraph(p, names, tx.graphsLabel(...names));
   frame.board.append(graph.svg);
-  const single = p.roots.length === 1;
-  const either = !single && !p.side;
-  if (!either) graph.markPoint(p.root, doubleValues(p, p.root)[1]!);
+  graph.markPoint(p.root, doubleValues(p, p.root)[1]!);
 
   // --- 1. Estimate, in the graph
-  const instruction = single ? tx.readOnly : p.side ? tx.read(tx.sides[p.side]) : tx.readAny;
-  const options = either ? p.roots.map((r) => roundTo(r, 1)) : [p.answer];
+  const instruction = p.side ? tx.read(tx.sides[p.side]) : tx.readOnly;
   // On a wide axis (stories) reading is less precise.
   const tolerance = Math.max(1, (graph.window.xMax - graph.window.xMin) * 0.06);
-  stepRead(frame, texts, 1, p.letter, instruction, options, tolerance, (answer, start) => {
+  stepRead(frame, texts, 1, p.letter, instruction, [p.answer], tolerance, (answer, start) => {
     // --- 2. The double table, and 3. the choice
     clampInTable(frame, texts, {
       letter: p.letter, answer, start, step: 2,

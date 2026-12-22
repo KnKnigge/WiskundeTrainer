@@ -34,7 +34,7 @@ const BALANCE_ROUND: ((p: BalanceProblem) => boolean)[] = [
   () => true,
   () => true,
 ];
-/** Double table: every shape in each round; the graphs with 3 or 4 of the 5 exercises, so 70%. */
+/** Double table: every shape in each round. */
 const SHAPES: DoubleProblem['shape'][] = ['cubic', 'root', 'quadratic', 'story'];
 const STORY_IDS: StoryId[] = ['candles', 'bracelets', 'shirts'];
 /** Arrow chain with brackets: + or − between the brackets, × or ÷ outside. */
@@ -57,12 +57,12 @@ const CONTEXT_IDS = Object.keys(CONTEXTS) as ContextId[];
 
 /** "Bags" for an even spread, one set per random generator (see goniometry). */
 const bags = new WeakMap<Rng, Map<string, unknown[]>>();
-function draw<T>(rng: Rng, key: string, items: readonly T[] | (() => T[])): T {
+function draw<T>(rng: Rng, key: string, items: readonly T[]): T {
   let perRng = bags.get(rng);
   if (!perRng) bags.set(rng, (perRng = new Map()));
   let bag = perRng.get(key) as T[] | undefined;
   if (!bag || bag.length === 0) {
-    bag = [...(typeof items === 'function' ? items() : items)];
+    bag = [...items];
     for (let i = bag.length - 1; i > 0; i--) {
       const j = rng.int(0, i);
       [bag[i], bag[j]] = [bag[j], bag[i]];
@@ -91,8 +91,7 @@ export function generateEquation(level: LevelId, rng: Rng, choices: TopicChoices
     }
     if (part === 'double') {
       const shape = draw(rng, 'shape', [...SHAPES, rng.pick(SHAPES)]);
-      const graph = draw(rng, 'doubleGraph', () => [true, true, true, false, draw(rng, 'extraGraph', [true, false])]);
-      return generateDouble(level, rng, shape, graph);
+      return generateDouble(level, rng, shape);
     }
     if (part === 'clamp') {
       const variant = draw(rng, 'clamp', CLAMP_ROUND);
@@ -263,9 +262,9 @@ const DOMAIN: Record<DoubleProblem['shape'], [number, number]> = {
 };
 
 /** 4th year: two formulas, the first coordinate of their point of intersection to one decimal. */
-export function generateDouble(level: LevelId, rng: Rng, shape: DoubleProblem['shape'], graph: boolean): DoubleProblem {
+export function generateDouble(level: LevelId, rng: Rng, shape: DoubleProblem['shape']): DoubleProblem {
   const story = shape === 'story' ? draw(rng, 'story', STORY_IDS) : null;
-  const side = shape === 'quadratic' && graph ? draw(rng, 'doubleSide', ['left', 'right'] as const) : null;
+  const side = shape === 'quadratic' ? draw(rng, 'doubleSide', ['left', 'right'] as const) : null;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const f = { shape, ...doubleNumbers(shape, rng) };
     if (f.n === 0 || f.m === 0) continue;
@@ -281,7 +280,7 @@ export function generateDouble(level: LevelId, rng: Rng, shape: DoubleProblem['s
     const root = side === 'left' ? roots[0] : roots[roots.length - 1];
     return {
       topic: 'equations', kind: 'double', level, ...f, letter: story ? 'p' : 'x', output: story ? 'b' : 'y',
-      graph, side, story, roots, root, answer: roundTo(root, 1), mistakes: [],
+      side, story, roots, root, answer: roundTo(root, 1), mistakes: [],
     };
   }
   throw new Error('Could not generate an exercise with a double table');

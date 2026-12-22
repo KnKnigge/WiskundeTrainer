@@ -1,5 +1,5 @@
 import { countDecimals, parseNumber } from '../../core/parse-number';
-import { nearlyEqual, roundTo } from '../../core/rounding';
+import { nearlyEqual } from '../../core/rounding';
 import type { TopicCheckResult } from '../../core/topic';
 import { diagnose, diagnoseClamp, diagnosePoint, diagnoseQuadratic } from './diagnose';
 import { clampSolutions } from './math';
@@ -55,8 +55,7 @@ export function checkEquation(problem: EqProblem, input: string, margin = DEFAUL
 
   if (problem.kind === 'clamp' || problem.kind === 'double') {
     // With a graph one point of intersection is asked, without one either solution is right.
-    const all = problem.kind === 'double' ? problem.roots.map((r) => roundTo(r, 1)) : clampSolutions(problem);
-    const solutions = problem.side ? [problem.answer] : all;
+    const solutions = problem.kind === 'double' || problem.side ? [problem.answer] : clampSolutions(problem);
     const wrong = values.find((v) => !solutions.some((s) => nearlyEqual(v.value, s, margin)));
     if (!wrong) return { status: 'correct' };
     return { status: 'incorrect', mistake: diagnoseClamp(problem, wrong.value, wrong.decimals) };

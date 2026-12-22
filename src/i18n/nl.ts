@@ -314,10 +314,8 @@ export const nl = {
     sides: { left: 'linker', right: 'rechter' },
     /** Inklemmen with two formulas (4th year). */
     doubleGraph: 'De grafieken horen bij de formules:',
-    doubleGiven: 'Gegeven zijn de formules:',
     doubleQuestion: 'Bereken met inklemmen de eerste coördinaat van het snijpunt.',
     doubleSide: (side: string) => `Bereken met inklemmen de eerste coördinaat van het ${side} snijpunt.`,
-    doubleAny: 'Bereken met inklemmen de eerste coördinaat van een snijpunt. Welk snijpunt, dat mag je zelf kiezen.',
     revenue: (formula: string) => `Opbrengst: ${formula}`,
     costs: (formula: string) => `Kosten: ${formula}`,
     stories: {

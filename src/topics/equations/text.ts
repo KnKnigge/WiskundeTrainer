@@ -1,6 +1,5 @@
 import type { Texts } from '../../i18n/nl';
 import { chainEquation, clampSolutions, linear, num, plusConstant, term } from './math';
-import { roundTo } from '../../core/rounding';
 import type { BalanceProblem, DoubleProblem, EqProblem, QuadraticProblem } from './types';
 
 /** True when the solutions are rounded, so "≈" instead of "=". */
@@ -53,10 +52,10 @@ export function equationPrompt(p: EqProblem, texts: Texts): string[] {
   }
   if (p.kind === 'double') {
     const [first, second] = doubleFormulas(p).map((f) => f.replace(/ /g, '\u00A0'));
-    const question = p.roots.length === 1 ? t.doubleQuestion : p.side ? t.doubleSide(t.sides[p.side]) : t.doubleAny;
+    const question = p.side ? t.doubleSide(t.sides[p.side]) : t.doubleQuestion;
     const given = p.story
       ? [t.stories[p.story].intro, t.revenue(first), t.costs(second), t.stories[p.story].legend]
-      : [p.graph ? t.doubleGraph : t.doubleGiven, first, second];
+      : [t.doubleGraph, first, second];
     return [...given, question, t.roundOneDecimal];
   }
   if (p.kind === 'root') return [t.clampSolve(equationText(p).replace(/ /g, '\u00A0'))];
@@ -73,11 +72,7 @@ export function equationAnswerText(p: EqProblem, texts: Texts): string {
     const one = (value: number) => texts.equations.approx(p.letter, num(value));
     return p.side ? one(p.answer) : texts.equations.eitherSolution(one(right), one(left));
   }
-  if (p.kind === 'double') {
-    const [right, left] = (p.side || p.roots.length === 1 ? [p.root] : [...p.roots].reverse())
-      .map((r) => texts.equations.approx(p.letter, num(roundTo(r, 1))));
-    return left ? texts.equations.eitherSolution(right, left) : right;
-  }
+  if (p.kind === 'double') return texts.equations.approx(p.letter, num(p.answer));
   if (p.kind === 'breakEven' && p.bothCoordinates) return pointText(p);
   const answer = texts.equations.answer(p.letter, num(p.answer));
   if (p.kind === 'breakEven' && p.context) return `${answer} ${texts.equations.contexts[p.context].unit}`;

@@ -24,6 +24,8 @@ const OFFLINE_PUBLIC = [
 function serviceWorker(): Plugin {
   return {
     name: 'wiskunde-service-worker',
+    // After Vite has made the pages, so a change in only a page is a new version too.
+    enforce: 'post',
     apply: 'build',
     generateBundle(_options, bundle) {
       const assets = Object.keys(bundle)
@@ -49,10 +51,28 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** Puts src/pwa/recover.js inline at the top of the student pages. */
+function recovery(): Plugin {
+  return {
+    name: 'wiskunde-recovery',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      // After the charset, which has to be in the first 1024 bytes.
+      handler: (html) => {
+        const charset = '<meta charset="utf-8">';
+        if (!html.includes(charset)) throw new Error('No charset found to place the recovery script after');
+        const script = readFileSync(resolve(root, 'src/pwa/recover.js'), 'utf8');
+        return html.replace(charset, () => `${charset}\n<script>\n${script}</script>`);
+      },
+    },
+  };
+}
+
 // Multi-page build: the start screen, the practice screen and a preview
 // page for the teacher to inspect generated exercises.
 export default defineConfig({
-  plugins: [serviceWorker()],
+  plugins: [recovery(), serviceWorker()],
   build: {
     rolldownOptions: {
       input: {

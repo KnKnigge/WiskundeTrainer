@@ -163,10 +163,7 @@ describe('Equations: inklemmen and roots', () => {
       breakEven: ['bike', 'gym', 'taxi', 'party'].map((c) => (p: EqProblem) => p.kind === 'breakEven' && p.context === c),
       balance: [(p) => p.kind === 'balance' && p.answer < 0, (p) => p.kind === 'balance' && p.c > p.a, (p) => p.kind === 'balance' && p.c < 0],
     };
-    variants.double = [
-      ...['cubic', 'root', 'quadratic', 'story'].map((shape) => (p: EqProblem) => p.kind === 'double' && p.shape === shape),
-      ...[true, false].map((graph) => (p: EqProblem) => p.kind === 'double' && p.graph === graph),
-    ];
+    variants.double = ['cubic', 'root', 'quadratic', 'story'].map((shape) => (p: EqProblem) => p.kind === 'double' && p.shape === shape);
     for (const part of partsOf('4-mavo')) {
       const rng = createRng(11);
       for (let round = 0; round < 100; round++) {
@@ -211,8 +208,9 @@ describe('Equations: inklemmen and roots', () => {
   it('double table: smallest difference is the answer, mistakes recognised, graph shows the intersections', () => {
     const rng = createRng(14);
     const all = Array.from({ length: COUNT }, () => generateEquation('4-kader', rng, { part: 'double' }));
-    expect(all.filter((p) => p.kind === 'double' && p.graph).length).toBe(700);
     for (const p of all) {
+      // Always with the graphs, so with two intersections one side is asked.
+      expect(p.kind === 'double' && (p.side !== null) === (p.roots.length === 2)).toBe(true);
       if (p.kind !== 'double') throw new Error('wrong part');
       const w = doubleWindow(p);
       for (const root of p.roots) {
@@ -235,7 +233,7 @@ describe('Equations: inklemmen and roots', () => {
   });
 
   it('writes the formulas like the book', () => {
-    const p = generateDouble('4-mavo', createRng(1), 'cubic', true);
+    const p = generateDouble('4-mavo', createRng(1), 'cubic');
     expect(doubleFormulas({ ...p, a: 0.5, m: 0.5, n: -2 })).toEqual(['y = 0,5x³', 'y = 0,5x − 2']);
     expect(doubleFormulas({ ...p, shape: 'root', a: 2, m: -1, n: 3 })).toEqual(['y = √(x + 2)', 'y = 3 − x']);
     expect(doubleFormulas({ ...p, shape: 'story', letter: 'p', output: 'b', a: 0.2, b: 0.4, m: 5, n: 20 }))

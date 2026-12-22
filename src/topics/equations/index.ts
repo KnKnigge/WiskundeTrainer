@@ -78,7 +78,7 @@ export const equationsTopic: Topic<EqProblem, EqMistakeCode> = {
   figure: (problem, texts) => {
     const tx = texts.equations.explain.clamp;
     if (problem.kind === 'clamp' && problem.side) return clampGraph(problem, tx.graphLabel(equationText(problem).split(' = ')[0])).svg;
-    if (problem.kind === 'double' && problem.graph) {
+    if (problem.kind === 'double') {
       const names = doubleFormulas(problem);
       return doubleGraph(problem, names, tx.graphsLabel(...names)).svg;
     }
