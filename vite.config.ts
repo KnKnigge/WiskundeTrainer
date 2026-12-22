@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { nl } from './src/i18n/nl';
+import { offlineAssets } from './src/pwa/offline-files';
 
 const root = import.meta.dirname;
 
@@ -29,10 +30,7 @@ function serviceWorker(): Plugin {
     enforce: 'post',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const assets = Object.keys(bundle)
-        .filter((name) => !name.endsWith('.html') && !name.endsWith('.map'))
-        .map((name) => `/${name}`);
-      const files = [...OFFLINE_PAGES, ...OFFLINE_PUBLIC, ...assets.sort()];
+      const files = [...OFFLINE_PAGES, ...OFFLINE_PUBLIC, ...offlineAssets(Object.keys(bundle))];
       const hash = createHash('sha256');
       for (const name of Object.keys(bundle).sort()) {
         const item = bundle[name];
