@@ -116,7 +116,7 @@ export const nl = {
 
     /** Short names of the common mistakes, for the evaluation after 10 exercises. */
     mistakeNames: {
-      PYT_ADDED_INSTEAD_OF_SUBTRACTED: 'Kwadraten opgeteld in plaats van afgehaald',
+      PYT_ADDED_INSTEAD_OF_SUBTRACTED: 'Kwadraten opgeteld in plaats van elkaar afgehaald',
       PYT_FORGOT_ROOT: 'Wortel vergeten',
       PYT_NOT_SQUARED: 'Niet gekwadrateerd',
       PYT_SQUARE_AS_DOUBLE: 'Kwadraat als × 2 gerekend',
