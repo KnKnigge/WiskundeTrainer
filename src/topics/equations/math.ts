@@ -21,9 +21,9 @@ export function solveChain(steps: ChainStep[], result: number): number {
   return [...steps].reverse().reduce((v, s) => apply(INVERSE[s.op], s.n, v), result);
 }
 
-/** A number with a real minus sign: −4. */
+/** A number with a real minus sign and a decimal comma: −4, 6,3. */
 export function num(n: number): string {
-  return n < 0 ? `−${-n}` : String(n);
+  return (n < 0 ? `−${-n}` : String(n)).replace('.', ',');
 }
 
 /** A term with a letter: 3a, a, −a, −2p. */

@@ -190,13 +190,17 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
   Bij het omslagpunt eerst een stap: de twee formules gelijkstellen. Letters wisselen (a, p, x, …), zoals in het boek.
 - **Veelgemaakte fouten pijlenketting:** volgorde niet omgedraaid ((20 : 3) − 5); bewerking niet omgekeerd (+ 5 terug in plaats van − 5, × in plaats van :); haakjes genegeerd (3(x + 5) = 24 als 3x + 5 = 24); alleen de eerste stap (20 − 5 = 15 als antwoord). Tipteksten: voorstel van de bouwer, nog goed te keuren.
 - **Veelgemaakte fouten balansmethode/omslagpunt:** tekenfout bij overbrengen (3x = 18 + 3); x'en opgeteld (7x + 3 = 18); delen vergeten (x = 15) of omgedraaid (x = 3 : 15); bij het omslagpunt de tweede coördinaat gegeven in plaats van de eerste. Tipteksten: voorstel van de bouwer, nog goed te keuren.
-- **Vergelijkingen klas 3 (3 Kader en 3 Mavo, besluiten dec. 2026, nog te bouwen):** nagenoeg hetzelfde voor beide niveaus.
+- **Vergelijkingen klas 3 (3 Kader en 3 Mavo, besluiten dec. 2026):** gebouwd zijn het keuzescherm, balansmethode, omslagpunt en kwadratisch; nog te bouwen: pijlenketting met haakjes, inklemmen en wortelvergelijkingen; nagenoeg hetzelfde voor beide niveaus.
   - **Keuzescherm:** de leerling kiest eerst een onderdeel of alles door elkaar. Balansmethode en omslagpunt berekenen zijn twee aparte keuzes.
   - **Kwadratisch:** 3 Kader x² + a = b, 3 Mavo ax² + b = c, geen haakjes. Mix van hele antwoorden en antwoorden op 1 decimaal. Altijd de + en de − uitkomst.
   - **Methode kwadratisch:** 3 Kader pijlenketting. 3 Mavo kiest tussen pijlenketting en balansmethode **bij het openen van de uitleg**.
+  - **Uitleg kwadratisch, pijlenketting** (foto uit het boek): x —kwadrateren→ … —+ 5→ 30; terugrekenen vanaf rechts, en bij kwadrateren **splitst de pijl** in √ en −√, met de twee uitkomsten onder elkaar.
+  - **Uitleg kwadratisch, balansmethode:** niet zoals in het boek, maar zoals bij 2 Mavo (acties links en rechts), met als laatste een splitsing in twee pijlen: √ en −√.
+  - **Tipteksten en uitlegteksten klas 3:** voorstel van de bouwer, nog goed te keuren.
   - **Invoer:** één vakje met een knop "Nog een oplossing", die bij elke vergelijking in klas 3 staat, zodat de app niet verraadt hoeveel oplossingen er zijn.
   - **Omslagpunt:** eerste en tweede coördinaat samen in één opgave.
   - **Inklemmen ax² + bx = c:** antwoord op 1 decimaal. In de uitleg een tabel met de gekozen waarde, één waarde ervoor en één erna (x = 1,6 gekozen: ook 1,5 en 1,7). Bij ongeveer 70% van de opgaven staat de grafiek van de formule in een assenstelsel, zodat de leerling kan schatten waar hij begint.
+  - **Uitleg inklemmen** (foto uit het boek): 1. teken de lijn y = c; 2. lees de eerste coördinaat van het snijpunt af; 3. tabel met x en y, met de gekozen waarde en één ervoor en één erna; 4. kies de x waarvan de **uitkomst** het dichtst bij c ligt.
   - **Wortelvergelijkingen:** √(x + a) = b, uitleg met **inklemmen**.
   - **Veelgemaakte fouten:** − uitkomst vergeten; halveren in plaats van wortel; wortel nemen vergeten; wortel in plaats van kwadraat; verkeerde tiende; alleen het hele getal gegeven; coördinaten omgewisseld; tweede coördinaat fout; niet één waarde ervoor en één erna gegeven (alleen te controleren in de uitlegmodus).
 - **Opgaven Pythagoras:** driehoeken met hoekpuntletters (bijv. driehoek PQR, ∠Q = 90°), wisselende letters en een gedraaide figuur. Getallen: een mix van ongeveer een derde mooie drietallen (heel antwoord) en de rest afronden op 1 decimaal; gegeven zijden zijn hele getallen of hebben 1 decimaal. Eerst alleen kale driehoeken, contextopgaven later.
@@ -211,5 +215,6 @@ Accounts, docentenoverzicht, spelelementen, tijdsdruk, zelf toetsen samenstellen
 ## 14. Nog open
 
 - [ ] Goniometrie voor 3 Havo (docent zoekt uit wat nodig is).
-- [ ] Vergelijkingen klas 3 en 4 (per onderdeel uitleg en fouten met de docent afstemmen).
+- [ ] Vergelijkingen klas 3: inklemmen (alleen de positieve oplossing?), wortelvergelijkingen (altijd heel antwoord? ook een grafiek?), pijlenketting met haakjes (zelfde opgaven als klas 1?).
+- [ ] Vergelijkingen klas 4.
 - [ ] Pakketnaam voor de Play Store.

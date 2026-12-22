@@ -27,7 +27,19 @@ export type EqMistakeCode =
   /** Balance: not divided (x = 15) or divided the wrong way round (x = 3 : 15). */
   | 'EQ_DIVIDE'
   /** Break-even point: the second coordinate given instead of the first. */
-  | 'EQ_SECOND_COORD';
+  | 'EQ_SECOND_COORD'
+  /** Break-even point, both coordinates: given the wrong way round, (29, 5) for (5, 29). */
+  | 'EQ_SWAPPED'
+  /** Break-even point, both coordinates: the first is right, the second is not. */
+  | 'EQ_SECOND_WRONG'
+  /** Quadratic: only one of the two solutions (+ and −) given. */
+  | 'EQ_ONE_SOLUTION'
+  /** Quadratic: halved instead of taking the root (x² = 36, x = 18). */
+  | 'EQ_HALVED'
+  /** Quadratic: root not taken (x² = 25, x = 25). */
+  | 'EQ_NO_ROOT'
+  /** Quadratic: right, but not (correctly) rounded to one decimal. */
+  | 'EQ_ROUNDING';
 
 export type EqMistake = MistakeValue<EqMistakeCode>;
 
@@ -67,7 +79,31 @@ export interface BalanceProblem {
   context: ContextId | null;
   output: string;
   secondCoordinate: number;
+  /** 3rd year: the first and the second coordinate are both asked. */
+  bothCoordinates: boolean;
   mistakes: EqMistake[];
 }
 
-export type EqProblem = ChainProblem | BalanceProblem;
+/**
+ * 3rd year: a·x² + b = c, always with a + and a − solution. 3 Kader: a = 1;
+ * 3 Mavo: a ≥ 2. The answer is whole or rounded to one decimal.
+ */
+export interface QuadraticProblem {
+  topic: 'equations';
+  kind: 'quadratic';
+  level: LevelId;
+  letter: string;
+  a: number;
+  b: number;
+  c: number;
+  /** x² = square. */
+  square: number;
+  /** The positive solution, rounded to one decimal; −answer is the other one. */
+  answer: number;
+  mistakes: EqMistake[];
+}
+
+/** The parts of the 3rd year a student can choose (or everything mixed). */
+export type EqPart = 'balance' | 'breakEven' | 'quadratic';
+
+export type EqProblem = ChainProblem | BalanceProblem | QuadraticProblem;

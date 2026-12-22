@@ -53,6 +53,15 @@ export interface TopicOption {
   choices: { id: string; label(texts: Texts): string }[];
 }
 
+/**
+ * Extra answer fields. The page joins the values with a new line for `check`.
+ * - "more": one field and a button that adds a second one ("Nog een oplossing");
+ * - "point": two fields, "( [ ] , [ ] )".
+ */
+export type AnswerFields =
+  | { kind: 'more'; button: string; label: string }
+  | { kind: 'point'; labels: readonly [string, string]; unreadable: string };
+
 /** The student's choices: option id -> choice id. */
 export type TopicChoices = Record<string, string>;
 
@@ -73,6 +82,8 @@ export interface Topic<Problem, Code extends string = string> {
    * "text" when a minus sign may be needed ("decimal" has none on every phone).
    */
   keyboard?(problem: Problem): 'decimal' | 'text';
+  /** More than one answer field; null or missing: a single field. */
+  answerFields?(problem: Problem, texts: Texts): AnswerFields | null;
   /** The correct answer as shown to the student, e.g. "PR = 6,5 cm". */
   answerText(problem: Problem, texts: Texts): string;
   mistakeName(code: Code, texts: Texts): string;

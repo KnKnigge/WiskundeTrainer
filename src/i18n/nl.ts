@@ -281,6 +281,16 @@ export const nl = {
     title: 'Vergelijkingen oplossen',
     summaryChain: 'Los vergelijkingen op met de pijlenketting.',
     summaryBalance: 'Los vergelijkingen op met de balansmethode.',
+    summaryThirdYear: 'Balansmethode, omslagpunt en kwadratische vergelijkingen.',
+
+    /** Choice before practising (3rd year). */
+    options: {
+      part: 'Wat wil je oefenen?',
+      all: 'Alles door elkaar',
+      balance: 'Balansmethode',
+      breakEven: 'Omslagpunt berekenen',
+      quadratic: 'Kwadratische vergelijkingen',
+    },
     methods: {
       'arrow-chain': 'Pijlenketting',
       balance: 'Balansmethode',
@@ -288,6 +298,14 @@ export const nl = {
 
     solve: (equation: string) => `Los op: ${equation}.`,
     answer: (letter: string, value: string) => `${letter} = ${value}`,
+    /** With non-breaking spaces, so "x ≈ −3,6" stays on one line. */
+    twoSolutions: (letter: string, is: string, plus: string, minus: string) =>
+      `${letter}\u00A0${is}\u00A0${plus} en ${letter}\u00A0${is}\u00A0${minus}`,
+    roundIfNeeded: 'Rond zo nodig af op één decimaal.',
+    addSolution: 'Nog een oplossing',
+    extraAnswerLabel: 'Nog een oplossing',
+    pointLabels: ['Eerste coördinaat', 'Tweede coördinaat'],
+    unreadablePoint: 'Vul beide coördinaten in.',
 
     /** Break-even stories: two formulas, the first coordinate is asked. */
     contexts: {
@@ -326,6 +344,7 @@ export const nl = {
     } satisfies Record<ContextId, { intro: string; nameA: string; nameB: string; legend: string; question: string; unit: string }>,
     formula: (name: string, formula: string) => `${name}: ${formula}`,
     firstCoordinate: 'Dit is de eerste coördinaat van het omslagpunt.',
+    bothCoordinates: 'Bereken het omslagpunt.',
 
     mistakeNames: {
       EQ_ORDER: 'Volgorde niet omgedraaid',
@@ -336,6 +355,12 @@ export const nl = {
       EQ_ADDED_X: 'Letters opgeteld in plaats van weggehaald',
       EQ_DIVIDE: 'Niet of verkeerd gedeeld',
       EQ_SECOND_COORD: 'Tweede coördinaat gegeven',
+      EQ_SWAPPED: 'Coördinaten omgewisseld',
+      EQ_SECOND_WRONG: 'Tweede coördinaat fout',
+      EQ_ONE_SOLUTION: 'De tweede oplossing (+ of −) vergeten',
+      EQ_HALVED: 'Gehalveerd in plaats van de wortel',
+      EQ_NO_ROOT: 'Wortel vergeten',
+      EQ_ROUNDING: 'Niet goed afgerond',
     } satisfies Record<EqMistakeCode, string>,
 
     /** Tips after a wrong answer. PROPOSALS, still to be approved by the teacher. */
@@ -352,6 +377,13 @@ export const nl = {
         `Bijna! Kijk naar je laatste stap: deel door het getal voor de ${letter}. Bij 3${letter} = 15 is ${letter} = 15 : 3.`,
       secondCoord: (letter: string) =>
         `Bijna! Dit is de tweede coördinaat van het omslagpunt. Gevraagd is de eerste coördinaat: de waarde van ${letter}.`,
+      swapped: 'Bijna! Je hebt de coördinaten omgewisseld. De eerste coördinaat komt vooraan.',
+      secondWrong: (letter: string) =>
+        `De eerste coördinaat klopt! Vul die in één van de formules in op de plek van ${letter}. Dan krijg je de tweede coördinaat.`,
+      oneSolution: 'Bijna! Deze oplossing klopt, maar er is er nog één. Denk aan de + en de − uitkomst.',
+      halved: 'Pas op: het omgekeerde van kwadrateren is niet delen door 2, maar worteltrekken.',
+      noRoot: (letter: string) => `Goed op weg! Maar dit is ${letter}². Neem nog de wortel.`,
+      rounding: 'Je zit er heel dicht bij! Rond af op één decimaal.',
       unknownChain: 'Helaas, dat klopt niet. Maak de pijlenketting en reken terug.',
       unknownBalance: 'Helaas, dat klopt niet. Controleer je stappen en probeer het nog een keer.',
     },
@@ -398,8 +430,33 @@ export const nl = {
         left: 'links',
         right: 'rechts',
         fits: 'klopt',
+        point: 'Schrijf het omslagpunt op. De tweede coördinaat is de uitkomst van je controle.',
+        pointLine: 'Het omslagpunt is',
+        wrongPoint: (x: string, y: string) => `De eerste coördinaat is de oplossing (${x}), de tweede is de uitkomst (${y}).`,
         actionLabel: (side: string) => `Bewerking ${side}`,
         numberLabel: 'Getal',
+      },
+      quadratic: {
+        chooseMethod: 'Hoe wil je deze vergelijking oplossen?',
+        chain: 'Pijlenketting',
+        balance: 'Balansmethode',
+        firstArrow: 'Maak de pijlenketting. Wat gebeurt er als eerste met x?',
+        square: 'kwadrateren',
+        /** Label above a short arrow; the soft hyphen allows two lines. */
+        squareArrow: 'kwadra\u00ADteren',
+        timesTwo: '× 2',
+        root: 'wortel',
+        wrongFirstArrow: (equation: string) => `Kijk naar ${equation}. Wat betekent het kleine tweetje bij de x?`,
+        otherArrow: 'Wat gebeurt er daarna? Vul in, bijvoorbeeld × 3 of + 5.',
+        rootBack: 'Hoe ga je terug van kwadrateren?',
+        rootBalance: (square: string) => `Er staat nu x² = ${square}. Hoe krijg je x?`,
+        halve: ': 2',
+        rootOnly: 'alleen √',
+        rootBoth: '√ en −√',
+        wrongHalve: 'Het omgekeerde van kwadrateren is niet delen door 2, maar worteltrekken.',
+        wrongRootOnly: 'Bijna! Een negatief getal in het kwadraat is ook positief. Er zijn dus twee oplossingen.',
+        outcomes: 'Reken beide uitkomsten uit. Rond zo nodig af op één decimaal.',
+        solutions: (solutions: string) => `De oplossingen zijn ${solutions}.`,
       },
     },
   },

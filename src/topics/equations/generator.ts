@@ -1,15 +1,20 @@
 import type { LevelId } from '../../core/levels';
 import { mistakesDistinct } from '../../core/mistake-match';
 import type { Rng } from '../../core/random';
-import { balanceMistakes, chainMistakes } from './diagnose';
+import { roundTo } from '../../core/rounding';
+import type { TopicChoices } from '../../core/topic';
+import { balanceMistakes, chainMistakes, quadraticMistakes } from './diagnose';
 import { apply, solveChain } from './math';
-import type { BalanceProblem, ChainProblem, ChainStep, ContextId, EqProblem } from './types';
+import type { BalanceProblem, ChainProblem, ChainStep, ContextId, EqPart, EqProblem, QuadraticProblem } from './types';
 
 const MAX_ATTEMPTS = 1000;
 
 /** 1st year: arrow chain; 2nd year: balance method and break-even point. */
 export const CHAIN_LEVELS: LevelId[] = ['1-kader', '1-mavo'];
 export const BALANCE_LEVELS: LevelId[] = ['2-kader', '2-mavo'];
+/** 3rd year: the student chooses a part, or everything mixed. */
+export const THIRD_YEAR_LEVELS: LevelId[] = ['3-kader', '3-mavo'];
+export const PARTS: EqPart[] = ['balance', 'breakEven', 'quadratic'];
 
 /** Letters of the balance method change, like in the book. */
 const LETTERS = ['x', 'a', 'p', 'x', 'n', 'b', 'x', 't'];
@@ -43,12 +48,18 @@ function draw<T>(rng: Rng, key: string, items: readonly T[]): T {
   return bag.pop() as T;
 }
 
-export function generateEquation(level: LevelId, rng: Rng): EqProblem {
+export function generateEquation(level: LevelId, rng: Rng, choices: TopicChoices = {}): EqProblem {
   if (CHAIN_LEVELS.includes(level)) return generateChain(level, rng, draw(rng, 'brackets', [false, false, true]));
   if (BALANCE_LEVELS.includes(level)) {
     // Everything mixed (decision of the teacher): per four, two of each.
     const kind = draw(rng, 'kind', ['balance', 'balance', 'breakEven', 'breakEven'] as const);
     return kind === 'balance' ? generateBalance(level, rng) : generateBreakEven(level, rng, draw(rng, 'context', CONTEXT_IDS));
+  }
+  if (THIRD_YEAR_LEVELS.includes(level)) {
+    const part = PARTS.find((p) => p === choices.part) ?? draw(rng, 'part', PARTS);
+    if (part === 'balance') return generateBalance(level, rng);
+    if (part === 'breakEven') return generateBreakEven(level, rng, draw(rng, 'context', CONTEXT_IDS), true);
+    return generateQuadratic(level, rng, draw(rng, 'whole', [true, false]));
   }
   throw new Error(`Equations are not offered at level ${level}`);
 }
@@ -99,13 +110,16 @@ export function generateBalance(level: LevelId, rng: Rng): BalanceProblem {
     if (d === 0 || Math.abs(d) > 60) continue;
     const mistakes = balanceMistakes({ a, b, c, d, kind: 'balance' });
     if (!mistakesDistinct(mistakes, x, 0)) continue;
-    return { topic: 'equations', kind: 'balance', level, letter, a, b, c, d, answer: x, context: null, output: '', secondCoordinate: 0, mistakes };
+    return { topic: 'equations', kind: 'balance', level, letter, a, b, c, d, answer: x, context: null, output: '', secondCoordinate: 0, bothCoordinates: false, mistakes };
   }
   throw new Error('Could not generate a balance equation');
 }
 
-/** 2nd year: the first coordinate of the break-even point of two formulas in a story. */
-export function generateBreakEven(level: LevelId, rng: Rng, context: ContextId): BalanceProblem {
+/**
+ * The break-even point of two formulas in a story. 2nd year: only the first
+ * coordinate; 3rd year (`both`): the first and the second.
+ */
+export function generateBreakEven(level: LevelId, rng: Rng, context: ContextId, both = false): BalanceProblem {
   const ctx = CONTEXTS[context];
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const a = rng.int(...ctx.slope);
@@ -117,12 +131,37 @@ export function generateBreakEven(level: LevelId, rng: Rng, context: ContextId):
     const d = b + k * x;
     if (d < ctx.start[0] || d > ctx.start[1]) continue;
     const y = a * x + b;
-    const mistakes = balanceMistakes({ a, b, c, d, kind: 'breakEven', secondCoordinate: y });
+    const mistakes = balanceMistakes({ a, b, c, d, kind: 'breakEven', secondCoordinate: both ? undefined : y });
+    // Swapped coordinates must be recognisable.
+    if (both && y === x) continue;
     if (!mistakesDistinct(mistakes, x, 0)) continue;
     return {
       topic: 'equations', kind: 'breakEven', level, letter: ctx.input, a, b, c, d, answer: x,
-      context, output: ctx.output, secondCoordinate: y, mistakes,
+      context, output: ctx.output, secondCoordinate: y, bothCoordinates: both, mistakes,
     };
   }
   throw new Error('Could not generate a break-even exercise');
+}
+
+/**
+ * 3rd year: a·x² + b = c. 3 Kader: x² + a = b; 3 Mavo: a number in front of
+ * x². Half of the answers are whole, half are rounded to one decimal.
+ */
+export function generateQuadratic(level: LevelId, rng: Rng, whole: boolean): QuadraticProblem {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const a = level === '3-mavo' ? rng.int(2, 6) : 1;
+    const square = whole ? rng.int(2, 12) ** 2 : rng.int(5, 150);
+    const root = Math.sqrt(square);
+    // Rounded answers look rounded: not √145 ≈ 12,0.
+    if (!whole && Number.isInteger(roundTo(root, 1))) continue;
+    const b = rng.chance(0.4) ? -rng.int(1, 30) : rng.int(1, 40);
+    const c = a * square + b;
+    if (c <= 0 || c > 500) continue;
+    const answer = roundTo(root, 1);
+    const mistakes = quadraticMistakes(square);
+    // x² = 4: halving gives the right answer.
+    if (!mistakesDistinct(mistakes, answer, 1)) continue;
+    return { topic: 'equations', kind: 'quadratic', level, letter: 'x', a, b, c, square, answer, mistakes };
+  }
+  throw new Error('Could not generate a quadratic equation');
 }

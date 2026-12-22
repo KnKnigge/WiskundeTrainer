@@ -11,10 +11,14 @@ export interface ExplainFrame {
   /** The written work, growing line by line. */
   board: HTMLElement;
   setStep(n: number, instruction: string): void;
+  /** A new question within the same step. */
+  ask(instruction: string): void;
   tip(text: string): void;
   clearFeedback(): void;
   /** A "Controleer" button; Enter in any input on the board checks too. */
   checkForm(onCheck: () => void): void;
+  /** Buttons to choose from; a wrong choice shows its tip, the right one runs `next`. */
+  choose(options: { label: string; tip?: string }[], next: (index: number) => void): void;
   finish(): void;
 }
 
@@ -52,6 +56,11 @@ export function explainFrame(
       work.replaceChildren();
       clearFeedback();
     },
+    ask(text) {
+      instruction.textContent = text;
+      work.replaceChildren();
+      clearFeedback();
+    },
     tip(text) {
       feedback.className = 'feedback tip';
       feedback.textContent = text;
@@ -72,6 +81,25 @@ export function explainFrame(
       work.replaceChildren(form);
       board.querySelectorAll('input').forEach((i) => i.setAttribute('form', form.id));
       board.querySelector('input')?.focus();
+    },
+    choose(options, next) {
+      const group = el('div', 'choice eq-choice');
+      options.forEach((option, index) => {
+        const button = el('button', 'btn', option.label);
+        button.type = 'button';
+        button.addEventListener('click', () => {
+          if (option.tip === undefined) {
+            next(index);
+            return;
+          }
+          button.disabled = true;
+          feedback.className = 'feedback tip';
+          feedback.textContent = option.tip;
+        });
+        group.append(button);
+      });
+      work.replaceChildren(group);
+      group.querySelector('button')?.focus();
     },
     finish() {
       work.replaceChildren();

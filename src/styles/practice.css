@@ -121,7 +121,7 @@ input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C24
 /* Equations: balance method, written like the book (actions in colour, arrow down) */
 .eq-board{--act:#B5176B}
 @media (prefers-color-scheme:dark){.eq-board{--act:#F29BC9}}
-.eq-board.balance{display:grid;grid-template-columns:auto auto auto auto;justify-content:start;align-items:center;column-gap:.5rem;row-gap:.3rem;font-size:1.15rem;font-weight:700}
+.eq-board.balance{display:grid;grid-template-columns:auto auto auto auto 1fr;align-items:center;column-gap:.5rem;row-gap:.3rem;font-size:1.15rem;font-weight:700}
 .eq-board .eq-nr{color:var(--ink2);min-width:1rem}
 .eq-board .eq-left{text-align:right;justify-self:end}
 .eq-board .eq-right{justify-self:start}
@@ -138,3 +138,36 @@ input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C24
 .eq-board .eq-left.eq-action{justify-self:end}
 .chain-grid .chain-wide.formula-line,.chain-grid .control .formula-line{font-size:1.05rem}
 .nowrap{white-space:nowrap;display:inline-flex;align-items:center;gap:.3rem}
+
+/* Extra answer fields: "Nog een oplossing" and the point ( [ ] , [ ] ). */
+.add-answer{margin-top:.5rem;font-weight:600}
+.answer-row.extra{margin-top:.5rem}
+.answer-row.point{align-items:center;flex-wrap:wrap;font-size:1.3rem;font-weight:700}
+.answer-row.point input{flex:0 1 5.5rem;width:5.5rem;text-align:center}
+.eq-choice{flex-wrap:wrap}
+.eq-board{margin-bottom:.75rem}
+
+/* Quadratic equations: arrow chain with two or three arrows; the last arrow back splits (√ and −√). */
+.eq-board.chain-grid.quad-three{grid-template-columns:auto auto minmax(3.4rem,1fr) auto minmax(2.6rem,1fr) auto minmax(2.6rem,1fr) auto;column-gap:.2rem;font-size:1rem}
+.eq-board.chain-grid.way-back:is(.quad-two,.quad-three){grid-template-rows:auto 62px auto}
+.quad-three .chain-nr{padding-right:0}
+.quad-three .chain-val{min-width:1.1rem}
+.quad-three .chain-op input.num,.quad-three .chain-val input.num{width:3rem;padding:.35rem .1rem;font-size:1rem}
+.chain-op.word{font-size:.8em;text-align:center;line-height:1.15;white-space:normal}
+.chain-split{position:relative;align-self:start;height:104px;min-width:3.2rem}
+.chain-split svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chain-split span{position:absolute;right:0;font-size:.9em;line-height:1;white-space:nowrap}
+.chain-split .split-up{top:10px}
+.chain-split .split-down{bottom:10px}
+.chain-outcomes{align-self:start;height:104px;display:flex;flex-direction:column;justify-content:space-between}
+.chain-outcomes .chain-val{min-height:44px;display:flex;align-items:center;justify-content:center}
+.eq-board.balance .eq-nr{grid-column:1}
+.balance-split{grid-column:1/-1;max-width:19rem}
+.split-arrows{position:relative;height:50px;color:var(--act)}
+.split-arrows svg{position:absolute;inset:0;width:100%;height:100%}
+.split-arrows span{position:absolute;top:4px}
+.split-outcomes{display:flex;justify-content:space-between;gap:.5rem}
+.split-outcomes>span{display:flex;flex-direction:column;gap:.3rem}
+.eq-board.chain-grid.quad-two{grid-template-columns:auto auto minmax(5rem,1.3fr) auto minmax(3rem,1fr) auto;column-gap:.25rem;font-size:1.1rem}
+.quad-two .chain-op.word{font-size:.75em}
+.quad-two .chain-op input.num,.quad-two .chain-val input.num{width:3.1rem;padding:.35rem .1rem}

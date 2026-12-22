@@ -11,7 +11,7 @@
 import { parseNumber } from '../../core/parse-number';
 import type { Texts } from '../../i18n/nl';
 import { el, markWrong, numberInput } from '../shared/explain-dom';
-import { explainFrame, parts, readOperation } from './explain-frame';
+import { explainFrame, parts, readOperation, type ExplainFrame } from './explain-frame';
 import { apply, INVERSE, num, stepText } from './math';
 import type { ChainProblem, ChainStep } from './types';
 
@@ -27,7 +27,6 @@ export function renderChainExplanation(
   const tx = texts.equations.explain.chain;
   const frame = explainFrame(p, texts, container, intro, TOTAL_STEPS, onDone);
   const { board } = frame;
-  board.classList.add('chain-grid');
   const x = p.letter;
   const result = num(p.result);
   const [first, second] = p.steps;
@@ -37,46 +36,7 @@ export function renderChainExplanation(
   ];
   const between = apply(back[1].op, back[1].n, p.result);
 
-  /** A cell of the grid: row 1 is the chain, row 2 the way back. Columns: nr, value, arrow, value, arrow, value. */
-  const cell = (row: number, column: number, className: string, content?: Node | string) => {
-    const node = el('span', className);
-    if (content !== undefined) node.append(content);
-    node.style.gridRow = String(row);
-    node.style.gridColumn = String(column);
-    board.append(node);
-    return node;
-  };
-  /** A long arrow with the operation (text or input) above it. */
-  const arrow = (row: number, column: number, dir: 'right' | 'left', content: Node | string) => {
-    const node = cell(row, column, `chain-arrow ${dir}`);
-    const op = el('span', 'chain-op');
-    op.append(content);
-    node.append(op, el('span', 'chain-line'));
-    return op;
-  };
-  const opInput = (n: number) => {
-    const input = numberInput(tx.stepLabel(n), 'text');
-    input.classList.add('op');
-    return input;
-  };
-  const valueInput = () => numberInput(tx.numberLabel);
-  const same = (typed: string, step: ChainStep) => {
-    const read = readOperation(typed);
-    return read !== null && !read.letter && read.op === step.op && read.n === step.n;
-  };
-  /** Check one input; on success it becomes text and `next` runs. */
-  const checkOne = (input: HTMLInputElement, ok: (value: string) => boolean, shown: string, wrongTip: () => string, next: () => void) => {
-    frame.checkForm(() => {
-      if (!ok(input.value)) {
-        markWrong(input);
-        frame.tip(wrongTip());
-        return;
-      }
-      input.replaceWith(shown);
-      next();
-    });
-  };
-  const isNumber = (expected: number) => (value: string) => parseNumber(value) === expected;
+  const { cell, arrow, opInput, valueInput, same, checkOne, isNumber } = chainTools(frame, texts);
 
   stepMake();
 
@@ -196,4 +156,54 @@ export function renderChainExplanation(
       frame.finish();
     });
   }
+}
+
+/** The boxes and arrows of an arrow chain; also used for quadratic equations. */
+export function chainTools(frame: ExplainFrame, texts: Texts) {
+  const tx = texts.equations.explain.chain;
+  const { board } = frame;
+  board.classList.add('chain-grid');
+
+  /** A cell of the grid: row 1 is the chain, row 2 the way back. Columns: nr, value, arrow, value, arrow, value. */
+  const cell = (row: number, column: number, className: string, content?: Node | string) => {
+    const node = el('span', className);
+    if (content !== undefined) node.append(content);
+    node.style.gridRow = String(row);
+    node.style.gridColumn = String(column);
+    board.append(node);
+    return node;
+  };
+  /** A long arrow with the operation (text or input) above it. */
+  const arrow = (row: number, column: number, dir: 'right' | 'left', content: Node | string) => {
+    const node = cell(row, column, `chain-arrow ${dir}`);
+    const op = el('span', 'chain-op');
+    op.append(content);
+    node.append(op, el('span', 'chain-line'));
+    return op;
+  };
+  const opInput = (n: number) => {
+    const input = numberInput(tx.stepLabel(n), 'text');
+    input.classList.add('op');
+    return input;
+  };
+  const valueInput = () => numberInput(tx.numberLabel);
+  const same = (typed: string, step: ChainStep) => {
+    const read = readOperation(typed);
+    return read !== null && !read.letter && read.op === step.op && read.n === step.n;
+  };
+  /** Check one input; on success it becomes text and `next` runs. */
+  const checkOne = (input: HTMLInputElement, ok: (value: string) => boolean, shown: string, wrongTip: () => string, next: () => void) => {
+    frame.checkForm(() => {
+      if (!ok(input.value)) {
+        markWrong(input);
+        frame.tip(wrongTip());
+        return;
+      }
+      input.replaceWith(shown);
+      next();
+    });
+  };
+  const isNumber = (expected: number) => (value: string) => parseNumber(value) === expected;
+
+  return { cell, arrow, opInput, valueInput, same, checkOne, isNumber };
 }

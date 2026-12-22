@@ -3,8 +3,9 @@
  * that belong to the mistakes are calculated beforehand, in order of priority.
  */
 import { matchMistake } from '../../core/mistake-match';
+import { nearlyEqual } from '../../core/rounding';
 import { INVERSE, apply, solveChain } from './math';
-import type { BalanceProblem, ChainStep, EqMistake, EqMistakeCode, EqProblem } from './types';
+import type { BalanceProblem, ChainStep, EqMistake, EqMistakeCode, EqProblem, QuadraticProblem } from './types';
 
 export function chainMistakes(steps: [ChainStep, ChainStep], brackets: boolean, result: number): EqMistake[] {
   const [first, second] = steps;
@@ -39,6 +40,32 @@ export function balanceMistakes(p: Pick<BalanceProblem, 'a' | 'b' | 'c' | 'd' | 
     mistakes.push({ code: 'EQ_SECOND_COORD', value: p.secondCoordinate });
   }
   return mistakes;
+}
+
+/** a·x² + b = c, so x² = square: halved instead of the root, or no root at all. */
+export function quadraticMistakes(square: number): EqMistake[] {
+  return [
+    { code: 'EQ_HALVED', value: square / 2 },
+    { code: 'EQ_NO_ROOT', value: square },
+  ];
+}
+
+/** Quadratic: `values` are all solutions the student gave (at least one is wrong or missing). */
+export function diagnoseQuadratic(p: QuadraticProblem, values: { value: number; decimals: number }[]): EqMistakeCode | null {
+  const wrong = values.filter((v) => !nearlyEqual(Math.abs(v.value), p.answer));
+  if (wrong.length === 0) return 'EQ_ONE_SOLUTION';
+  // The sign does not matter here: 18 and −18 are the same mistake.
+  const first = wrong[0];
+  const known = matchMistake(p.mistakes, Math.abs(first.value), first.decimals);
+  if (known) return known;
+  return matchMistake([{ code: 'EQ_ROUNDING', value: Math.sqrt(p.square) }], Math.abs(first.value), first.decimals);
+}
+
+/** Break-even point with both coordinates. */
+export function diagnosePoint(p: BalanceProblem, x: number, y: number, typedDecimals: number): EqMistakeCode | null {
+  if (nearlyEqual(x, p.secondCoordinate) && nearlyEqual(y, p.answer)) return 'EQ_SWAPPED';
+  if (nearlyEqual(x, p.answer)) return 'EQ_SECOND_WRONG';
+  return matchMistake(p.mistakes, x, typedDecimals);
 }
 
 export { solveChain };

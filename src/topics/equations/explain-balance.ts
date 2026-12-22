@@ -7,13 +7,15 @@
  * 3. Divide by the number in front of the letter → : −6 → a = 8
  * 4. Check: fill in the solution left and right.
  * Break-even point: first a step to set the two formulas equal.
+ * 3rd year: at the end a step to write down both coordinates.
  * Texts: texts.equations.explain.balance.
  */
 import { parseNumber } from '../../core/parse-number';
 import type { Texts } from '../../i18n/nl';
 import { el, markWrong, numberInput } from '../shared/explain-dom';
-import { explainFrame, parts, readOperation, type Part } from './explain-frame';
+import { explainFrame, parts, readOperation, type ExplainFrame, type Part } from './explain-frame';
 import { action, linear, num, plusConstant, term } from './math';
+import { pointText } from './text';
 import type { BalanceProblem } from './types';
 
 export function renderBalanceExplanation(
@@ -26,83 +28,13 @@ export function renderBalanceExplanation(
   const tx = texts.equations.explain.balance;
   const equate = p.kind === 'breakEven';
   const offset = equate ? 1 : 0;
-  const frame = explainFrame(p, texts, container, intro, 4 + offset, onDone);
+  const frame = explainFrame(p, texts, container, intro, 4 + offset + (p.bothCoordinates ? 1 : 0), onDone);
   const { board } = frame;
   const { a, b, c, d, letter } = p;
   const k = a - c;
   const r = d - b;
   const x = p.answer;
-  board.classList.add('balance');
-
-  /** One line of the grid: number, left side, "=", right side. */
-  const gridRow = (nr: string, left: Part[], middle: string, right: Part[], className = 'eq-row') => {
-    const cells = [el('span', 'eq-nr', nr), el('span', 'eq-left'), el('span', 'eq-is', middle), el('span', 'eq-right')];
-    cells[1].append(...parts(left));
-    cells[2].textContent = middle;
-    cells[3].append(...parts(right));
-    for (const cell of cells) cell.classList.add(className);
-    board.append(...cells);
-    return cells;
-  };
-  const numInput = (label: string) => numberInput(label, 'text');
-  const actionInput = (side: string) => {
-    const input = numberInput(tx.actionLabel(side), 'text');
-    input.classList.add('op');
-    return input;
-  };
-  const readValue = (input: HTMLInputElement) => parseNumber(input.value);
-
-  /**
-   * An action row: the same operation on both sides, with an arrow down.
-   * When it is right, the inputs become text and `next` runs.
-   */
-  function actionRow(n: number, expected: { op: '+' | '−' | ':'; n: number; letter: string }, wrongTip: string, next: () => void): void {
-    const inputs = [actionInput(tx.left), actionInput(tx.right)];
-    const [, left, , right] = gridRow(String(n), [inputs[0], '↓'], '', [inputs[1], '↓'], 'eq-action');
-    frame.checkForm(() => {
-      const read = inputs.map((i) => readOperation(i.value, letter));
-      const ok = read.map((o) => o !== null && o.op === expected.op && o.n === expected.n && o.letter === (expected.letter || ''));
-      if (ok.every(Boolean)) {
-        const text = action(expected.op, expected.n, expected.letter);
-        left.replaceChildren(...parts([text, '↓']));
-        right.replaceChildren(...parts([text, '↓']));
-        next();
-        return;
-      }
-      inputs.forEach((input, i) => !ok[i] && input.classList.add('wrong'));
-      markWrong(inputs[ok[0] ? 1 : 0]);
-      if (read.some((o) => o === null)) frame.tip(tx.unreadableAction);
-      else if (ok.some(Boolean)) frame.tip(tx.sameBothSides);
-      else frame.tip(wrongTip);
-    });
-  }
-
-  /** New equation with some numbers to fill in; when right, they become text. */
-  function fillIn(cellsOf: (slot: (value: number, label?: string) => Part) => [Part[], Part[]], hints: string[], next: () => void): void {
-    frame.setStep(currentStep, tx.newNumbers);
-    const slots: { input: HTMLInputElement; value: number; hint: string }[] = [];
-    const slot = (value: number, label: string = tx.numberLabel) => {
-      const input = numInput(label);
-      slots.push({ input, value, hint: hints[slots.length] ?? '' });
-      return input;
-    };
-    const [left, right] = cellsOf(slot);
-    gridRow('', left, '=', right);
-    frame.checkForm(() => {
-      const wrong = slots.filter((s) => readValue(s.input) !== s.value);
-      if (wrong.length > 0) {
-        wrong.forEach((s) => s.input.classList.add('wrong'));
-        markWrong(wrong[0].input);
-        frame.tip(wrong[0].hint);
-        return;
-      }
-      // The filled-in numbers become plain text: "2b + 13", not "2 b + 13".
-      const cells = new Set(slots.map((s) => s.input.parentElement!));
-      for (const s of slots) s.input.replaceWith(num(s.value));
-      cells.forEach((cell) => (cell.textContent = cell.textContent));
-      next();
-    });
-  }
+  const { gridRow, numInput, readValue, actionRow, fillIn } = balanceTools(frame, letter, texts);
 
   let currentStep = 1;
   if (equate) stepEquate();
@@ -195,7 +127,110 @@ export function renderBalanceExplanation(
       for (const line of lines) line.input.replaceWith(num(value));
       const fits = el('span', 'fits', tx.fits);
       control.lastElementChild!.append(fits);
+      if (p.bothCoordinates) stepPoint();
+      else frame.finish();
+    });
+  }
+
+  // --- 5. 3rd year: write down the break-even point -------------------------
+  function stepPoint(): void {
+    frame.setStep(5 + offset, tx.point);
+    const inputs = texts.equations.pointLabels.map((label) => numInput(label));
+    const point = el('span', 'nowrap');
+    point.append('(', inputs[0], ',', inputs[1], ')');
+    const line = el('p', 'formula-line solution');
+    line.append(...parts([tx.pointLine, point]));
+    board.append(line);
+    frame.checkForm(() => {
+      const values = [x, p.secondCoordinate];
+      const wrong = inputs.filter((input, i) => readValue(input) !== values[i]);
+      if (wrong.length > 0) {
+        wrong.forEach((input) => input.classList.add('wrong'));
+        markWrong(wrong[0]);
+        frame.tip(tx.wrongPoint(num(x), num(p.secondCoordinate)));
+        return;
+      }
+      point.replaceChildren(pointText(p));
       frame.finish();
     });
   }
+}
+
+/** The lines of the balance method; also used for quadratic equations. */
+export function balanceTools(frame: ExplainFrame, letter: string, texts: Texts) {
+  const tx = texts.equations.explain.balance;
+  const { board } = frame;
+  board.classList.add('balance');
+
+  /** One line of the grid: number, left side, "=", right side. */
+  const gridRow = (nr: string, left: Part[], middle: string, right: Part[], className = 'eq-row') => {
+    const cells = [el('span', 'eq-nr', nr), el('span', 'eq-left'), el('span', 'eq-is', middle), el('span', 'eq-right')];
+    cells[1].append(...parts(left));
+    cells[2].textContent = middle;
+    cells[3].append(...parts(right));
+    for (const cell of cells) cell.classList.add(className);
+    board.append(...cells);
+    return cells;
+  };
+  const numInput = (label: string) => numberInput(label, 'text');
+  const actionInput = (side: string) => {
+    const input = numberInput(tx.actionLabel(side), 'text');
+    input.classList.add('op');
+    return input;
+  };
+  const readValue = (input: HTMLInputElement) => parseNumber(input.value);
+
+  /**
+   * An action row: the same operation on both sides, with an arrow down.
+   * When it is right, the inputs become text and `next` runs.
+   */
+  function actionRow(n: number, expected: { op: '+' | '−' | ':'; n: number; letter: string }, wrongTip: string, next: () => void): void {
+    const inputs = [actionInput(tx.left), actionInput(tx.right)];
+    const [, left, , right] = gridRow(String(n), [inputs[0], '↓'], '', [inputs[1], '↓'], 'eq-action');
+    frame.checkForm(() => {
+      const read = inputs.map((i) => readOperation(i.value, letter));
+      const ok = read.map((o) => o !== null && o.op === expected.op && o.n === expected.n && o.letter === (expected.letter || ''));
+      if (ok.every(Boolean)) {
+        const text = action(expected.op, expected.n, expected.letter);
+        left.replaceChildren(...parts([text, '↓']));
+        right.replaceChildren(...parts([text, '↓']));
+        next();
+        return;
+      }
+      inputs.forEach((input, i) => !ok[i] && input.classList.add('wrong'));
+      markWrong(inputs[ok[0] ? 1 : 0]);
+      if (read.some((o) => o === null)) frame.tip(tx.unreadableAction);
+      else if (ok.some(Boolean)) frame.tip(tx.sameBothSides);
+      else frame.tip(wrongTip);
+    });
+  }
+
+  /** New equation with some numbers to fill in; when right, they become text. */
+  function fillIn(cellsOf: (slot: (value: number, label?: string) => Part) => [Part[], Part[]], hints: string[], next: () => void): void {
+    frame.ask(tx.newNumbers);
+    const slots: { input: HTMLInputElement; value: number; hint: string }[] = [];
+    const slot = (value: number, label: string = tx.numberLabel) => {
+      const input = numInput(label);
+      slots.push({ input, value, hint: hints[slots.length] ?? '' });
+      return input;
+    };
+    const [left, right] = cellsOf(slot);
+    gridRow('', left, '=', right);
+    frame.checkForm(() => {
+      const wrong = slots.filter((s) => readValue(s.input) !== s.value);
+      if (wrong.length > 0) {
+        wrong.forEach((s) => s.input.classList.add('wrong'));
+        markWrong(wrong[0].input);
+        frame.tip(wrong[0].hint);
+        return;
+      }
+      // The filled-in numbers become plain text: "2b + 13", not "2 b + 13".
+      const cells = new Set(slots.map((s) => s.input.parentElement!));
+      for (const s of slots) s.input.replaceWith(num(s.value));
+      cells.forEach((cell) => (cell.textContent = cell.textContent));
+      next();
+    });
+  }
+
+  return { gridRow, numInput, readValue, actionRow, fillIn };
 }

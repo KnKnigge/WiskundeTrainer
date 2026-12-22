@@ -24,6 +24,18 @@ export function equationFeedback(p: EqProblem, mistake: EqMistakeCode | null, te
       return tips.divide(p.letter);
     case 'EQ_SECOND_COORD':
       return tips.secondCoord(p.letter);
+    case 'EQ_SWAPPED':
+      return tips.swapped;
+    case 'EQ_SECOND_WRONG':
+      return tips.secondWrong(p.letter);
+    case 'EQ_ONE_SOLUTION':
+      return tips.oneSolution;
+    case 'EQ_HALVED':
+      return tips.halved;
+    case 'EQ_NO_ROOT':
+      return tips.noRoot(p.letter);
+    case 'EQ_ROUNDING':
+      return tips.rounding;
     case null:
       return p.kind === 'chain' ? tips.unknownChain : tips.unknownBalance;
   }

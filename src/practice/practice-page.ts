@@ -97,15 +97,44 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
     form.noValidate = true;
     const label = el('label', '', t.answerLabel);
     label.htmlFor = 'answer';
-    const input = el('input');
-    Object.assign(input, { id: 'answer', type: 'text', inputMode: topic.keyboard?.(problem) ?? 'decimal', autocomplete: 'off' });
-    input.setAttribute('enterkeyhint', 'done');
-    input.spellcheck = false;
+    const answerInput = (id: string, ariaLabel = '') => {
+      const field = el('input');
+      Object.assign(field, { id, type: 'text', inputMode: topic.keyboard?.(problem) ?? 'decimal', autocomplete: 'off' });
+      field.setAttribute('enterkeyhint', 'done');
+      if (ariaLabel) field.setAttribute('aria-label', ariaLabel);
+      field.spellcheck = false;
+      return field;
+    };
+    const fields = topic.answerFields?.(problem, nl) ?? null;
+    const input = answerInput('answer', fields?.kind === 'point' ? fields.labels[0] : '');
+    const inputs = [input];
     const checkButton = el('button', 'btn primary', t.check);
     checkButton.type = 'submit';
     const row = el('div', 'answer-row');
-    row.append(input, checkButton);
+    if (fields?.kind === 'point') {
+      const second = answerInput('answer-2', fields.labels[1]);
+      inputs.push(second);
+      row.classList.add('point');
+      row.append(el('span', '', '('), input, el('span', '', ','), second, el('span', '', ')'), checkButton);
+    } else {
+      row.append(input, checkButton);
+    }
     form.append(label, row);
+    // "Nog een oplossing": always offered, so it does not give away how many there are.
+    let addButton: HTMLButtonElement | null = null;
+    if (fields?.kind === 'more') {
+      addButton = el('button', 'btn add-answer', `+ ${fields.button}`);
+      addButton.type = 'button';
+      addButton.addEventListener('click', () => {
+        const second = answerInput('answer-2', fields.label);
+        inputs.push(second);
+        const extraRow = el('div', 'answer-row extra');
+        extraRow.append(second);
+        addButton!.replaceWith(extraRow);
+        second.focus();
+      });
+      form.append(addButton);
+    }
     card.append(form);
 
     const feedback = el('div', 'feedback');
@@ -134,7 +163,8 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
 
     /** End of the exercise. Offer the explanation only after a wrong answer. */
     const finish = (offerExplanation: boolean) => {
-      input.disabled = true;
+      inputs.forEach((i) => (i.disabled = true));
+      if (addButton) addButton.hidden = true;
       checkButton.disabled = true;
       explainButton.hidden = !offerExplanation;
       explainButton.textContent = t.explainThis;
@@ -145,10 +175,10 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       if (session.done) return;
-      const outcome = session.submit(input.value);
+      const outcome = session.submit(inputs.map((i) => i.value).join('\n'));
       switch (outcome.kind) {
         case 'unreadable':
-          show('tip', t.unreadable);
+          show('tip', fields?.kind === 'point' ? fields.unreadable : t.unreadable);
           input.focus();
           break;
         case 'correct':
