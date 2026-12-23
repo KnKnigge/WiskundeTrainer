@@ -5,6 +5,8 @@
 import type { LevelId, Track } from '../core/levels';
 import type { ContextId, EqMistakeCode, StoryId } from '../topics/equations/types';
 import type { GonioMistakeCode } from '../topics/goniometry/types';
+import type { OrderMistake } from '../topics/numbers/expression';
+import type { NumMistakeCode, NumProblem } from '../topics/numbers/types';
 import type { MistakeCode } from '../topics/pythagoras/types';
 
 export const nl = {
@@ -51,7 +53,7 @@ export const nl = {
     more: 'Meer volgt',
     moreHint: 'Er komen later nog meer onderwerpen bij.',
     version:
-      'Versie 0.17. Pythagoras, goniometrie en vergelijkingen kun je al oefenen, de andere onderwerpen volgen.',
+      'Versie 0.18. Rekenen met getallen, Pythagoras, goniometrie en vergelijkingen kun je al oefenen, de andere onderwerpen volgen.',
     chooseLevelFirst: 'Kies eerst jouw niveau',
     chooseLevelHint: 'Tik hierboven op Kader, Mavo of Havo en kies je leerjaar.',
     /** Aria label of the year list, e.g. "Leerjaar Mavo". */
@@ -304,6 +306,145 @@ export const nl = {
     title: 'Ontbinden in factoren',
     summary: 'Schrijf een som of kwadraat als product.',
   },
+  /** Rekenen met getallen (1 Mavo and 1 Havo). Tips and explanation: PROPOSALS, steps chosen by the teacher. */
+  numbers: {
+    title: 'Rekenen met getallen',
+    summary: 'Tussenstapjes, breuken, decimale getallen en afronden.',
+    summaryHavo: 'Tussenstapjes, machten, breuken, procenten en afronden.',
+    methods: { steps: 'Stap voor stap' },
+    options: {
+      label: 'Wat wil je oefenen?',
+      all: 'Alles door elkaar',
+      steps: 'Rekenen met tussenstapjes',
+      decimals: 'Breuken en decimale getallen',
+      rounding: 'Afronden',
+      part: 'Deel van een hoeveelheid',
+      addFractions: 'Rekenen met breuken: + en −',
+      multiplyFractions: 'Rekenen met breuken: ×',
+      percent: 'Procenten en breuken',
+    },
+
+    calculate: (expression: string) => `Bereken ${expression}.`,
+    simplify: 'Vereenvoudig de breuk zo ver mogelijk en haal de helen eruit.',
+    simplifyOnly: 'Vereenvoudig de breuk zo ver mogelijk.',
+    asDecimal: (value: string) => `Schrijf ${value} als decimaal getal.`,
+    asFraction: (value: string) => `Schrijf ${value} als breuk.`,
+    complete: 'Vul het juiste getal in op de puntjes.',
+    round: (value: string, decimals: number) => `Rond ${value} af op ${['', 'één decimaal', 'twee decimalen', 'drie decimalen'][decimals]}.`,
+    part: (fraction: string, amount: string) => `Bereken ${fraction} deel van ${amount}.`,
+    /** Behind "Jouw antwoord" when a fraction is asked. */
+    fractionExample: '(typ een breuk zo: 3/4 of 1 3/4)',
+    unreadableFraction: 'Vul een breuk in, bijvoorbeeld 3/4 of 1 3/4.',
+
+    mistakeNames: {
+      NUM_ORDER: 'Verkeerde volgorde van de bewerkingen',
+      NUM_POWER: 'Macht als keersom gerekend',
+      NUM_ROUNDING: 'Niet goed afgerond',
+      NUM_DECIMALS: 'Verkeerd aantal decimalen',
+      NUM_PART_HALF: 'Alleen gedeeld door de noemer',
+      NUM_PART_SWAPPED: 'Teller en noemer omgewisseld',
+      NUM_NOT_SIMPLE: 'Breuk niet helemaal vereenvoudigd',
+      NUM_TOPS_BOTTOMS: 'Niet gelijknamig gemaakt',
+      NUM_WHOLES: 'Helen en breuken los vermenigvuldigd',
+      NUM_PLACE: 'Verkeerde plaats achter de komma',
+    } satisfies Record<NumMistakeCode, string>,
+
+    tips: {
+      order: 'Let op de volgorde: eerst tussen haakjes, dan × en ÷ van links naar rechts, dan + en − van links naar rechts.',
+      orderPowers: 'Let op de volgorde: eerst tussen haakjes, dan machten, dan × en ÷ van links naar rechts, dan + en − van links naar rechts.',
+      power: (exponent: number) =>
+        exponent === 3 ? 'Pas op: 5³ is niet 5 × 3, maar 5 × 5 × 5. Reken je machten nog eens na.' : 'Pas op: 5² is niet 5 × 2, maar 5 × 5. Reken je machten nog eens na.',
+      rounding: (deciding: number) =>
+        `Bijna! Kijk naar de ${['', 'eerste', 'tweede', 'derde', 'vierde'][deciding]} decimaal. Is die 5 of hoger, dan gaat het cijfer ervoor één omhoog. Anders blijft het gelijk.`,
+      decimals: (decimals: number) => `Let op het aantal decimalen: er moeten precies ${decimals} ${decimals === 1 ? 'cijfer' : 'cijfers'} achter de komma staan.`,
+      partHalf: 'Goed begin! Je hebt gedeeld door de noemer. Doe het nu nog keer de teller.',
+      partSwapped: 'Je hebt de teller en de noemer omgewisseld. Deel door de noemer (onder de streep) en doe keer de teller (boven de streep).',
+      notSimple: 'Bijna! De waarde klopt, maar het kan nog eenvoudiger. Deel teller en noemer door hetzelfde getal, en haal de helen eruit.',
+      topsBottoms: 'Let op: je mag de noemers niet bij elkaar optellen of van elkaar afhalen. Maak de breuken eerst gelijknamig.',
+      wholes: 'Pas op: je mag de helen en de breuken niet los vermenigvuldigen. Zet eerst de helen in de breuk.',
+      place: 'Kijk nog eens naar de plaats achter de komma: tienden, honderdsten of duizendsten.',
+      placePercent: 'Let op: procent betekent honderdsten. Dus 4% is 4 van de 100.',
+      unknown: {
+        steps: 'Helaas, dat klopt niet. Schrijf de tussenstapjes op en doe één bewerking per keer.',
+        fractions: 'Helaas, dat klopt niet. Schrijf je tussenstappen op en reken ze na.',
+        toDecimal: 'Helaas, dat klopt niet. Kijk hoeveel nullen de noemer heeft.',
+        complete: 'Helaas, dat klopt niet. Doe de teller keer hetzelfde getal als de noemer.',
+        toFraction: 'Helaas, dat klopt niet. Kijk hoeveel cijfers er achter de komma staan.',
+        round: 'Helaas, dat klopt niet. Kijk één decimaal verder dan gevraagd.',
+        part: 'Helaas, dat klopt niet. Deel door de noemer en doe keer de teller.',
+        percent: 'Helaas, dat klopt niet. Procent betekent honderdsten.',
+      } satisfies Record<NumProblem['kind'], string>,
+    },
+
+    explain: {
+      step: (n: number, total?: number) => (total ? `Stap ${n} van ${total}` : `Stap ${n}`),
+      numberLabel: 'Getal',
+      outcome: 'Uitkomst',
+      numerator: 'Teller',
+      denominator: 'Noemer',
+      wholes: 'Helen',
+      calcHint: (sum: string) => `Reken het nog eens na: ${sum} = …`,
+
+      tapFirst: 'Welke bewerking doe je nu als eerste? Tik erop.',
+      tapLabel: (operation: string) => `Eerst ${operation}`,
+      orderTips: {
+        brackets: 'Kijk nog eens goed: wat tussen haakjes staat, gaat altijd voor.',
+        powers: 'Machten gaan voor × en ÷ en voor + en −.',
+        timesFirst: '× en ÷ gaan voor + en −.',
+        leftToRight: 'Deze twee bewerkingen gaan van links naar rechts. Begin met de linker.',
+      } satisfies Record<OrderMistake, string>,
+      calculate: (operation: string) => `Reken uit: ${operation}.`,
+      powerHint: (power: string, product: string) => `Reken het nog eens na: ${power} = ${product} = …`,
+      oneAtATime: 'Je doet twee bewerkingen tegelijk. Doe er één per keer.',
+
+      tapDigit: (decimals: number) => `Je rondt af op ${decimals} ${decimals === 1 ? 'decimaal' : 'decimalen'}. Naar welk cijfer moet je kijken? Tik erop.`,
+      digitLabel: (place: number, digit: string) => `Decimaal ${place}: ${digit}`,
+      wrongDigit: (decimals: number) => `Kijk één decimaal verder dan gevraagd. Je rondt af op ${decimals} ${decimals === 1 ? 'decimaal' : 'decimalen'}.`,
+      roundFill: (decimals: number) => `Vul het afgeronde getal verder in, tot en met decimaal ${decimals}.`,
+      roundRule: (place: number, digit: string) =>
+        `De ${['', 'eerste', 'tweede', 'derde', 'vierde'][place]} decimaal is ${digit}. ${Number(digit) >= 5 ? 'Dat is 5 of hoger, dus het cijfer ervoor gaat één omhoog.' : 'Dat is lager dan 5, dus het cijfer ervoor blijft gelijk.'}`,
+
+      partFill: 'Deel door de noemer en doe keer de teller. Vul in.',
+      partOf: (amount: string) => `deel van ${amount}`,
+      partHint: 'De noemer staat onder de streep, de teller erboven.',
+
+      countZeros: (bottom: string) => `Hoeveel nullen heeft ${bottom}?`,
+      zerosLine: (bottom: string) => `Nullen in ${bottom}:`,
+      wrongZeros: (bottom: string) => `Tel de nullen in ${bottom}.`,
+      decimalPlaces: (places: number) => `Er ${places === 1 ? 'komt 1 cijfer' : `komen ${places} cijfers`} achter de komma. Schrijf het decimale getal op.`,
+      wrongPlaces: (places: number) => `Er ${places === 1 ? 'moet 1 cijfer' : `moeten ${places} cijfers`} achter de komma staan. Vul zo nodig nullen aan direct na de komma.`,
+      timesHowMuch: (from: number, to: number) => `Keer hoeveel ga je van ${from} naar ${to}?`,
+      sameTimes: (times: number) => `Doe de teller ook keer ${times}.`,
+      overTen: (places: number) => `Er ${places === 1 ? 'staat 1 cijfer' : `staan ${places} cijfers`} achter de komma. Schrijf het als breuk met 10, 100 of 1000 onder de streep.`,
+      wrongOverTen: (places: number, bottom: string) => `Bij ${places} ${places === 1 ? 'cijfer' : 'cijfers'} achter de komma komt er ${bottom} onder de streep. De cijfers achter de komma komen erboven.`,
+      percentMeans: 'Procent betekent honderdsten. Schrijf het als breuk.',
+      wrongPercent: 'Het percentage komt boven de streep en 100 eronder.',
+
+      simplify: 'Vereenvoudig de breuk zo ver mogelijk.',
+      simplifyMore: 'Goed! Maar de breuk kan nog eenvoudiger.',
+      notSmaller: 'De waarde klopt, maar de breuk is niet eenvoudiger geworden. Deel teller en noemer door hetzelfde getal.',
+      wrongSimplify: (fraction: string) => `Deel de teller en de noemer van ${fraction} door hetzelfde getal.`,
+
+      commonDenominator: (a: number, b: number) => `Maak de breuken gelijknamig. Welke noemer past bij ${a} én bij ${b}?`,
+      newDenominator: 'Nieuwe noemer:',
+      wrongDenominator: (a: number, b: number) => `Zoek een getal dat in de tafel van ${a} én in de tafel van ${b} zit.`,
+      newNumerators: 'Vul de nieuwe tellers in.',
+      wrongNumerator: (from: number, to: number, top: number) => `Van ${from} naar ${to} is keer ${to / from}. Doe de teller ${top} ook keer ${to / from}.`,
+      exchange: (first: string, second: string) => `${first} − ${second} kan niet. Wissel één hele in.`,
+      wrongExchange: (d: number) => `Haal één hele weg. Die hele is ${d}\u2044${d}: tel ${d} op bij de teller.`,
+      addApart: 'Tel de helen bij elkaar op en de tellers bij elkaar op. De noemer blijft gelijk.',
+      subtractApart: 'Haal de helen van elkaar af en de tellers van elkaar af. De noemer blijft gelijk.',
+      addTops: 'Tel de tellers bij elkaar op. De noemer blijft gelijk.',
+      subtractTops: 'Haal de tellers van elkaar af. De noemer blijft gelijk.',
+      sameDenominator: 'De noemer blijft gelijk: die tel je niet op en haal je niet af.',
+      wholesIn: 'Zet eerst de helen in de breuk.',
+      wrongWholesIn: (fraction: string, whole: number, n: number, d: number) => `Bij ${fraction}: de teller wordt ${whole} × ${d} + ${n}. De noemer blijft ${d}.`,
+      multiply: 'Doe teller × teller en noemer × noemer.',
+      wholesOut: 'Haal de helen eruit.',
+      wrongWholesOut: (n: number, d: number) => `Hoe vaak past ${d} in ${n}? Dat zijn helen. Wat overblijft, is de teller.`,
+    },
+  },
+
   equations: {
     title: 'Vergelijkingen oplossen',
     /** Havo. */

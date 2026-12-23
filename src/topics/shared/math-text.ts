@@ -8,7 +8,7 @@ export const SLASH = '\u2044';
 export const JOIN = '\u2064';
 
 const GLYPHS: Record<string, [string, string]> = { '½': ['1', '2'], '¼': ['1', '4'], '¾': ['3', '4'], '⅓': ['1', '3'], '⅔': ['2', '3'] };
-const FRACTION = new RegExp(`${JOIN}?(?:([½¼¾⅓⅔])|(\\d+)${SLASH}(\\d+))`, 'g');
+const FRACTION = new RegExp(`${JOIN}?(?:([½¼¾⅓⅔])|(\\d+|…)${SLASH}(\\d+))`, 'g');
 
 /** Put text in a node; every fraction gets its numerator above its denominator. */
 export function fillText(node: Element, text: string): void {

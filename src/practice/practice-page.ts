@@ -136,6 +136,7 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
     const row = el('div', 'answer-row');
     row.append(input, checkButton);
     form.append(label);
+    if (fields?.kind === 'fraction') label.append(el('span', 'example', ` ${fields.example}`));
     // Inequality: choose the sign with a button (hard to find on a phone).
     let sign = '';
     const signButtons: HTMLButtonElement[] = [];

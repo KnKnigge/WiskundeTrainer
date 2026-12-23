@@ -57,6 +57,11 @@ button.row:hover,a.row:hover{background:color-mix(in srgb,var(--hl) 25%,transpar
 
   <h2>{{home.topics}}</h2>
   <div class="list">
+    <a class="row" href="oefenen?onderwerp=getallen" data-topic-id="getallen" hidden>
+      <svg class="ico" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 14 H18 M13 9 V19 M27 14 H36 M9 27 L17 35 M17 27 L9 35 M27 31 H36"/><path d="M31.5 26.5 V26.6 M31.5 35.4 V35.5" stroke-width="3.5"/></svg>
+      <span class="txt"><strong>{{numbers.title}}</strong><span>{{numbers.summary}}</span></span>
+      <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg>
+    </a>
     <a class="row" href="oefenen?onderwerp=pythagoras" data-topic-id="pythagoras" hidden>
       <svg class="ico" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><polygon points="8,36 36,36 8,10"/><polyline points="8,28 16,28 16,36"/></svg>
       <span class="txt"><strong>{{pythagoras.title}}</strong><span>{{pythagoras.summary}}</span></span>
