@@ -20,7 +20,7 @@ const partOption = (level: LevelId): TopicOption => ({
   choices: (['all', ...partsOf(level)] as const).map((id) => ({ id, label: (t) => t.numbers.options[id] })),
 });
 
-/** Rekenen met getallen: 1 Mavo and 1 Havo (decisions of the teacher, 23 Dec 2026). */
+/** Rekenen met getallen: 1 Kader, 1 Mavo (the same) and 1 Havo (decisions of the teacher, 23 Dec 2026). */
 export const numbersTopic: Topic<NumProblem, NumMistakeCode> = {
   id: 'getallen',
   title: (texts) => texts.numbers.title,
@@ -38,7 +38,7 @@ export const numbersTopic: Topic<NumProblem, NumMistakeCode> = {
   figure: () => null,
   methods: [steps],
   defaultMethod: {
-    '1-kader': null,
+    '1-kader': steps.id,
     '2-kader': null,
     '3-kader': null,
     '4-kader': null,

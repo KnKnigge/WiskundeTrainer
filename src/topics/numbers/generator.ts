@@ -17,6 +17,7 @@ export const PART_ROUND = 5;
 
 const MAVO: NumPart[] = ['steps', 'decimals', 'rounding', 'part'];
 const PARTS: Partial<Record<LevelId, NumPart[]>> = {
+  '1-kader': MAVO,
   '1-mavo': MAVO,
   '1-havo': [...MAVO, 'addFractions', 'multiplyFractions', 'percent'],
 };

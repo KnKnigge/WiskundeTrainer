@@ -53,7 +53,7 @@ export const nl = {
     more: 'Meer volgt',
     moreHint: 'Er komen later nog meer onderwerpen bij.',
     version:
-      'Versie 0.18. Rekenen met getallen, Pythagoras, goniometrie en vergelijkingen kun je al oefenen, de andere onderwerpen volgen.',
+      'Versie 0.19. Rekenen met getallen, Pythagoras, goniometrie en vergelijkingen kun je al oefenen, de andere onderwerpen volgen.',
     chooseLevelFirst: 'Kies eerst jouw niveau',
     chooseLevelHint: 'Tik hierboven op Kader, Mavo of Havo en kies je leerjaar.',
     /** Aria label of the year list, e.g. "Leerjaar Mavo". */

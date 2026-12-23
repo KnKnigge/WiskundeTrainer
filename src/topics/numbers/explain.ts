@@ -48,7 +48,7 @@ export function renderNumbersExplanation(
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** The brace below an operation, as wide as the columns it stands in. */
+/** The brace below an operation, as wide as the operation itself. */
 function brace(): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 100 12');
@@ -68,49 +68,41 @@ function explainSteps(p: StepsProblem, frame: NumbersFrame): void {
   const root: Expr = structuredClone(p.expression);
   board.classList.add('steps-grid');
 
-  // Every piece keeps its own column(s), so the rows stand neatly below each other.
-  const columns = new Map<string, [number, number]>();
-  const nodes = new Map<Expr, number>();
-  const key = (t: Token) => {
-    if (!nodes.has(t.node)) nodes.set(t.node, nodes.size);
-    return `${nodes.get(t.node)} ${t.kind}`;
-  };
-  const first = tokens(root);
-  first.forEach((t, i) => columns.set(key(t), [i + 2, i + 3]));
-  const equalsColumn = first.length + 2;
-  let row = -1;
-
-  const cell = (from: number, to: number, content: string | Node, className = '') => {
+  // Every row ends at the = sign, so the rows stay compact and stand in line on the right.
+  let row = 1;
+  const place = (column: number, content: string | Node, className: string) => {
     const node = el('span', className);
     node.append(content);
-    node.style.gridColumn = `${from} / ${to}`;
+    node.style.gridColumn = String(column);
     node.style.gridRow = String(row);
     board.append(node);
     return node;
   };
-  const spanOf = (list: Token[]): [number, number] => [
-    Math.min(...list.map((t) => columns.get(key(t))![0])),
-    Math.max(...list.map((t) => columns.get(key(t))![1])),
-  ];
-  /** Write a row; `skip` is left out (the operation being calculated). */
-  const writeRow = (skip: Token[] = [], onTap?: (node: Operation) => void) => {
-    const cells: HTMLElement[] = [];
-    cells.push(cell(1, 2, String((row + 1) / 2), 'steps-nr'));
-    const skipped = new Set(skip.map(key));
-    const list = tokens(root);
-    for (const [i, t] of list.entries()) {
-      if (skipped.has(key(t))) continue;
-      const [from, to] = columns.get(key(t))!;
-      if (onTap && (t.kind === 'op' || t.kind === 'pow')) {
-        const button = el('button', `tap ${t.kind}`, t.text);
+  place(1, '1', 'steps-nr');
+  let line = place(2, '', 'steps-line');
+  place(3, '=', 'steps-equals');
+
+  /** Fill the current row. `own` is one operation: `wrap` gets its pieces and says what to show instead. */
+  const writeRow = (own: Token[] = [], wrap: (pieces: HTMLElement[]) => Node = () => el('span'), onTap?: (node: Operation) => void) => {
+    const pieces: Node[] = [];
+    const ownPieces: HTMLElement[] = [];
+    let ownIndex = -1;
+    for (const k of tokens(root)) {
+      const piece = el('span', k.kind);
+      if (onTap && (k.kind === 'op' || k.kind === 'pow')) {
+        const button = el('button', `tap ${k.kind}`, k.text);
         button.type = 'button';
-        button.setAttribute('aria-label', tx.tapLabel(expressionText(t.node)));
-        button.addEventListener('click', () => onTap(t.node));
-        cells.push(cell(from, to, button, t.kind));
-      } else cells.push(cell(from, to, t.text, list[i + 1]?.kind === 'pow' ? `${t.kind} base` : t.kind));
+        button.setAttribute('aria-label', tx.tapLabel(expressionText(k.node)));
+        button.addEventListener('click', () => onTap(k.node));
+        piece.append(button);
+      } else piece.append(k.text);
+      if (own.some((o) => o.node === k.node && o.kind === k.kind)) {
+        if (ownIndex < 0) ownIndex = pieces.length;
+        ownPieces.push(piece);
+      } else pieces.push(piece);
     }
-    cells.push(cell(equalsColumn, equalsColumn + 1, '=', 'op'));
-    return cells;
+    if (ownIndex >= 0) pieces.splice(ownIndex, 0, wrap(ownPieces));
+    line.replaceChildren(...pieces);
   };
 
   let step = 0;
@@ -118,42 +110,37 @@ function explainSteps(p: StepsProblem, frame: NumbersFrame): void {
   nextOperation();
 
   function nextOperation(): void {
-    row += 2;
     const left = operations(root);
     if (left.length === 1) {
       calculateLast(left[0]);
       return;
     }
     frame.setStep(++step, tx.tapFirst, total);
-    const cells = writeRow([], (node) => {
+    writeRow([], undefined, (node) => {
       const mistake = orderMistake(root, node);
-      if (mistake) {
-        frame.tip(tx.orderTips[mistake]);
-        return;
-      }
-      cells.forEach((c) => c.remove());
-      writeRow();
-      calculate(node);
+      if (mistake) frame.tip(tx.orderTips[mistake]);
+      else calculate(node);
     });
-    cells.find((c) => c.querySelector('button'))?.querySelector('button')?.focus();
+    line.querySelector('button')?.focus();
   }
 
-  /** The brace, and below it a field for the outcome; the rest is copied. */
+  /** The brace, and in the next row a field for the outcome; the rest is copied. */
   function calculate(node: Operation): void {
     const own = tokens(node);
-    const [from, to] = spanOf(own);
+    writeRow(own, (pieces) => {
+      const group = el('span', 'steps-own');
+      group.append(...pieces, brace());
+      return group;
+    });
     row += 1;
-    cell(from, to, brace(), 'steps-brace');
-    row += 1;
+    place(1, String(row), 'steps-nr');
+    line = place(2, '', 'steps-line');
+    place(3, '=', 'steps-equals');
     frame.setStep(++step, tx.calculate(expressionText({ ...node, brackets: false } as Expr)), total);
     const input = frame.numInput(tx.outcome);
-    const cells = [...writeRow(own), cell(from, to, input, 'num')];
+    writeRow(own, () => input);
     check(input, node, () => {
-      const value = valueOf(node);
-      cells.forEach((c) => c.remove());
-      settle(node, value);
-      columns.set(key(tokens(node)[0]), [from, to]);
-      row -= 2;
+      settle(node, valueOf(node));
       nextOperation();
     });
   }
@@ -162,7 +149,7 @@ function explainSteps(p: StepsProblem, frame: NumbersFrame): void {
     frame.setStep(++step, tx.calculate(expressionText({ ...node, brackets: false } as Expr)), total);
     writeRow();
     const input = frame.numInput(tx.outcome);
-    const result = cell(equalsColumn + 1, equalsColumn + 2, input, 'num result');
+    const result = place(4, input, 'steps-result');
     check(input, node, () => {
       result.replaceChildren(writeDecimal(valueOf(node)));
       frame.finish();

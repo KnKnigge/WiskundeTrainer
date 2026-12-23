@@ -242,17 +242,17 @@ input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C24
 .tap-line{gap:.2rem}
 .tap.pow{min-width:1.7rem}
 .num-board .chosen,.num-board .decides{color:var(--act)}
-/* Tussenstapjes: every piece in its own column, a brace below the operation. */
-.steps-grid{display:grid;justify-content:start;align-items:center;font-size:1.2rem;font-weight:700}
-.steps-grid>span{text-align:center;white-space:nowrap}
-.steps-grid>.op{min-width:1.6rem;padding:0 .1rem}
-.steps-grid>:is(.open,.close,.pow,.num){min-height:44px;display:flex;align-items:center;justify-content:center}
-.steps-grid>.result{justify-content:start}
-.steps-grid>.num{padding:0 .15rem}
-.steps-grid>.base{justify-content:end;padding-right:.05rem}
-.steps-grid>.pow{justify-content:start}
-.steps-grid .steps-nr{color:var(--ink2);min-width:1.3rem;text-align:left}
-.steps-grid .steps-brace{padding:0 .1rem;line-height:0;margin-top:-.5rem}
+/* Tussenstapjes: every row ends at the = sign, a brace below the operation. */
+.steps-grid{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;align-items:center;row-gap:.25rem;font-size:1.2rem;font-weight:700}
+.steps-grid>span{min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.steps-grid>.steps-nr{color:var(--ink2);min-width:1.6rem}
+.steps-grid>.steps-line{justify-content:flex-end}
+.steps-grid>.steps-equals{padding:0 .5rem}
+.steps-line span.op{min-width:1.6rem;text-align:center}
+.steps-own{position:relative;display:flex;align-items:center;min-height:44px}
+.steps-own .brace{position:absolute;left:-.2rem;width:calc(100% + .4rem);top:calc(100% - .55rem)}
+.steps-grid .tap{margin:0 .3rem}
+.steps-grid .tap:focus-visible{outline-offset:-3px}
 .steps-grid input.num{width:3.8rem;text-align:center;padding:.35rem .15rem}
 .brace{display:block;width:100%;height:12px}
 .brace path{fill:none;stroke:var(--act);stroke-width:2;vector-effect:non-scaling-stroke}
@@ -262,19 +262,17 @@ input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C24
 .num-board .formula-line .keep input.num{margin-left:.15rem}
 .num-board .formula-line input.num.short{width:2.8rem}
 
-@media (max-width:400px){.steps-grid>.num{padding:0 .03rem}.steps-grid .tap.op{margin:0 .12rem}.steps-grid{font-size:1.1rem}.steps-grid>.op{min-width:1.4rem}.steps-grid input.num{width:3.4rem}}
+@media (max-width:400px){.steps-grid{font-size:1.1rem}.steps-line span.op{min-width:1.4rem}.steps-grid .tap{margin:0 .15rem}.steps-grid>.steps-nr{min-width:1.2rem}.steps-grid>.steps-equals{padding:0 .35rem}.steps-grid input.num{width:3.4rem}}
 
 /* The narrowest phones (320 px). */
 @media (max-width:340px){
   .steps-grid{font-size:1rem}
-  .steps-grid>.num{padding:0}
-  .steps-grid .tap.op{margin:0 .08rem}
-  .steps-grid>.result input.num{width:2.9rem}
-  .steps-grid>.op{min-width:1.2rem;padding:0}
-  .steps-grid .tap{min-width:1.85rem}
+  .steps-grid>.steps-nr{min-width:1rem}
+  .steps-grid>.steps-equals{padding:0 .25rem}
+  .steps-line span.op{min-width:1.2rem}
+  .steps-grid .tap{min-width:1.85rem;margin:0 .12rem}
   .steps-grid .tap.pow{min-width:1.4rem}
-  .steps-grid .steps-nr{min-width:.9rem}
-  .steps-grid input.num{width:3.1rem}
+  .steps-grid input.num{width:3rem}
   .num-board .formula-line input.num{width:3.7rem}
   .eq-board.balance{column-gap:.2rem;font-size:1rem}
   .eq-board.balance .eq-nr{min-width:.6rem}

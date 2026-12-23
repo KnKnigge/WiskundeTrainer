@@ -12,7 +12,7 @@ import { numbersAnswerText, numbersFeedback, numbersPrompt } from './text';
 import type { NumProblem, RoundProblem } from './types';
 
 const n = (v: number, d = 1) => num(ratio(v, d));
-const make = (level: '1-mavo' | '1-havo', part: string, count: number, seed = 7) => {
+const make = (level: '1-kader' | '1-mavo' | '1-havo', part: string, count: number, seed = 7) => {
   const rng = createRng(seed);
   return Array.from({ length: count }, () => generateNumbers(level, rng, { part }));
 };
@@ -93,7 +93,7 @@ describe('recognised mistakes', () => {
   });
 });
 
-for (const level of ['1-mavo', '1-havo'] as const) {
+for (const level of ['1-kader', '1-mavo', '1-havo'] as const) {
   for (const part of partsOf(level)) {
     it(`${level} ${part}: 1000 exercises`, () => {
       for (const p of make(level, part, 1000)) {
@@ -110,7 +110,7 @@ for (const level of ['1-mavo', '1-havo'] as const) {
         if (p.kind === 'steps') {
           for (const o of operations(p.expression)) expect(toNumber(valueOf(o)), name).toBeGreaterThanOrEqual(0);
           expect(p.mistakes.some((m) => m.code === 'NUM_ORDER'), name).toBe(true);
-          if (level === '1-mavo') expect(name).not.toMatch(/[²³]|\d,\d/);
+          if (level !== '1-havo') expect(name).not.toMatch(/[²³]|\d,\d/);
         }
         if (asksFraction(p)) expect(isSimplest(readFraction(answer)!), name).toBe(true);
       }
