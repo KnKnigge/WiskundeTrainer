@@ -43,8 +43,8 @@ export function givenFormulas(p: LinearProblem): [string, string] {
 }
 
 /** The solution of an inequality: "x < 8". */
-export function solutionText(p: LinearProblem): string {
-  return `${p.letter} ${solutionRelation(p)} ${numberStyle(p)(p.answer)}`;
+export function solutionText(p: LinearProblem, style: NumberStyle = numberStyle(p)): string {
+  return `${p.letter} ${solutionRelation(p)} ${style(p.answer)}`;
 }
 
 /** The equation of the exercise, e.g. "3a + 50 = 9a + 2". */

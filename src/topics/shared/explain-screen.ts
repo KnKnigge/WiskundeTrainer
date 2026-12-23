@@ -9,6 +9,7 @@
  */
 import type { Texts } from '../../i18n/nl';
 import { el } from './explain-dom';
+import { fillText } from './math-text';
 
 /** Mistakes in one step before the help and the skip button appear. */
 export const HELP_AFTER_MISTAKES = 2;
@@ -70,7 +71,7 @@ export function createExplainScreen(options: ExplainScreenOptions): ExplainScree
     feedback.textContent = '';
   };
   const ask = (question: string) => {
-    instruction.textContent = question;
+    fillText(instruction, question);
     work.replaceChildren();
     clearFeedback();
   };
@@ -97,7 +98,7 @@ export function createExplainScreen(options: ExplainScreenOptions): ExplainScree
     ask,
     tip(text) {
       feedback.className = 'feedback tip';
-      feedback.textContent = text;
+      fillText(feedback, text);
       if (nothingFilledIn) return;
       mistakes++;
       if (mistakes >= HELP_AFTER_MISTAKES) showHelp();

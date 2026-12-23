@@ -42,24 +42,41 @@ export function readAnswers(input: string): { value: number; decimals: number }[
   return result.length > 0 ? result : null;
 }
 
+/** Without brackets around it. */
+const withoutBrackets = (input: string) => input.trim().replace(/^[([]\s*|\s*[)\]]$/g, '');
+const isPoint = (parts: string[]): parts is [string, string] => parts.length === 2 && parts.every((part) => readCoordinate(part) !== null);
+
+/** One coordinate as typed: "−3,5", "−3 1/2", "x = 2". */
+export function readCoordinate(part: string): number | null {
+  return readAnswer(withoutFractions(part.trim()));
+}
+
 /**
- * The two coordinates of a point in one field: "(2,32)", "(2 , 32)", "2, 32",
- * "(2; 32)", "2 en 32". With one comma it separates the coordinates; a decimal
- * comma works too when the separator is clear: "(2,5 ; 32)", "(2,5, 32)".
- * Null when there are not exactly two numbers.
+ * The two coordinates of a point in one field, as typed: "(2,32)", "(2 , 32)",
+ * "2, 32", "(2; 32)", "2 en 32", "(−3 1/2, −12)". With a decimal comma only ";"
+ * (or "en") separates them: "(−3,5 ; −12)" (decision of the teacher).
+ * Null when it is not written like that.
  */
 export function readPoint(input: string): [string, string] | null {
-  const text = input.trim().replace(/^[([]\s*|\s*[)\]]$/g, '');
-  let parts: string[];
-  if (/[\n;|]|\sen\s/i.test(text)) parts = text.split(/[\n;|]|\sen\s/i);
-  else if (/\d\s+[-−–]?\d/.test(text)) parts = text.split(/\s+/);
-  else if (text.split(',').length === 2) parts = text.split(',');
-  // "(1,5,−2)": the comma before a sign separates; "(1,5,2,5)" can only be two decimals.
-  else if (text.split(/,(?=\s*[-−–])/).length === 2) parts = text.split(/,(?=\s*[-−–])/);
-  else if (/^[-−–]?\d+,\d+,\d+,\d+$/.test(text)) parts = text.match(/[-−–]?\d+,\d+/g)!;
-  else parts = text.split(/,\s+|\s+,/);
-  parts = parts.map((part) => part.trim());
-  return parts.length === 2 && parts.every((part) => readAnswer(part) !== null) ? [parts[0], parts[1]] : null;
+  const text = withoutBrackets(input);
+  const separator = /[\n;|]|\sen\s/i.test(text) ? /[\n;|]|\sen\s/i : text.includes(',') ? ',' : /\s+/;
+  const parts = text.split(separator).map((part) => part.trim());
+  return isPoint(parts) ? parts : null;
+}
+
+/**
+ * A point with a decimal comma but without ";", such as "(−3,5,−12)": every way
+ * to read it as two coordinates. Empty when it is no point at all.
+ */
+export function unclearPoints(input: string): [string, string][] {
+  const text = withoutBrackets(input);
+  if (!text.includes(',') || readPoint(input)) return [];
+  const result: [string, string][] = [];
+  for (const { index, 0: separator } of text.matchAll(/,|\s+/g)) {
+    const parts = [text.slice(0, index), text.slice(index + separator.length)].map((part) => part.trim());
+    if (isPoint(parts)) result.push(parts);
+  }
+  return result;
 }
 
 /** Check a typed answer. Only the final answer is checked. */
@@ -76,11 +93,15 @@ export function checkEquation(problem: EqProblem, input: string, margin = DEFAUL
   }
 
   if (problem.kind === 'intersection' || problem.kind === 'rewrite' || (problem.kind === 'breakEven' && problem.bothCoordinates)) {
-    const point = readPoint(problem.kind === 'breakEven' ? input : withoutFractions(input));
-    if (!point) return { status: 'unreadable' };
-    const [x, y] = point.map((part) => readAnswer(part)!);
-    if (nearlyEqual(x, problem.answer, margin) && nearlyEqual(y, problem.secondCoordinate, margin)) return { status: 'correct' };
-    return { status: 'incorrect', mistake: diagnosePoint(problem, x, y, countDecimals(point[0])) };
+    const clear = readPoint(input);
+    // The break-even point always has whole coordinates: three numbers are a typing mistake there.
+    const points = clear ? [clear] : problem.kind === 'breakEven' ? [] : unclearPoints(input);
+    if (points.length === 0) return { status: 'unreadable' };
+    const isRight = ([x, y]: [string, string]) =>
+      nearlyEqual(readCoordinate(x)!, problem.answer, margin) && nearlyEqual(readCoordinate(y)!, problem.secondCoordinate, margin);
+    if (points.some(isRight)) return clear ? { status: 'correct' } : { status: 'incorrect', mistake: 'EQ_POINT_NOTATION' };
+    const [x, y] = points[0].map((part) => readCoordinate(part)!);
+    return { status: 'incorrect', mistake: diagnosePoint(problem, x, y, countDecimals(withoutFractions(points[0][0]))) };
   }
 
   const values = readAnswers(input);

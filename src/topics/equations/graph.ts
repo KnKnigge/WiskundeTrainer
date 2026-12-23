@@ -218,8 +218,8 @@ export function doubleGraph(p: DoubleProblem, names: [string, string], ariaLabel
   return coordinateSystem(doubleWindow(p), curves, [p.letter, p.output], ariaLabel);
 }
 
-/** Both lines of an inequality around their point of intersection, with the y-axis in view. */
-export function linesGraph(p: LinearProblem, names: [string, string], ariaLabel: string): CoordinateSystem {
+/** Both lines of an inequality around their point of intersection, with the y-axis in view (names go below it, as HTML). */
+export function linesGraph(p: LinearProblem, ariaLabel: string): CoordinateSystem {
   const lines = [(x: number) => p.a * x + p.b, (x: number) => p.c * x + p.d];
   const xMin = Math.floor(Math.min(-2, p.answer - 3));
   const xMax = Math.ceil(Math.max(2, p.answer + 3));
@@ -233,6 +233,6 @@ export function linesGraph(p: LinearProblem, names: [string, string], ariaLabel:
     yMin: Math.floor((low - 0.5) / yStep) * yStep,
     yMax: Math.ceil((high + 0.5) / yStep) * yStep,
   };
-  const curves = names.map((name, i): Curve => ({ className: i === 0 ? 'curve' : 'curve second', value: lines[i], name }));
+  const curves = lines.map((value, i): Curve => ({ className: i === 0 ? 'curve' : 'curve second', value }));
   return coordinateSystem(window, curves, [p.letter, p.output], ariaLabel);
 }

@@ -3,7 +3,8 @@ import { createRng } from '../../core/random';
 import { nearlyEqual } from '../../core/rounding';
 import { isAvailable } from '../../core/topic';
 import { nl } from '../../i18n/nl';
-import { checkEquation, readPoint } from './check';
+import { JOIN, SLASH } from '../shared/math-text';
+import { checkEquation, readCoordinate, readPoint, unclearPoints } from './check';
 import { readOperation } from './explain-frame';
 import { equationFeedback } from './feedback';
 import { fractionNum, readLinear, withoutFractions } from './fractions';
@@ -11,6 +12,7 @@ import { generateEquation, PART_ROUND } from './generator';
 import { equationsTopic } from './index';
 import { RELATIONS, readInequality, solutionRelation, solveForY } from './linear';
 import { num } from './math';
+import { createNotation, tidyFormula, tidyNumber } from './notation';
 import { equationAnswerText, equationPrompt, givenFormulas } from './text';
 import type { LinearProblem, Relation } from './types';
 
@@ -43,10 +45,31 @@ describe('reading fractions and formulas', () => {
     expect(readOperation('+ 1½x', 'x')).toEqual({ op: '+', n: 1.5, letter: 'x' });
     expect(readOperation('/ −1,5', 'x')).toEqual({ op: '÷', n: -1.5, letter: '' });
   });
-  it('reads a point with decimals', () => {
-    for (const text of ['(1,5 ; −2,5)', '(1,5, -2,5)', '(1,5,-2,5)', '(1.5,-2.5)', '1,5 en -2,5', '(1,5 -2,5)']) expect(readPoint(text)?.map((v) => v.replace(',', '.').replace('−', '-')), text).toEqual(['1.5', '-2.5']);
-    // Not clear: (1,5 ; 2) or (1 ; 5,2)?
-    expect(readPoint('(1,5,2)')).toBeNull();
+  it('reads a point: with a decimal comma only ";" separates', () => {
+    for (const text of ['(1,5 ; −2,5)', '(1,5;-2,5)', '(1.5,-2.5)', '1,5 en -2,5', '(1 1/2, −2 1/2)', '(1 1/2,-2 1/2)', '(3/2,-5/2)', '(1½,−2½)']) {
+      expect(readPoint(text)?.map(readCoordinate), text).toEqual([1.5, -2.5]);
+      expect(unclearPoints(text), text).toEqual([]);
+    }
+    for (const text of ['(1,5,-2,5)', '(1,5, -2,5)', '(1,5 -2,5)']) {
+      expect(readPoint(text), text).toBeNull();
+      expect(unclearPoints(text).map((p) => p.map(readCoordinate)), text).toContainEqual([1.5, -2.5]);
+    }
+    // (1,5 ; 2) or (1 ; 5,2)?
+    expect(unclearPoints('(1,5,2)')).toEqual([['1', '5,2'], ['1,5', '2']]);
+    expect(unclearPoints('(2,x)')).toEqual([]);
+  });
+  it('keeps the notation of the student', () => {
+    const f = (s: string) => s.replaceAll(SLASH, '/').replaceAll(JOIN, '_');
+    expect(f(tidyFormula('y = -3/5 x+2,8'))).toBe('−3/5x + 2,8');
+    expect(f(tidyFormula('5x + 5,5'))).toBe('5x + 5,5');
+    expect(f(tidyFormula('18-x'))).toBe('18 − x');
+    expect(f(tidyNumber('x = -3 1/2'))).toBe('−3_1/2');
+    expect(tidyNumber('+5,5 cm')).toBe('5,5');
+    const notation = createNotation(fractionNum);
+    expect(notation.style(-3.5)).toBe('−3½');
+    notation.remember(tidyNumber('3,5'));
+    notation.remember(tidyFormula('-3/5x + 6/3'));
+    expect([-3.5, 3.5, 2.5, 0.6, 2].map((n) => f(notation.style(n)))).toEqual(['−3,5', '3,5', '2½', '3/5', '2']);
   });
   it('reads an inequality', () => {
     expect(readInequality('x < 8')).toEqual({ relation: '<', value: ' 8' });
@@ -147,6 +170,8 @@ describe('linear equations for Havo', () => {
     expect(givenFormulas(p)).toEqual(['5x − y = 10', '−3x + 5y = −17']);
     for (const text of ['(1,5 ; −2,5)', '(3/2 ; -5/2)', '(1 1/2 ; -2 1/2)', '(1½, −2½)']) expect(checkEquation(p, text), text).toEqual({ status: 'correct' });
     const mistake = (text: string) => { const r = checkEquation(p, text); return r.status === 'incorrect' ? r.mistake : r.status; };
+    expect(mistake('(1,5,−2,5)')).toBe('EQ_POINT_NOTATION');
+    expect(mistake('(1,5,2,5)')).toBe('EQ_SECOND_WRONG');
     expect(mistake('(−2,5 ; 1,5)')).toBe('EQ_SWAPPED');
     expect(mistake('(1,5 ; 2,5)')).toBe('EQ_SECOND_WRONG');
     expect(mistake('(2,39 ; 1)')).toBe('EQ_MINUS_Y');

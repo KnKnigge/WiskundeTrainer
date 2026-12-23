@@ -15,8 +15,9 @@ import { explainFrame, parts } from './explain-frame';
 import { readLinear } from './fractions';
 import { linesGraph } from './graph';
 import { RELATIONS, isLess, solutionRelation } from './linear';
-import { linear, term } from './math';
-import { equationText, formulas, numberStyle, pointText, solutionText } from './text';
+import { term } from './math';
+import { createNotation, tidyFormula } from './notation';
+import { equationText, formulas, numberStyle, solutionText } from './text';
 import { nearlyEqual } from '../../core/rounding';
 import type { LineSource, LinearProblem } from './types';
 
@@ -32,14 +33,15 @@ export function renderLinearExplanation(
   const tx = texts.equations.explain.linear;
   const bal = texts.equations.explain.balance;
   const { a, b, c, d, letter, output } = p;
-  const fmt = numberStyle(p);
+  const notation = createNotation(numberStyle(p));
+  const fmt = notation.style;
   const sources = (p.sources ?? []).filter((s) => s !== null) as LineSource[];
   const rewriting = sources.reduce((n, s) => n + (s.q === 1 ? 1 : 2), 0);
   // Equal, letter, number, (divide), check, coordinates; inequality: graph and solution.
   const total = rewriting + (a - c === 1 ? 5 : 6) + (p.kind === 'inequality' ? 2 : 0);
   const frame = explainFrame(p, texts, container, intro, total, onDone);
   const { board } = frame;
-  const tools = balanceTools(frame, letter, texts, fmt);
+  const tools = balanceTools(frame, letter, texts, notation);
   board.classList.add('decimals');
   let step = 0;
   const setStep = (question: string) => frame.setStep(++step, question);
@@ -53,6 +55,13 @@ export function renderLinearExplanation(
   const isFormula = (input: HTMLInputElement, m: number, n: number) => {
     const read = readLinear(input.value, letter);
     return read !== null && nearlyEqual(read.coef, m) && nearlyEqual(read.constant, n);
+  };
+
+  /** The right formula as the student typed it. */
+  const acceptFormula = (input: HTMLInputElement) => {
+    const text = tidyFormula(input.value);
+    notation.remember(text);
+    return text;
   };
 
   if (p.kind === 'rewrite') rewrite(0);
@@ -85,7 +94,7 @@ export function renderLinearExplanation(
           frame.tip(tx.wrongRewrite(`${fmt(r)} ${op} ${term(Math.abs(coef), letter, fmt)}`));
           return;
         }
-        cells[3].replaceChildren(...parts([linear(-coef, r, letter, fmt)]));
+        cells[3].replaceChildren(...parts([acceptFormula(input)]));
         if (q === 1) rewrite(index + 1);
         else divide();
       });
@@ -103,7 +112,7 @@ export function renderLinearExplanation(
             frame.tip(tx.divideAll(fmt(q)));
             return;
           }
-          cells[3].replaceChildren(...parts([linear(result.m, result.n, letter, fmt)]));
+          cells[3].replaceChildren(...parts([acceptFormula(input)]));
           rewrite(index + 1);
         });
       });
@@ -127,12 +136,12 @@ export function renderLinearExplanation(
         frame.tip(inequality ? tx.wrongMakeEquation : bal.wrongEquate(output));
         return;
       }
-      cells[1].replaceChildren(...parts([linear(a, b, letter, fmt)]));
-      cells[3].replaceChildren(...parts([linear(c, d, letter, fmt)]));
+      cells[1].replaceChildren(...parts([acceptFormula(inputs[0])]));
+      cells[3].replaceChildren(...parts([acceptFormula(inputs[1])]));
       const equation = { a, b, c, d, letter, x: p.answer };
-      solveSteps(frame, tools, equation, texts, setStep, fmt, () =>
-        controlStep(frame, tools, equation, texts, setStep, fmt, () =>
-          pointStep(frame, tools, { x: p.answer, y: p.secondCoordinate, text: pointText(p), question: tx.point, line: tx.pointLine }, texts, setStep, fmt, () =>
+      solveSteps(frame, tools, equation, texts, setStep, () =>
+        controlStep(frame, tools, equation, texts, setStep, () =>
+          pointStep(frame, tools, { x: p.answer, y: p.secondCoordinate, question: tx.point, line: tx.pointLine }, texts, setStep, () =>
             inequality ? stepGraph() : frame.finish(),
           ),
         ),
@@ -143,12 +152,14 @@ export function renderLinearExplanation(
   // --- Inequality: the graphs --------------------------------------------------
   function stepGraph(): void {
     const legend = formulas(p);
-    const graph = linesGraph(p, legend, texts.equations.explain.clamp.graphsLabel(...legend));
+    const graph = linesGraph(p, texts.equations.explain.clamp.graphsLabel(...legend));
     // Non-breaking spaces: a formula stays on one line.
     const names = legend.map(oneLine);
     graph.markPoint(p.answer, p.secondCoordinate);
     const figure = el('div', 'control');
-    figure.append(graph.svg);
+    const key = el('p', 'graph-key');
+    names.forEach((name, i) => key.append(el('span', i === 0 ? 'curve' : 'curve second', name)));
+    figure.append(graph.svg, key);
     board.append(figure);
     const lower = isLess(p.relation!);
     const solution = solutionRelation(p);
@@ -176,7 +187,7 @@ export function renderLinearExplanation(
         tip: relation === right ? undefined : isLess(relation) === isLess(right) ? tx.wrongStrict(p.relation!) : tx.wrongDirection(letter, fmt(p.answer)),
       })),
       () => {
-        board.append(el('p', 'solution', tx.solutionLine(oneLine(solutionText(p)))));
+        board.append(el('p', 'solution', tx.solutionLine(oneLine(solutionText(p, fmt)))));
         frame.finish();
       },
     );

@@ -11,6 +11,7 @@ import { levelFromAddress, loadChoices, loadLevel, saveChoices } from '../core/s
 import { completeChoices, isAvailable, pickMethod, type Topic, type TopicChoices } from '../core/topic';
 import { nl } from '../i18n/nl';
 import { TOPICS } from '../topics/registry';
+import { el } from '../topics/shared/explain-dom';
 import { PracticeSession } from './session';
 import { registerServiceWorker } from '../pwa/register';
 
@@ -310,11 +311,4 @@ function start<P, C extends string>(topic: Topic<P, C>, level: LevelId, choices:
       renderExercise(true);
     });
   }
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
 }

@@ -16,8 +16,9 @@ import type { Texts } from '../../i18n/nl';
 import { el, markWrong, numberInput } from '../shared/explain-dom';
 import { explainFrame, parts, readOperation, type ExplainFrame, type Part } from './explain-frame';
 import { withoutFractions } from './fractions';
-import { action, linear, num, plusConstant, term, type NumberStyle } from './math';
-import { pointText } from './text';
+import { linear, plusConstant, term } from './math';
+import { createNotation, tidy, tidyNumber } from './notation';
+import { readCoordinate, readPoint, unclearPoints } from './check';
 import type { BalanceProblem } from './types';
 
 export function renderBalanceExplanation(
@@ -45,10 +46,10 @@ export function renderBalanceExplanation(
 
   function solve(): void {
     const equation = { a, b, c, d, letter, x: p.answer };
-    solveSteps(frame, tools, equation, texts, setStep, num, () =>
-      controlStep(frame, tools, equation, texts, setStep, num, () => {
+    solveSteps(frame, tools, equation, texts, setStep, () =>
+      controlStep(frame, tools, equation, texts, setStep, () => {
         if (!p.bothCoordinates) frame.finish();
-        else pointStep(frame, tools, { x: p.answer, y: p.secondCoordinate, text: pointText(p), question: tx.point, line: tx.pointLine }, texts, setStep, num, () => frame.finish());
+        else pointStep(frame, tools, { x: p.answer, y: p.secondCoordinate, question: tx.point, line: tx.pointLine }, texts, setStep, () => frame.finish());
       }),
     );
   }
@@ -88,10 +89,10 @@ type Tools = ReturnType<typeof balanceTools>;
 type SetStep = (question: string) => void;
 
 /** Steps 1 to 3 of the balance method, below the equation that is on the board. */
-export function solveSteps(frame: ExplainFrame, tools: Tools, equation: Equation, texts: Texts, setStep: SetStep, fmt: NumberStyle, next: () => void): void {
+export function solveSteps(frame: ExplainFrame, tools: Tools, equation: Equation, texts: Texts, setStep: SetStep, next: () => void): void {
   const tx = texts.equations.explain.balance;
   const { a, b, c, d, letter, x } = equation;
-  const { actionRow, fillIn } = tools;
+  const { actionRow, fillIn, fmt } = tools;
   const k = roundTo(a - c, 6);
   const r = roundTo(d - b, 6);
   stepLetterRight();
@@ -133,10 +134,10 @@ export function solveSteps(frame: ExplainFrame, tools: Tools, equation: Equation
 }
 
 /** Step 4 of the balance method: check by filling in the solution on both sides. */
-export function controlStep(frame: ExplainFrame, tools: Tools, equation: Equation, texts: Texts, setStep: SetStep, fmt: NumberStyle, next: () => void): void {
+export function controlStep(frame: ExplainFrame, tools: Tools, equation: Equation, texts: Texts, setStep: SetStep, next: () => void): void {
   const tx = texts.equations.explain.balance;
   const { a, b, c, d, letter, x } = equation;
-  const { numInput, readValue } = tools;
+  const { numInput, isValue, accept, fmt } = tools;
   setStep(tx.control(letter, fmt(x)));
   const value = roundTo(a * x + b, 6);
   const sum = (coef: number, constant: number) => `${fmt(coef)} × ${fmt(x)}${plusConstant(constant, fmt)}`;
@@ -152,14 +153,14 @@ export function controlStep(frame: ExplainFrame, tools: Tools, equation: Equatio
   }
   frame.board.append(control);
   frame.checkForm(() => {
-    const wrong = lines.filter((l) => readValue(l.input) !== value);
+    const wrong = lines.filter((l) => !isValue(l.input, value));
     if (wrong.length > 0) {
       wrong.forEach((l) => l.input.classList.add('wrong'));
       markWrong(wrong[0].input);
       frame.tip(tx.calcHint(wrong[0].sum));
       return;
     }
-    for (const line of lines) line.input.replaceWith(fmt(value));
+    for (const line of lines) line.input.replaceWith(el('span', '', accept(line.input)));
     control.lastElementChild!.append(el('span', 'fits', tx.fits));
     next();
   });
@@ -169,39 +170,44 @@ export function controlStep(frame: ExplainFrame, tools: Tools, equation: Equatio
 export function pointStep(
   frame: ExplainFrame,
   tools: Tools,
-  answer: { x: number; y: number; text: string; question: string; line: string },
+  answer: { x: number; y: number; question: string; line: string },
   texts: Texts,
   setStep: SetStep,
-  fmt: NumberStyle,
   next: () => void,
 ): void {
   const tx = texts.equations.explain.balance;
-  const { numInput, readValue } = tools;
+  const { numInput, notation, fmt } = tools;
+  const t = texts.equations;
   setStep(answer.question);
-  const inputs = texts.equations.pointLabels.map((label) => numInput(label));
-  const point = el('span', 'nowrap');
-  point.append('(', inputs[0], answer.text.includes(';') ? ';' : ',', inputs[1], ')');
+  // One field: the student writes the whole point, brackets and separator included.
+  const input = numInput(t.pointLabel);
+  input.classList.add('point');
   const line = el('p', 'formula-line solution');
-  line.append(...parts([answer.line, point]));
+  line.append(...parts([answer.line, input]));
   frame.board.append(line);
+  const isRight = ([x, y]: [string, string]) => nearlyEqual(readCoordinate(x)!, answer.x) && nearlyEqual(readCoordinate(y)!, answer.y);
   frame.checkForm(() => {
-    const values = [answer.x, answer.y];
-    const wrong = inputs.filter((input, i) => readValue(input) !== values[i]);
-    if (wrong.length > 0) {
-      wrong.forEach((input) => input.classList.add('wrong'));
-      markWrong(wrong[0]);
-      frame.tip(tx.wrongPoint(fmt(answer.x), fmt(answer.y)));
+    const point = readPoint(input.value);
+    if (!point || !isRight(point)) {
+      markWrong(input);
+      const unclear = point ? [] : unclearPoints(input.value);
+      if (unclear.some(isRight)) frame.tip(t.tips.pointNotation);
+      else frame.tip(point || unclear.length > 0 ? tx.wrongPoint(fmt(answer.x), fmt(answer.y)) : t.unreadablePointDecimal);
       return;
     }
-    point.replaceChildren(answer.text);
+    const [x, y] = point.map(tidyNumber);
+    notation.remember(`${x} ${y}`);
+    const separator = input.value.includes(';') || `${x}${y}`.includes(',') ? ' ; ' : ', ';
+    input.replaceWith(el('span', 'keep', `(${x}${separator}${y})`));
     next();
   });
 }
 
 /** The lines of the balance method; also used for quadratic equations. */
-export function balanceTools(frame: ExplainFrame, letter: string, texts: Texts, fmt: NumberStyle = num) {
+export function balanceTools(frame: ExplainFrame, letter: string, texts: Texts, notation = createNotation()) {
   const tx = texts.equations.explain.balance;
   const { board } = frame;
+  const fmt = notation.style;
   board.classList.add('balance');
 
   /** One line of the grid: number, left side, "=", right side. */
@@ -221,6 +227,16 @@ export function balanceTools(frame: ExplainFrame, letter: string, texts: Texts, 
     return input;
   };
   const readValue = (input: HTMLInputElement) => parseNumber(withoutFractions(input.value));
+  const isValue = (input: HTMLInputElement, value: number) => {
+    const read = readValue(input);
+    return read !== null && nearlyEqual(read, value);
+  };
+  /** The right number as the student typed it; the next lines write it the same way. */
+  const accept = (input: HTMLInputElement) => {
+    const text = tidyNumber(input.value);
+    notation.remember(text);
+    return text;
+  };
 
   /**
    * An action row: the same operation on both sides, with an arrow down.
@@ -233,9 +249,11 @@ export function balanceTools(frame: ExplainFrame, letter: string, texts: Texts, 
       const read = inputs.map((i) => readOperation(i.value, letter));
       const ok = read.map((o) => o !== null && o.op === expected.op && nearlyEqual(o.n, expected.n) && o.letter === (expected.letter || ''));
       if (ok.every(Boolean)) {
-        const text = action(expected.op, expected.n, expected.letter, fmt);
-        left.replaceChildren(...parts([text, '↓']));
-        right.replaceChildren(...parts([text, '↓']));
+        [left, right].forEach((cell, i) => {
+          const text = tidy(inputs[i].value.trim().slice(1));
+          notation.remember(text);
+          cell.replaceChildren(...parts([`${expected.op} ${text}`, '↓']));
+        });
         next();
         return;
       }
@@ -257,23 +275,25 @@ export function balanceTools(frame: ExplainFrame, letter: string, texts: Texts, 
       return input;
     };
     const [left, right] = cellsOf(slot);
-    gridRow('', left, '=', right);
+    const cells = gridRow('', left, '=', right);
     frame.checkForm(() => {
-      const wrong = slots.filter((s) => readValue(s.input) !== s.value);
+      const wrong = slots.filter((s) => !isValue(s.input, s.value));
       if (wrong.length > 0) {
         wrong.forEach((s) => s.input.classList.add('wrong'));
         markWrong(wrong[0].input);
         frame.tip(wrong[0].hint);
         return;
       }
-      // The filled-in numbers become plain text: "2b + 13", not "2 b + 13".
-      const cells = new Set(slots.map((s) => s.input.parentElement!));
-      for (const s of slots) s.input.replaceWith(fmt(s.value));
+      // The filled-in numbers become text, as typed: "2b + 13", not "2 b + 13".
       // And 1x is written as x.
-      cells.forEach((cell) => (cell.textContent = cell.textContent!.replace(/^(−?)1(?=[a-z])/, '$1')));
+      [left, right].forEach((cell, i) => {
+        if (!cell.some((part) => part instanceof HTMLInputElement)) return;
+        const text = cell.map((part) => (part instanceof HTMLInputElement ? accept(part) : part)).join('');
+        cells[i === 0 ? 1 : 3].replaceChildren(...parts([text.replace(/^(−?)1(?=[a-z])/, '$1')]));
+      });
       next();
     });
   }
 
-  return { gridRow, numInput, readValue, actionRow, fillIn };
+  return { gridRow, numInput, readValue, isValue, accept, notation, fmt, actionRow, fillIn };
 }

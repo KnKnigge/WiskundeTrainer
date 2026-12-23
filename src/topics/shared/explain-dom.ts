@@ -1,4 +1,5 @@
-/** Small DOM helpers for the explanation modes of all topics. */
+/** Small DOM helpers for the practice screen and the explanation modes. */
+import { fillText } from './math-text';
 
 /**
  * A small input for a number. Keyboard "decimal" has no minus sign on every
@@ -26,6 +27,8 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (text) node.textContent = text;
+  // The parts of a button stand next to each other: keep its text together.
+  if (text && tag === 'button') node.append(el('span', '', text));
+  else if (text) fillText(node, text);
   return node;
 }

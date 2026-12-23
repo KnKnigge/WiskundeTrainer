@@ -7,7 +7,11 @@
 
 .card{background:var(--surface);border:2px solid var(--ink);border-radius:.6rem;padding:1rem}
 .prompt{font-size:1.1rem;line-height:1.5;margin:0 0 1rem}
-.prompt span{display:block}
+.prompt>span{display:block}
+/* Fraction in a text: numerator above denominator. */
+.mfrac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.78em;line-height:1.15;margin:0 .12em}
+.mfrac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .15em}
+.mfrac>span:last-child{padding:0 .15em}
 
 .pyth-fig{display:block;overflow:visible;width:100%;max-width:22rem;height:auto;max-height:15rem;margin:0 auto 1rem}
 .pyth-fig .tri{fill:var(--hl);fill-opacity:.55;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
@@ -219,6 +223,11 @@ input.num.wrong{border-color:#C2410C;box-shadow:0 0 0 2px color-mix(in srgb,#C24
 
 /* Two lines (Havo): a field for a whole formula, and room above a new formula. */
 .eq-board.balance input.num.formula{width:6.6rem;padding:.35rem .3rem}
+.eq-board.balance .solution input.num.point:not(.op):not(.formula){width:10rem;padding:.35rem .4rem}
+.keep{white-space:nowrap}
+.graph-key{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;margin:-.5rem 0 1rem;font-size:.95rem;font-weight:700}
+.graph-key span.curve{display:inline-block;border-left:1.1rem solid;border-image:linear-gradient(transparent 44%,var(--accent) 44% 56%,transparent 56%) 1;padding-left:.35rem}
+.graph-key span.curve.second{border-image-source:linear-gradient(transparent 44%,#2E9E6A 44% 56%,transparent 56%)}
 .eq-board.balance .eq-new{margin-top:.6rem}
 .eq-board.balance.decimals input.num:not(.op):not(.formula){width:4rem;padding:.35rem .2rem}
 

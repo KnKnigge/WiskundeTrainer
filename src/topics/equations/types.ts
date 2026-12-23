@@ -33,6 +33,8 @@ export type EqMistakeCode =
   /** Break-even point, both coordinates: the first is right, the second is not. */
   | 'EQ_SECOND_WRONG'
   /** Quadratic: only one of the two solutions (+ and −) given. */
+  /** Right numbers, but a comma between coordinates with a decimal comma. */
+  | 'EQ_POINT_NOTATION'
   | 'EQ_ONE_SOLUTION'
   /** Quadratic: halved instead of taking the root (x² = 36, x = 18). */
   | 'EQ_HALVED'

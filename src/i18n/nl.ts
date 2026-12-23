@@ -51,7 +51,7 @@ export const nl = {
     more: 'Meer volgt',
     moreHint: 'Er komen later nog meer onderwerpen bij.',
     version:
-      'Versie 0.16. Pythagoras, goniometrie en vergelijkingen kun je al oefenen, de andere onderwerpen volgen.',
+      'Versie 0.17. Pythagoras, goniometrie en vergelijkingen kun je al oefenen, de andere onderwerpen volgen.',
     chooseLevelFirst: 'Kies eerst jouw niveau',
     chooseLevelHint: 'Tik hierboven op Kader, Mavo of Havo en kies je leerjaar.',
     /** Aria label of the year list, e.g. "Leerjaar Mavo". */
@@ -369,7 +369,7 @@ export const nl = {
     signNames: { '<': 'is kleiner dan', '>': 'is groter dan', '≤': 'is kleiner dan of gelijk aan', '≥': 'is groter dan of gelijk aan' },
     unreadableInequality: 'Kies een teken en vul een getal in, bijvoorbeeld x < 3.',
     unreadablePointDecimal: 'Vul beide coördinaten in, bijvoorbeeld (3, 12) of (1,5 ; 4).',
-    pointLabels: ['Eerste coördinaat', 'Tweede coördinaat'],
+    pointLabel: 'Beide coördinaten',
     unreadablePoint: 'Vul beide coördinaten in, bijvoorbeeld (3, 12).',
 
     /** Break-even stories: two formulas, the first coordinate is asked. */
@@ -422,6 +422,7 @@ export const nl = {
       EQ_SECOND_COORD: 'Tweede coördinaat gegeven',
       EQ_SWAPPED: 'Coördinaten omgewisseld',
       EQ_SECOND_WRONG: 'Tweede coördinaat fout',
+      EQ_POINT_NOTATION: 'Coördinaten niet duidelijk gescheiden',
       EQ_ONE_SOLUTION: 'De tweede oplossing (+ of −) vergeten',
       EQ_HALVED: 'Gehalveerd in plaats van de wortel',
       EQ_NO_ROOT: 'Wortel vergeten',
@@ -460,6 +461,8 @@ export const nl = {
       swapped: 'Bijna! Je hebt de coördinaten omgewisseld. De eerste coördinaat komt vooraan.',
       secondWrong: (letter: string) =>
         `De eerste coördinaat klopt! Vul die in één van de formules in op de plek van ${letter}. Dan krijg je de tweede coördinaat.`,
+      /** PROPOSAL. */
+      pointNotation: 'De getallen kloppen, maar de schrijfwijze niet. Zet bij kommagetallen een ; tussen de coördinaten, bijvoorbeeld (1,5 ; 4).',
       oneSolution: 'Bijna! Deze oplossing klopt, maar er is er nog één. Denk aan de + en de − uitkomst.',
       halved: 'Pas op: het omgekeerde van kwadrateren is niet delen door 2, maar de wortel.',
       noRoot: (letter: string) => `Goed op weg! Maar dit is ${letter}². Neem nog de wortel.`,

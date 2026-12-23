@@ -314,7 +314,6 @@ describe('Equations: details', () => {
 
   it('reads a point, also with decimals', () => {
     expect(readPoint('(2,5 ; 32)')).toEqual(['2,5', '32']);
-    expect(readPoint('(2,5, 32)')).toEqual(['2,5', '32']);
     expect(readPoint('(2.5,32)')).toEqual(['2.5', '32']);
     expect(readPoint('(−2,−32)')).toEqual(['−2', '−32']);
     expect(readPoint('t = 2, K = 32')).toEqual(['t = 2', 'K = 32']);

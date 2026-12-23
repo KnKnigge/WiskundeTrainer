@@ -33,6 +33,8 @@ export function equationFeedback(p: EqProblem, mistake: EqMistakeCode | null, te
       return tips.swapped;
     case 'EQ_SECOND_WRONG':
       return tips.secondWrong(p.letter);
+    case 'EQ_POINT_NOTATION':
+      return tips.pointNotation;
     case 'EQ_ONE_SOLUTION':
       return tips.oneSolution;
     case 'EQ_HALVED':

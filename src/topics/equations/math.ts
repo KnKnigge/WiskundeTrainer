@@ -75,12 +75,6 @@ export function linear(coef: number, constant: number, letter: string, style: Nu
   return term(coef, letter, style) + plusConstant(constant, style);
 }
 
-/** An action on both sides, e.g. "− 9a", "+ 2p", "− 50", "÷ −6". */
-export function action(op: '+' | '−' | '÷', n: number, letter = '', style: NumberStyle = num): string {
-  const amount = letter ? term(n, letter, style) : style(n);
-  return `${op} ${amount}`;
-}
-
 /** The step of a chain as shown in a box: "× 3", "÷ 4", "+ 5". */
 export function stepText(step: ChainStep): string {
   return `${step.op} ${step.n}`;
